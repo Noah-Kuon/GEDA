@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  Qcard PRO  v3.10.1                                          ║
+  ║  Qcard PRO  v3.10.2 時限共有                                  ║
   ║  © 2025 Qcard Project. All rights reserved.                  ║
   ║  無断複製・改変・再配布を禁じます。                             ║
   ║  Unauthorized copying, modification or redistribution        ║
@@ -16,7 +16,11 @@
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'G-N4YT1WL75G');
+        // プライバシー：共有URLの「#」以降（復号キー／埋め込みデータ）を解析サービスへ送らない。共有IDも伏せる。
+// （何も指定しないと、ページ表示のたびにURL全体が送られる）
+gtag('config', 'G-N4YT1WL75G', {
+    page_location: location.origin + location.pathname.replace(/^\/share\/[^\/]+/, '/share/_') + location.search
+});
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8054,7 +8058,7 @@ async function uploadMediaToStorage(cardId, ulid, encKey) {
             if (typeof showToast === 'function') showToast('⚠️ 画像のアップロードに失敗しました（' + res.error.message + '）');
             return null;
         }
-        qcardShareStat(encKey, 'image', record.blob.size);
+        qcardShareStat(encKey, 'image', record.blob.size, 'qcard-media', path);
         var pub = sb.storage.from('qcard-media').getPublicUrl(path);
         return pub.data.publicUrl || null;
     } catch(e) {
@@ -8217,8 +8221,9 @@ function qcardFormatBytes(n) {
     if (n < 1024 * 1024 * 1024) return (n / 1048576).toFixed(1) + ' MB';
     return (n / 1073741824).toFixed(2) + ' GB';
 }
-function qcardShareStat(key, kind, plainSize) {
+function qcardShareStat(key, kind, plainSize, bucket, path) {
     if (!key || !key.stat) return;
+    if (bucket && path && key.paths) key.paths.push({ bucket: bucket, path: path });
     key.stat[kind === 'audio' ? 'audioBytes' : 'imageBytes'] += (Number(plainSize) || 0) + 28;
     key.stat.files++;
     if (typeof key.onUpdate === 'function') { try { key.onUpdate(); } catch (_) {} }
@@ -8418,6 +8423,67 @@ async function qcardAskShareMediaForCurrent() {
 }
 
 // ═══════════════════════════════════════════════════════════════
+// 共有の管理（作成履歴・作成者トークン）
+//  - 共有URLの発行ごとに、ランダムな作成者トークン（owner_token）を生成する。
+//    サーバー(DB)に送るのは SHA-256 ハッシュのみ。生トークンはこの端末の localStorage にだけ保存する。
+//  - トークンは「その共有を削除・統計照会できる」権限そのもの。他人に見せないこと（履歴を消すと、この端末からは削除できなくなる）。
+//  - 履歴には、再コピー用に共有URL（復号キー # 以降を含む）も保存する。公共PC・共有端末では使わないこと。
+//  - 保持：期限切れから30日・最大100件（古いものから整理）。
+// ═══════════════════════════════════════════════════════════════
+var QCARD_SHARE_HISTORY_KEY = 'qcard_share_history_v1';
+var QCARD_SHARE_HISTORY_MAX = 100;
+var QCARD_SHARE_HISTORY_KEEP_MS = 30 * 24 * 3600 * 1000;
+
+function qcardNewOwnerToken() {                      // 256bit の乱数（Base64URL 43文字）
+    var b = new Uint8Array(32); crypto.getRandomValues(b); return qcardEmbedB64uEncode(b);
+}
+async function qcardSha256Hex(text) {
+    var d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+    return Array.prototype.map.call(new Uint8Array(d), function(x) { return x.toString(16).padStart(2, '0'); }).join('');
+}
+function qcardShareHistoryLoad() {
+    try { var a = JSON.parse(localStorage.getItem(QCARD_SHARE_HISTORY_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (_) { return []; }
+}
+function qcardShareHistoryPrune(list, now) {
+    now = now || Date.now();
+    var kept = list.filter(function(it) { return it && it.shareId && (!it.expiresAt || now - it.expiresAt <= QCARD_SHARE_HISTORY_KEEP_MS); });
+    kept.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });     // 新しい順
+    return kept.slice(0, QCARD_SHARE_HISTORY_MAX);
+}
+function qcardShareHistorySave(list) {
+    try { localStorage.setItem(QCARD_SHARE_HISTORY_KEY, JSON.stringify(list)); return true; }
+    catch (_) {                                                         // 容量不足：古いものを減らして再試行
+        try { localStorage.setItem(QCARD_SHARE_HISTORY_KEY, JSON.stringify(list.slice(0, Math.max(10, Math.floor(list.length / 2))))); return true; }
+        catch (__) { return false; }
+    }
+}
+window.qcardShareHistory = {
+    list: function() { var l = qcardShareHistoryPrune(qcardShareHistoryLoad()); return l; },
+    get: function(shareId) { return qcardShareHistoryLoad().filter(function(it) { return it.shareId === shareId; })[0] || null; },
+    add: function(item) {                                               // item: {shareId, kind, ownerToken, url, title, createdAt, expiresAt}
+        var l = qcardShareHistoryLoad().filter(function(it) { return it.shareId !== item.shareId; });
+        l.push({ shareId: item.shareId, kind: item.kind, ownerToken: item.ownerToken, url: item.url || '',
+                 title: String(item.title || '').slice(0, 80), createdAt: item.createdAt || Date.now(), expiresAt: item.expiresAt || 0,
+                 deleted: false, stats: null });
+        return qcardShareHistorySave(qcardShareHistoryPrune(l));
+    },
+    update: function(shareId, patch) {
+        var l = qcardShareHistoryLoad(), hit = false;
+        l.forEach(function(it) { if (it.shareId === shareId) { Object.keys(patch).forEach(function(k) { it[k] = patch[k]; }); hit = true; } });
+        return hit ? qcardShareHistorySave(l) : false;
+    },
+    remove: function(shareId) { return qcardShareHistorySave(qcardShareHistoryLoad().filter(function(it) { return it.shareId !== shareId; })); },
+    prune: function() { return qcardShareHistorySave(qcardShareHistoryPrune(qcardShareHistoryLoad())); }
+};
+// 共有の title 用：カードはタイトル、なければ本文の先頭
+function qcardShareTitleOf(card) {
+    var t = String((card && card.title) || '').trim();
+    if (!t) t = String((card && card.content) || '').trim().split('\n')[0];
+    return t || '（無題）';
+}
+
+// ═══════════════════════════════════════════════════════════════
 // Secure Share（サーバー共有のエンドツーエンド暗号化）
 // - 送信側で AES-GCM-256 により card_json / scenario_json / 画像・音声Blob を暗号化してから送る
 // - 復号キー（32byte乱数）は URL の # 以降（#k=...）にだけ載せる。# 以降はサーバーへ送信されない
@@ -8431,6 +8497,7 @@ function qcardShareCryptoAvailable() {
 async function qcardShareNewKey() {   // {cryptoKey, keyBase64Url, stat}
     var k = await window.qcardSecureShare.generateKey();
     k.stat = { imageBytes: 0, audioBytes: 0, files: 0 };
+    k.paths = [];                         // アップロードに成功したファイル [{bucket, path}]（削除用に登録する）
     return k;
 }
 // Envelope（サイズ情報は載せない）
@@ -8505,7 +8572,10 @@ async function shareCardCore(card, cardItem, opts) {
         showToast('URIがありません。カードを保存し直してください。');
         return null;
     }
-    var ulid = card.uri.replace('fig://', '');
+    // [NEW] 共有のたびに新しい共有IDを発行する（再共有で上書きされず、履歴ごとに個別削除・集計できる）。
+    //       Storageのファイル名は、この共有IDで始める（サーバー側が「自分の共有のファイルか」を検証するため）。
+    var shareUri = 'fig://' + window.generateULID();
+    var ulid = shareUri.replace('fig://', '');
     var sb   = getSB();
 
     // [NEW] E2EE：共有ごとに使い捨ての鍵を生成。鍵はURLの # 以降にのみ載せる。
@@ -8583,7 +8653,7 @@ async function shareCardCore(card, cardItem, opts) {
                         });
                         if (!upRes2.error) {
                             audioMimes.uploaded = upRec2.mimeType || 'audio/mpeg';
-                            qcardShareStat(encKey, 'audio', upRec2.blob.size);
+                            qcardShareStat(encKey, 'audio', upRec2.blob.size, 'qcard-audio', upPath2);
                             var upSigned2 = await sb.storage.from('qcard-audio').createSignedUrl(upPath2, SHARE_TTL_SEC);
                             audioUrls.uploaded = (upSigned2.data && upSigned2.data.signedUrl) ? upSigned2.data.signedUrl : null;
                         }
@@ -8599,7 +8669,7 @@ async function shareCardCore(card, cardItem, opts) {
                         });
                         if (!recRes2.error) {
                             audioMimes.recorded = rec2.mimeType || 'audio/webm';
-                            qcardShareStat(encKey, 'audio', rec2.blob.size);
+                            qcardShareStat(encKey, 'audio', rec2.blob.size, 'qcard-audio', recPath2);
                             var recSigned2 = await sb.storage.from('qcard-audio').createSignedUrl(recPath2, SHARE_TTL_SEC);
                             audioUrls.recorded = (recSigned2.data && recSigned2.data.signedUrl) ? recSigned2.data.signedUrl : null;
                         }
@@ -8652,22 +8722,27 @@ async function shareCardCore(card, cardItem, opts) {
     };
     plainCardJson.shareInfo = qcardShareInfo(encKey, plainCardJson);   // 容量情報（暗号化JSONの中なのでサーバーには見えない）
     // card_json は暗号文のみを保存（media_url / audio_url は暗号化済みファイルへの署名付きURLで、中身は読めない）
-    var row = {
-        uri:        card.uri,
-        card_json:  await qcardShareSeal('card', plainCardJson, encKey),
-        media_url:   mediaUrl,
-        audio_url:   audioUrl,
-        expires_at:  expiresAt,
-        access_count: 0
-    };
-
-    var result = await sb.from('shared_cards').upsert(row, { onConflict: 'uri' });
+    // [NEW] 作成者トークンを発行。DBへはハッシュだけを送る（生トークンはこの端末の履歴にだけ保存）。
+    //       登録はDB関数（RPC）経由：共有データ＋管理情報を1回の処理で保存する。
+    var ownerToken = qcardNewOwnerToken();
+    var ownerHash  = await qcardSha256Hex(ownerToken);
+    var result = await sb.rpc('publish_shared_card', {
+        p_uri: shareUri,
+        p_card_json: await qcardShareSeal('card', plainCardJson, encKey),
+        p_media_url: mediaUrl,
+        p_audio_url: audioUrl,
+        p_expires_at: expiresAt,
+        p_owner_token_hash: ownerHash,
+        p_storage_paths: encKey.paths
+    });
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
         return null;
     }
 
     var friendlyUrl = qcardPublicOrigin() + '/share/' + encodeURIComponent(ulid) + '#k=' + encKey.keyBase64Url;
+    qcardShareHistory.add({ shareId: ulid, kind: 'card', ownerToken: ownerToken, url: friendlyUrl,
+                            title: qcardShareTitleOf(card), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
     return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt };
 }
 
@@ -9629,7 +9704,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                     upsert: true
                 });
                 if (!deckBackRes.error) {
-                    qcardShareStat(encKey, 'image', deckBackRecord.blob.size);
+                    qcardShareStat(encKey, 'image', deckBackRecord.blob.size, 'qcard-media', deckBackPath);
                     var deckBackSigned = await sb.storage.from('qcard-media').createSignedUrl(deckBackPath, SHARE_TTL_SEC);
                     shareData.deckBackMediaUrl = (deckBackSigned.data && deckBackSigned.data.signedUrl)
                         ? deckBackSigned.data.signedUrl : null;
@@ -9644,7 +9719,8 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     async function processCard(i) {
         var card = cards[i];
         // カードURIからULIDを取得（ファイル名に使用）
-        var cardUlid = card.uri ? card.uri.replace('fig://', '') : window.generateULID();
+        // [NEW] ファイル名は「共有ID_カードID…」。サーバー側が、共有IDで始まるパスだけを自分の共有のファイルとして受け付ける。
+        var cardUlid = shareUlid + '_' + (card.uri ? card.uri.replace('fig://', '') : window.generateULID());
 
         // ── 画像アップロード ──
         // mediaId・itvId・audioSource は getCurrentGridData() によって
@@ -9663,7 +9739,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                         upsert: true
                     });
                     if (!mRes.error) {
-                        qcardShareStat(encKey, 'image', mediaRecord.blob.size);
+                        qcardShareStat(encKey, 'image', mediaRecord.blob.size, 'qcard-media', mPath);
                         var mSigned = await sb.storage.from('qcard-media').createSignedUrl(mPath, SHARE_TTL_SEC);
                         card.mediaUrl = (mSigned.data && mSigned.data.signedUrl) ? mSigned.data.signedUrl : null;
                         if (card.mediaUrl) { mediaCount++; card.mediaMime = mediaRecord.mimeType || 'image/jpeg'; }
@@ -9686,7 +9762,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                         upsert: true
                     });
                     if (!mResBack.error) {
-                        qcardShareStat(encKey, 'image', mediaRecordBack.blob.size);
+                        qcardShareStat(encKey, 'image', mediaRecordBack.blob.size, 'qcard-media', mPathBack);
                         var mSignedBack = await sb.storage.from('qcard-media').createSignedUrl(mPathBack, SHARE_TTL_SEC);
                         card.mediaUrlBack = (mSignedBack.data && mSignedBack.data.signedUrl) ? mSignedBack.data.signedUrl : null;
                         if (card.mediaUrlBack) { mediaCount++; card.mediaMimeBack = mediaRecordBack.mimeType || 'image/jpeg'; }
@@ -9717,7 +9793,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                             upsert: true
                         });
                         if (!aRes.error) {
-                            qcardShareStat(encKey, 'audio', upRec.blob.size);
+                            qcardShareStat(encKey, 'audio', upRec.blob.size, 'qcard-audio', aPath);
                             var aSigned = await sb.storage.from('qcard-audio').createSignedUrl(aPath, SHARE_TTL_SEC);
                             audioUrls.uploaded = (aSigned.data && aSigned.data.signedUrl) ? aSigned.data.signedUrl : null;
                             audioMimes.uploaded = upRec.mimeType || 'audio/mpeg';
@@ -9738,7 +9814,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                             upsert: true
                         });
                         if (!rRes.error) {
-                            qcardShareStat(encKey, 'audio', rec.blob.size);
+                            qcardShareStat(encKey, 'audio', rec.blob.size, 'qcard-audio', rPath);
                             var rSigned = await sb.storage.from('qcard-audio').createSignedUrl(rPath, SHARE_TTL_SEC);
                             audioUrls.recorded = (rSigned.data && rSigned.data.signedUrl) ? rSigned.data.signedUrl : null;
                             audioMimes.recorded = rec.mimeType || 'audio/webm';
@@ -9780,20 +9856,24 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     shareData.shareInfo = qcardShareInfo(encKey, shareData);   // 容量情報（暗号化JSONの中なのでサーバーには見えない）
     qcardProgress.set('共有データを保存しています…');
     // shared_scenarios に保存（shared_cards は使用しない）
-    var row = {
-        uri:           shareUri,
-        scenario_json: await qcardShareSeal('scenario', shareData, encKey),
-        expires_at:    expiresAt,
-        access_count:  0
-    };
-
-    var result = await sb.from('shared_scenarios').upsert(row, { onConflict: 'uri' });
+    // [NEW] 作成者トークンを発行。DBへはハッシュだけを送り、登録はDB関数（RPC）経由で行う。
+    var ownerToken = qcardNewOwnerToken();
+    var ownerHash  = await qcardSha256Hex(ownerToken);
+    var result = await sb.rpc('publish_shared_scenario', {
+        p_uri: shareUri,
+        p_scenario_json: await qcardShareSeal('scenario', shareData, encKey),
+        p_expires_at: expiresAt,
+        p_owner_token_hash: ownerHash,
+        p_storage_paths: encKey.paths
+    });
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
         return;
     }
 
     var friendlyUrl = qcardPublicOrigin() + '/share/' + encodeURIComponent(shareUlid) + '#k=' + encKey.keyBase64Url;
+    qcardShareHistory.add({ shareId: shareUlid, kind: 'scenario', ownerToken: ownerToken, url: friendlyUrl,
+                            title: String(shareData.name || shareData.title || 'シナリオ'), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
     console.log('[Scenario Share] shared URI:', shareUri);
     console.log('[Scenario Share] expires:', expiresAt);
 
