@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  Qcard PRO  v3.10.2 時限共有                                  ║
+  ║  Qcard PRO  v3.10.2  DL数把握                                 ║
   ║  © 2025 Qcard Project. All rights reserved.                  ║
   ║  無断複製・改変・再配布を禁じます。                             ║
   ║  Unauthorized copying, modification or redistribution        ║
@@ -8476,6 +8476,25 @@ window.qcardShareHistory = {
     remove: function(shareId) { return qcardShareHistorySave(qcardShareHistoryLoad().filter(function(it) { return it.shareId !== shareId; })); },
     prune: function() { return qcardShareHistorySave(qcardShareHistoryPrune(qcardShareHistoryLoad())); }
 };
+// 匿名の閲覧者ID：この端末だけの乱数（localStorage）。個人情報・IPは使わない。
+// サーバーへは、この乱数と共有IDを組み合わせた SHA-256 ハッシュだけを送る
+//   → 同じ端末が同じ共有を再度開いても1人と数えられ（推定ユニーク人数）、共有をまたいで端末を追跡することはできない。
+// 保存領域を消す・別ブラウザで開くと別人として数えられる（あくまで「推定」）。
+function qcardAnonId() {
+    try {
+        var k = 'qcard_anon_id', v = localStorage.getItem(k);
+        if (!v || !/^[0-9a-f]{32}$/.test(v)) {
+            var b = new Uint8Array(16); crypto.getRandomValues(b);
+            v = Array.prototype.map.call(b, function(x) { return x.toString(16).padStart(2, '0'); }).join('');
+            localStorage.setItem(k, v);
+        }
+        return v;
+    } catch (_) { return null; }
+}
+async function qcardViewerHash(shareId) {
+    var id = qcardAnonId();
+    return id ? await qcardSha256Hex(id + ':' + shareId) : null;      // 取得できない場合は null（ユニーク人数は数えない）
+}
 // 共有の title 用：カードはタイトル、なければ本文の先頭
 function qcardShareTitleOf(card) {
     var t = String((card && card.title) || '').trim();
@@ -8772,6 +8791,13 @@ async function getUploadExt(cardId) {
  */
 async function fetchSharedCard(uri) {
     var sb = getSB();
+    // [NEW] DB関数（RPC）で「取得＋DL回数・推定ユニーク人数の加算」を1回の処理で行う。
+    //       戻り値：共有データの行（従来と同じ形）／null（期限切れ・削除済み・存在しない・カード共有でない）
+    var viewer = await qcardViewerHash(String(uri || '').replace(/^fig:\/\//, ''));
+    var rpc = await sb.rpc('fetch_shared_card', { p_uri: uri, p_viewer_hash: viewer });
+    if (!rpc.error) return rpc.data || null;
+    // RPCが使えない場合（未適用など）のみ、従来の直接取得にフォールバック
+    console.warn('[Share] fetch_shared_card が使えないため従来の取得にフォールバック:', rpc.error.message);
     var result = await sb
         .from('shared_cards')
         .select('*')
@@ -9917,6 +9943,11 @@ window.shareCurrentScenario = async function(silent) {
  */
 async function fetchSharedScenario(uri) {
     var sb = getSB();
+    // [NEW] DB関数（RPC）で「取得＋DL回数・推定ユニーク人数の加算」を行う（fetchSharedCard と同じ方式）
+    var viewer = await qcardViewerHash(String(uri || '').replace(/^fig:\/\//, ''));
+    var rpc = await sb.rpc('fetch_shared_scenario', { p_uri: uri, p_viewer_hash: viewer });
+    if (!rpc.error) return rpc.data || null;
+    console.warn('[Share] fetch_shared_scenario が使えないため従来の取得にフォールバック:', rpc.error.message);
     var result = await sb
         .from('shared_scenarios')
         .select('*')
