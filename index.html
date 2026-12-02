@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  Qcard PRO  v3.10.2  DL数把握                                 ║
+  ║  Qcard PRO  v3.10.1                                          ║
   ║  © 2025 Qcard Project. All rights reserved.                  ║
   ║  無断複製・改変・再配布を禁じます。                             ║
   ║  Unauthorized copying, modification or redistribution        ║
@@ -2685,6 +2685,32 @@ gtag('config', 'G-N4YT1WL75G', {
     /* ══════════════════════════════════════
        MOBILE UI  (≤640px)
     ══════════════════════════════════════ */
+        /* ── 共有履歴の画面（全幅） ── */
+        #qcard-sh-modal { display: none; position: fixed; inset: 0; z-index: 10020; align-items: center; justify-content: center; background: rgba(5,7,11,0.6); }
+        #qcard-sh-modal.open { display: flex; }
+        .qsh-panel { width: min(94vw, 560px); max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box;
+            background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.45); overflow: hidden; }
+        .qsh-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; }
+        .qsh-title { font-weight: 700; font-size: 1rem; }
+        .qsh-x { min-width: 36px; height: 36px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
+        .qsh-note { padding: 0 16px 8px; font-size: .72rem; line-height: 1.55; color: var(--text-muted); }
+        .qsh-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px 8px; font-size: .72rem; color: var(--text-dim); }
+        .qsh-list { overflow: auto; padding: 0 12px 8px; flex: 1; }
+        .qsh-empty { padding: 28px 8px; text-align: center; font-size: .85rem; color: var(--text-muted); }
+        .qsh-item { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); }
+        .qsh-item.expired { opacity: .7; }
+        .qsh-item-head { display: flex; align-items: center; gap: 8px; }
+        .qsh-badge { flex-shrink: 0; padding: 1px 7px; border-radius: 10px; font-size: .68rem; border: 1px solid var(--border2); color: var(--text-muted); }
+        .qsh-item-title { font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
+        .qsh-meta { margin-top: 4px; font-size: .72rem; color: var(--text-muted); }
+        .qsh-stats { margin-top: 4px; font-family: 'DM Mono', monospace; font-size: .85rem; }
+        .qsh-detail { margin-top: 2px; font-size: .7rem; color: var(--text-dim); overflow-wrap: anywhere; }
+        .qsh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .qsh-btn { min-height: 36px; padding: 4px 12px; border-radius: 6px; font-size: .8rem; cursor: pointer; border: 1px solid var(--border2); background: var(--surface); color: var(--text); }
+        .qsh-btn.danger { color: #e06c6c; border-color: #e06c6c; }
+        .qsh-foot { padding: 6px 16px 12px; text-align: right; }
+        .qsh-link { background: none; border: none; padding: 4px; font-size: .72rem; color: var(--text-dim); text-decoration: underline; cursor: pointer; }
         /* ═══ 全幅（PC・スマホ共通）のオーバーレイ／ダイアログ用スタイル ═══
            ※ 以前はスマホ用 @media (max-width: 640px) の中に置かれていたため、PCでは効いていなかった。 */
         /* ── 受信などの長時間処理：進捗オーバーレイ（操作ブロック） ── */
@@ -5743,6 +5769,14 @@ min-height: 0;
                 </button>
             </div>
             <hr class="dm-divider">
+            <div class="dm-section-label">共有の履歴</div>
+            <div class="dm-action-row">
+                <button class="dm-action" onclick="openShareHistory()">
+                    <span class="dm-icon">📋</span>
+                    <div><div class="dm-label">共有履歴</div><div class="dm-desc">DL数の確認・共有の即時削除</div></div>
+                </button>
+            </div>
+            <hr class="dm-divider">
             <div class="dm-section-label">シナリオを受け取る</div>
             <input class="dm-url-input" id="dm-share-url-input"
                    placeholder="https://…/share/…"
@@ -8476,6 +8510,206 @@ window.qcardShareHistory = {
     remove: function(shareId) { return qcardShareHistorySave(qcardShareHistoryLoad().filter(function(it) { return it.shareId !== shareId; })); },
     prune: function() { return qcardShareHistorySave(qcardShareHistoryPrune(qcardShareHistoryLoad())); }
 };
+// ═══════════════════════════════════════════════════════════════
+// 共有履歴の画面：一覧／DL数・推定人数の確認／即時削除
+//  - 履歴はこの端末の localStorage のみ。統計は、作成者トークンで DB関数 get_share_stats に照会する。
+//  - 即時削除は Edge Function（delete-share）。DB行・Storageのファイルを削除し、成功したら履歴からも消す。
+//  - 無料／有料の出し分けは qcardShareStatsGate に集約（現状は全員が基本指標を確認でき、即時削除は常に誰でも可）。
+// ═══════════════════════════════════════════════════════════════
+/**
+ * 【関門】統計の表示範囲。将来の有料化は、この関数の中身だけを差し替える。
+ *   戻り値: { detail: true|false }   detail=true で日別の取得回数なども表示（サーバーは常に全指標を記録している）
+ *   ※ 即時削除はこの関門の対象外（無料・有料を問わず常に使える）。
+ *   ※ 本格的に制限する場合は、DB関数 get_share_stats 側（tier）でも検証すること。
+ */
+window.qcardShareStatsGate = function(ctx) { return { detail: false }; };
+
+function qcardFmtDateTime(ts) {
+    try { return new Date(ts).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return ''; }
+}
+function qcardFmtRemain(ms) {
+    var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (d >= 1) return d + '日' + (h % 24) + '時間';
+    if (h >= 1) return h + '時間' + (m % 60) + '分';
+    return Math.max(1, m) + '分';
+}
+// 確認ダイアログ。戻り値 Promise<boolean>
+function qcardConfirmDialog(o) {
+    return new Promise(function(resolve) {
+        var el = document.createElement('div');
+        el.className = 'qcard-dlc'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
+        el.innerHTML = '<div class="qcard-dlc-panel"><div class="qcard-dlc-title"></div><div class="qcard-dlc-name"></div>' +
+            '<div class="qcard-dlc-note"></div><div class="qcard-dlc-btns"><button type="button" class="qcard-dlc-btn primary" data-act="ok"></button>' +
+            '<button type="button" class="qcard-dlc-btn ghost" data-act="cancel">キャンセル</button></div></div>';
+        el.querySelector('.qcard-dlc-title').textContent = o.title;
+        el.querySelector('.qcard-dlc-name').textContent = o.name || '';
+        el.querySelector('.qcard-dlc-note').textContent = o.message || '';
+        el.querySelector('[data-act="ok"]').textContent = o.okLabel || 'OK';
+        function done(v) { el.removeEventListener('keydown', onKey); if (el.parentNode) el.parentNode.removeChild(el); resolve(v); }
+        function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+        el.addEventListener('click', function(e) { var b = e.target.closest && e.target.closest('[data-act]'); if (b) done(b.getAttribute('data-act') === 'ok'); });
+        el.addEventListener('keydown', onKey);
+        document.body.appendChild(el);
+        var c = el.querySelector('[data-act="cancel"]'); if (c) c.focus();      // 誤操作防止：初期フォーカスはキャンセル側
+    });
+}
+
+var qcardShModal = null;
+function qcardShBuild() {
+    if (qcardShModal) return qcardShModal;
+    var el = document.createElement('div');
+    el.id = 'qcard-sh-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '共有履歴');
+    el.innerHTML =
+        '<div class="qsh-panel">' +
+          '<div class="qsh-head"><div class="qsh-title">共有履歴</div><button type="button" class="qsh-x" data-act="close" aria-label="閉じる">✕</button></div>' +
+          '<div class="qsh-note">この一覧は、この端末のブラウザにだけ保存されています。履歴を消すと、この端末から共有を削除できなくなります（期限が来れば自動で削除されます）。' +
+            '共有リンク（復号キー付き）も保存されるため、公共のパソコンや共有の端末では使わないでください。</div>' +
+          '<div class="qsh-bar"><button type="button" class="qsh-btn" data-act="refresh">更新</button><span class="qsh-status"></span></div>' +
+          '<div class="qsh-list"></div>' +
+          '<div class="qsh-foot"><button type="button" class="qsh-link" data-act="clear">この端末の履歴をすべて消去</button></div>' +
+        '</div>';
+    el.addEventListener('click', function(e) {
+        if (e.target === el) { qcardShClose(); return; }
+        var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+        var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+        if (act === 'close') qcardShClose();
+        else if (act === 'refresh') qcardShRefresh().then(qcardShRender);
+        else if (act === 'copy') qcardShCopy(id);
+        else if (act === 'delete') qcardShDelete(id);
+        else if (act === 'forget') { qcardShareHistory.remove(id); qcardShRender(); }
+        else if (act === 'clear') qcardShClear();
+    });
+    el.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !document.querySelector('.qcard-dlc')) { e.preventDefault(); qcardShClose(); } });
+    document.body.appendChild(el);
+    qcardShModal = el;
+    return el;
+}
+function qcardShClose() { if (qcardShModal) qcardShModal.classList.remove('open'); }
+function qcardShSetStatus(t) { if (qcardShModal) qcardShModal.querySelector('.qsh-status').textContent = t || ''; }
+
+function qcardShRender() {
+    var box = qcardShModal.querySelector('.qsh-list'); box.innerHTML = '';
+    var list = qcardShareHistory.list(), now = Date.now();
+    if (!list.length) {
+        var em = document.createElement('div'); em.className = 'qsh-empty'; em.textContent = 'この端末で作成した共有はまだありません。'; box.appendChild(em); return;
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    list.forEach(function(it) {
+        var expired = !!(it.expiresAt && it.expiresAt <= now), pending = !!it.deletePending;
+        var row = el('div', 'qsh-item' + (expired && !pending ? ' expired' : ''));
+        var head = el('div', 'qsh-item-head');
+        head.appendChild(el('span', 'qsh-badge', it.kind === 'scenario' ? 'シナリオ' : 'カード'));
+        head.appendChild(el('div', 'qsh-item-title', it.title || '（無題）'));        // textContent：利用者の入力でも、HTMLとして解釈されない
+        row.appendChild(head);
+        var state = pending ? '削除が未完了です（もう一度「削除」で再試行できます）'
+                  : expired ? '期限切れ' : '期限まで あと ' + qcardFmtRemain(it.expiresAt - now);
+        row.appendChild(el('div', 'qsh-meta', '作成 ' + qcardFmtDateTime(it.createdAt) + ' ・ ' + state));
+        var s = it.stats;
+        var stats = s ? 'DL ' + s.viewCount + '回 ・ 推定 ' + s.uniqueViewers + '人' + (s.fetchedAt ? '（' + qcardFmtDateTime(s.fetchedAt) + ' 時点）' : '')
+                      : (expired ? 'DL数：取得できません（期限切れ）' : 'DL数：—');
+        row.appendChild(el('div', 'qsh-stats', stats));
+        if (s && s.daily && s.daily.length) {                                         // 詳細表示（関門が開いている場合のみ）
+            row.appendChild(el('div', 'qsh-detail', '日別：' + s.daily.map(function(d) { return d.day + ' ' + d.views + '回'; }).join(' / ')));
+        }
+        var act = el('div', 'qsh-actions');
+        function btn(a, label, cls) { var b = el('button', 'qsh-btn' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.setAttribute('data-act', a); b.setAttribute('data-id', it.shareId); act.appendChild(b); }
+        if (it.url && !expired && !pending) btn('copy', 'リンクをコピー');
+        if (!expired || pending) btn('delete', pending ? 'もう一度削除' : '今すぐ削除', 'danger');
+        else btn('forget', '履歴から消す');
+        row.appendChild(act);
+        box.appendChild(row);
+    });
+}
+
+// 統計の更新（まとめて1回の問い合わせ）。取得できなければ保存済みの値のまま。
+async function qcardShRefresh() {
+    var items = qcardShareHistory.list().filter(function(it) {
+        return it.ownerToken && !it.deletePending && (!it.expiresAt || it.expiresAt > Date.now() - 23 * 3600 * 1000);   // 期限後しばらくは、最終値を取得できる
+    });
+    if (!items.length) { qcardShSetStatus(''); return; }
+    qcardShSetStatus('更新中…');
+    try {
+        var gate = window.qcardShareStatsGate({}) || {};
+        var res = await getSB().rpc('get_share_stats', { p_items: items.map(function(it) { return { share_id: it.shareId, token: it.ownerToken }; }), p_detail: !!gate.detail });
+        if (res.error) throw res.error;
+        (res.data || []).forEach(function(s) {
+            if (s && s.ok) qcardShareHistory.update(s.share_id, { stats: { viewCount: s.view_count, uniqueViewers: s.unique_viewers, fetchedAt: Date.now(), daily: s.daily || null } });
+        });
+        qcardShSetStatus('最終更新 ' + qcardFmtDateTime(Date.now()));
+    } catch (e) {
+        console.warn('[Share History] stats failed:', e);
+        qcardShSetStatus('統計を更新できませんでした（オフラインの可能性）。保存済みの値を表示しています');
+    }
+}
+
+window.openShareHistory = async function() {
+    try { closeDataModal(); } catch (_) {}
+    qcardShareHistory.prune();
+    var m = qcardShBuild(); qcardShRender(); m.classList.add('open');
+    var f = m.querySelector('[data-act="close"]'); if (f) f.focus();
+    await qcardShRefresh(); qcardShRender();
+};
+
+async function qcardShCopy(id) {
+    var it = qcardShareHistory.get(id); if (!it || !it.url) return;
+    var ok = await qcardCopyText(it.url);
+    showToast(ok ? 'リンクをコピーしました' : 'コピーできませんでした。長押しで選択してコピーしてください');
+}
+
+// 即時削除：確認 → Edge Function → 成功なら履歴からも消す
+async function qcardShDelete(id) {
+    var it = qcardShareHistory.get(id); if (!it) return;
+    var okc = await qcardConfirmDialog({
+        title: 'この共有を今すぐ削除しますか？', name: '「' + (it.title || '（無題）') + '」',
+        message: '共有リンクは、すぐに開けなくなります。すでに受け取った人の端末に保存されたデータには影響しません。この操作は元に戻せません。',
+        okLabel: '削除する'
+    });
+    if (!okc) return;
+    var status = 0, body = null;
+    qcardProgress.show('共有を削除中', 'サーバーのデータを削除しています…');
+    try {
+        var r = await fetch(SUPABASE_URL + '/functions/v1/delete-share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+            body: JSON.stringify({ share_id: it.shareId, owner_token: it.ownerToken })
+        });
+        status = r.status;
+        try { body = await r.json(); } catch (_) { body = null; }
+    } catch (e) {
+        console.warn('[Share Delete] network error', e);
+    } finally { qcardProgress.hide(); }
+
+    if (status === 200 && body && body.ok) {
+        if (body.storage_pending > 0) {                         // 行は削除済み。一部ファイルの削除が未完了 → 再試行できるよう残す
+            qcardShareHistory.update(id, { deletePending: true });
+            showToast('共有は停止しましたが、一部のファイル削除が未完了です。もう一度「削除」を押してください');
+        } else {
+            qcardShareHistory.remove(id);
+            if (window._qcardLastCardShareUrl && window._qcardLastCardShareUrl === it.url) window._qcardLastCardShareUrl = null;   // 削除済みリンクをQRに再利用しない
+            showToast('✅ 共有を削除しました');
+        }
+    } else if (status === 404) {                                 // すでに削除済み・期限切れ（サーバーに記録なし）
+        qcardShareHistory.remove(id);
+        showToast('この共有は、すでに削除済みか、期限切れです。履歴から消しました');
+    } else {
+        showToast('削除できませんでした。通信を確認して、もう一度お試しください');
+    }
+    qcardShRender();
+}
+
+async function qcardShClear() {
+    var okc = await qcardConfirmDialog({
+        title: 'この端末の履歴をすべて消去しますか？',
+        message: 'サーバー上の共有は削除されません（期限が来れば自動で削除されます）。消去すると、この端末からは、これらの共有を削除できなくなります。',
+        okLabel: '消去する'
+    });
+    if (!okc) return;
+    try { localStorage.removeItem(QCARD_SHARE_HISTORY_KEY); } catch (_) {}
+    qcardShRender();
+    showToast('履歴を消去しました');
+}
+
 // 匿名の閲覧者ID：この端末だけの乱数（localStorage）。個人情報・IPは使わない。
 // サーバーへは、この乱数と共有IDを組み合わせた SHA-256 ハッシュだけを送る
 //   → 同じ端末が同じ共有を再度開いても1人と数えられ（推定ユニーク人数）、共有をまたいで端末を追跡することはできない。
