@@ -2038,7 +2038,7 @@ gtag('config', 'G-N4YT1WL75G', {
             background: var(--surface); border: 1px solid var(--border2);
             border-radius: 3px; padding: 7px 18px;
             font-size: 0.72rem; color: var(--text); font-weight: 500;
-            z-index: 10060; opacity: 0; transition: opacity 0.2s, transform 0.2s;   /* 確認ダイアログ(10040)・進捗パネル(10030)より前面 */
+            z-index: 2147483007; opacity: 0; transition: opacity 0.2s, transform 0.2s;   /* 共有・受信ポップアップ、確認ダイアログ、進捗パネルより前面 */
             pointer-events: none; white-space: normal; text-align: center; line-height: 1.5;
             max-width: min(92vw, 420px);                                            /* 長い案内文も画面内で折り返す */
             box-shadow: 0 8px 32px rgba(0,0,0,0.28);
@@ -2685,8 +2685,12 @@ gtag('config', 'G-N4YT1WL75G', {
     /* ══════════════════════════════════════
        MOBILE UI  (≤640px)
     ══════════════════════════════════════ */
+        /* ── 暗号化共有のプレビュー（復号して表示） ── */
+        .qcard-share-preview-image img[data-enc-url]:not([src]) { display: none !important; }
+        .qcard-enc-ph { padding: 18px 10px; text-align: center; font-size: .78rem; color: var(--text-muted); border: 1px dashed var(--border2); border-radius: 8px; }
+        .qcard-enc-ph button { margin-top: 6px; }
         /* ── 共有履歴の画面（全幅） ── */
-        #qcard-sh-modal { display: none; position: fixed; inset: 0; z-index: 10020; align-items: center; justify-content: center; background: rgba(5,7,11,0.6); }
+        #qcard-sh-modal { display: none; position: fixed; inset: 0; z-index: 2147483002; align-items: center; justify-content: center; background: rgba(5,7,11,0.6); }
         #qcard-sh-modal.open { display: flex; }
         .qsh-panel { width: min(94vw, 560px); max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box;
             background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 12px;
@@ -2715,7 +2719,7 @@ gtag('config', 'G-N4YT1WL75G', {
            ※ 以前はスマホ用 @media (max-width: 640px) の中に置かれていたため、PCでは効いていなかった。 */
         /* ── 受信などの長時間処理：進捗オーバーレイ（操作ブロック） ── */
         #qcard-progress-overlay {
-            position: fixed; inset: 0; z-index: 10030;
+            position: fixed; inset: 0; z-index: 2147483005;   /* 既存の共有(…000)・受信(…001)ポップアップより前面 */
             display: flex; align-items: center; justify-content: center;
             background: rgba(5,7,11,0.72); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
             opacity: 0; visibility: hidden; pointer-events: none; outline: none;
@@ -2748,7 +2752,7 @@ gtag('config', 'G-N4YT1WL75G', {
         @keyframes qpoSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
         @media (prefers-reduced-motion: reduce) { .qpo-spin, .qpo-ind .qpo-fill { animation: none; } }
         /* ── 受信前のダウンロード量の確認ダイアログ ── */
-        .qcard-dlc { position: fixed; inset: 0; z-index: 10040; display: flex; align-items: center; justify-content: center;
+        .qcard-dlc { position: fixed; inset: 0; z-index: 2147483006; display: flex; align-items: center; justify-content: center;
             background: rgba(5,7,11,0.72); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
         .qcard-dlc-panel { width: min(90vw, 380px); box-sizing: border-box; padding: 20px; background: var(--surface); color: var(--text);
             border: 1px solid var(--border2); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.45); text-align: center; }
@@ -8693,7 +8697,8 @@ async function qcardShDelete(id) {
         qcardShareHistory.remove(id);
         showToast('この共有は、すでに削除済みか、期限切れです。履歴から消しました');
     } else {
-        showToast('削除できませんでした。通信を確認して、もう一度お試しください');
+        console.warn('[Share Delete] failed: status=' + status, body);
+        showToast('削除できませんでした（' + (status ? 'HTTP ' + status : '通信エラー') + '）。通信を確認して、もう一度お試しください');
     }
     qcardShRender();
 }
@@ -8795,12 +8800,74 @@ async function qcardShareOpen(json, raw) {
 async function qcardDownloadShareBlob(url, encCtx, mime) {
     if (!encCtx) return qcardDownloadBlob(url);
     if (!url) return null;
+    if (encCtx.cache && encCtx.cache[url]) return encCtx.cache[url];      // プレビューで復号済み
     var res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('メディア取得に失敗しました（HTTP ' + res.status + '）');
     var bytes = new Uint8Array(await res.arrayBuffer());
     if (qcardDlTrack.active) { qcardDlTrack.done += bytes.length; if (typeof qcardDlTrack.onUpdate === 'function') { try { qcardDlTrack.onUpdate(); } catch (_) {} } }
     var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, encCtx.key, bytes.slice(12));
-    return new Blob([plain], { type: mime || 'application/octet-stream' });
+    var blob = new Blob([plain], { type: mime || 'application/octet-stream' });
+    if (encCtx.cacheBlobs) { (encCtx.cache = encCtx.cache || {})[url] = blob; }   // 単体カードのプレビュー時のみ保持（シナリオの大量メディアは保持しない）
+    return blob;
+}
+
+// ── 暗号化共有のプレビュー：画像・音声は暗号文のため <img src> / <audio src> に直接は使えない。復号して表示する ──
+var QCARD_PREVIEW_AUTOLOAD_BYTES = 5 * 1024 * 1024;     // 画像がこれ以下なら自動で読み込む。超えるときは、ボタンで読み込む（通信量への配慮）
+function qcardEncPreviewHtml(html) {
+    html = html.replace(/<img data-face="(front|back)" src=/g, '<img data-face="$1" data-enc-url=');
+    html = html.replace(/<audio\b[^>]*\bsrc="([^"]*)"[^>]*>[\s\S]*?<\/audio>/, '<button type="button" class="qcard-cr-btn" data-enc-audio="$1">▶ 音声を読み込んで聴く</button>');
+    return html;
+}
+function qcardHydrateEncPreview(card, root) {
+    var enc = card && card._enc;
+    if (!enc || !root) return;
+    enc.cacheBlobs = true;                                  // 保存時に再ダウンロードしない
+    var info = card.shareInfo || {};
+    var imgBytes = (typeof info.imageBytes === 'number') ? info.imageBytes : 0;
+    function ph(text, withBtn, onClick) {
+        var d = document.createElement('div'); d.className = 'qcard-enc-ph'; d.textContent = text;
+        if (withBtn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'qcard-cr-btn'; b.textContent = withBtn; b.addEventListener('click', onClick); d.appendChild(document.createElement('br')); d.appendChild(b); }
+        return d;
+    }
+    root.querySelectorAll('img[data-enc-url]').forEach(function(img) {
+        var url = img.getAttribute('data-enc-url'), face = img.getAttribute('data-face');
+        var mime = face === 'back' ? card.mediaMimeBack : card.mediaMime;
+        var box = img.parentNode, holder = null;
+        function load() {
+            if (holder) { holder.textContent = '画像を読み込み中…'; }
+            else { holder = ph('画像を読み込み中…'); box.insertBefore(holder, img); }
+            qcardDownloadShareBlob(url, enc, mime).then(function(blob) {
+                img.src = URL.createObjectURL(blob);
+                if (holder && holder.parentNode) holder.parentNode.removeChild(holder);
+            }).catch(function(e) {
+                console.warn('[Preview] image decrypt failed', e);
+                if (holder) holder.textContent = '画像を読み込めませんでした（保存後に再度お試しください）';
+            });
+        }
+        if (!imgBytes || imgBytes <= QCARD_PREVIEW_AUTOLOAD_BYTES) { load(); }
+        else {
+            holder = ph('画像あり（約 ' + qcardFormatBytes(imgBytes) + '）', '画像を読み込む', function() { load(); });
+            box.insertBefore(holder, img);
+        }
+    });
+    root.querySelectorAll('button[data-enc-audio]').forEach(function(btn) {
+        var url = btn.getAttribute('data-enc-audio'), urls = card.audioUrls || {}, mimes = card.audioMimes || {};
+        var mime = url === urls.recorded ? mimes.recorded : (url === urls.uploaded ? mimes.uploaded : (mimes.uploaded || mimes.recorded));
+        var info2 = card.shareInfo || {};
+        if (info2.audioBytes) btn.textContent = '▶ 音声を読み込んで聴く（約 ' + qcardFormatBytes(info2.audioBytes) + '）';
+        btn.addEventListener('click', function() {
+            btn.disabled = true; btn.textContent = '音声を読み込み中…';
+            qcardDownloadShareBlob(url, enc, mime).then(function(blob) {
+                var a = document.createElement('audio'); a.controls = true; a.style.cssText = 'width:100%;max-width:100%';
+                a.src = URL.createObjectURL(blob);
+                btn.parentNode.replaceChild(a, btn);
+                try { a.play(); } catch (_) {}
+            }).catch(function(e) {
+                console.warn('[Preview] audio decrypt failed', e);
+                btn.disabled = false; btn.textContent = '音声を読み込めませんでした（もう一度タップ）';
+            });
+        });
+    });
 }
 
 // 有効期限: 24時間（秒）
@@ -9083,13 +9150,14 @@ function qcardBuildCardSharePreview(card, expiresAt) {
              (hasBack ? '<img data-face="back" src="' + qcardShareEscapeHtml(card.mediaUrlBack) + '" alt="カード裏面の画像" loading="lazy"' + (hasFront ? ' style="display:none"' : '') + '>' : '')) +
           '</div>' + ((hasFront && hasBack) ? '<div class="qcard-share-preview-face-actions"><button type="button" class="qcard-cr-btn" onclick="qcardToggleSharePreviewFace()" id="qcard-share-preview-flip">裏面を見る ↻</button></div>' : '')
         : '';
-    return '<div class="qcard-share-preview-card">' + faceHtml +
+    var html = '<div class="qcard-share-preview-card">' + faceHtml +
         '<div class="qcard-share-preview-title">' + qcardShareEscapeHtml(title) + '</div>' +
         (content ? '<div class="qcard-share-preview-content">' + qcardShareEscapeHtml(content).replace(/\n/g, '<br>') + '</div>' : '') +
         (audioUrl ? '<div class="qcard-share-preview-audio"><div style="font-size:.72rem;margin:10px 0 5px;font-weight:600">音声を聴く</div><audio controls preload="none" src="' + qcardShareEscapeHtml(audioUrl) + '" style="width:100%;max-width:100%">お使いのブラウザは音声再生に対応していません。</audio></div>' : '') +
         (meta.length ? '<div class="qcard-share-preview-meta">' + qcardShareEscapeHtml(meta.join(' · ')) + '</div>' : '') +
         '<div class="qcard-share-preview-expiry">' + (card._embedded ? 'QR直接受信 · サーバー不使用（有効期限なし）' : '共有URL有効期限: ' + qcardShareEscapeHtml(expiresAt ? new Date(expiresAt).toLocaleString() : '不明')) + '</div>' +
         '</div>';
+    return card._enc ? qcardEncPreviewHtml(html) : html;     // 暗号化共有は、復号して表示（従来の平文共有はそのまま）
 }
 
 window.qcardToggleSharePreviewFace = function() {
@@ -9717,6 +9785,7 @@ window.openCardReceivePreview = function(data) {
         '<details class="qcard-share-destination" style="margin-top:14px;"><summary style="cursor:pointer;font-size:.76rem;color:var(--text-muted);">保存先を変更</summary><div class="qcard-cs-choice">'+qcardRenderReceiveChoices()+'</div></details>'+
         '<div id="qcard-cr-status" class="qcard-cs-status">アカウント登録は不要です。保存すると、画像・音声もこの端末に保存します。</div>';
     modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+    qcardHydrateEncPreview(card, body);
 };
 window.closeCardReceivePreview=function(){qcardPendingSharedCard=null;var m=document.getElementById('qcard-card-receive-modal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');var b=m.querySelector('.qcard-cr-btn.primary');if(b){b.style.display='';b.disabled=false;b.textContent='登録なしで保存';}}};
 
