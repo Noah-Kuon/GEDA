@@ -8088,7 +8088,7 @@ async function uploadMediaToStorage(cardId, ulid, encKey) {
         console.log('[Media] uploading to path:', path);
         var res  = await sb.storage.from('qcard-media').upload(path, await qcardShareWrapBlob(record.blob, encKey), {
             contentType: record.mimeType || 'image/jpeg',
-            upsert: true
+            upsert: false
         });
         console.log('[Media] upload result:', JSON.stringify(res));
         if (res.error) {
@@ -8127,7 +8127,7 @@ async function uploadAudioToStorage(cardId, ulid) {
                 var path = ulid + '_upload.' + ext;
                 var res  = await sb.storage.from('qcard-audio').upload(path, upRec.blob, {
                     contentType: upRec.mimeType || 'audio/mpeg',
-                    upsert: true
+                    upsert: false
                 });
                 if (!res.error) {
                     var pub = sb.storage.from('qcard-audio').getPublicUrl(path);
@@ -8151,7 +8151,7 @@ async function uploadAudioToStorage(cardId, ulid) {
                 var path2 = ulid + '_rec.webm';
                 var res2  = await sb.storage.from('qcard-audio').upload(path2, rec.blob, {
                     contentType: 'audio/webm',
-                    upsert: true
+                    upsert: false
                 });
                 if (!res2.error) {
                     var pub2 = sb.storage.from('qcard-audio').getPublicUrl(path2);
@@ -8969,7 +8969,7 @@ async function shareCardCore(card, cardItem, opts) {
                         var upExt2 = await getUploadExt(cid2);
                         var upPath2 = ulid + '_upload' + upExt2;
                         var upRes2 = await sb.storage.from('qcard-audio').upload(upPath2, await qcardShareWrapBlob(upRec2.blob, encKey), {
-                            contentType: upRec2.mimeType || 'audio/mpeg', upsert: true
+                            contentType: upRec2.mimeType || 'audio/mpeg', upsert: false
                         });
                         if (!upRes2.error) {
                             audioMimes.uploaded = upRec2.mimeType || 'audio/mpeg';
@@ -8985,7 +8985,7 @@ async function shareCardCore(card, cardItem, opts) {
                         var rec2 = recs2.slice().sort(function(a,b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })[0];
                         var recPath2 = ulid + '_rec.webm';
                         var recRes2 = await sb.storage.from('qcard-audio').upload(recPath2, await qcardShareWrapBlob(rec2.blob, encKey), {
-                            contentType: rec2.mimeType || 'audio/webm', upsert: true
+                            contentType: rec2.mimeType || 'audio/webm', upsert: false
                         });
                         if (!recRes2.error) {
                             audioMimes.recorded = rec2.mimeType || 'audio/webm';
@@ -10030,7 +10030,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 var deckBackPath = shareUlid + '_deckback' + deckBackExt;
                 var deckBackRes = await sb.storage.from('qcard-media').upload(deckBackPath, await qcardShareWrapBlob(deckBackRecord.blob, encKey), {
                     contentType: deckBackRecord.mimeType || 'image/jpeg',
-                    upsert: true
+                    upsert: false
                 });
                 if (!deckBackRes.error) {
                     qcardShareStat(encKey, 'image', deckBackRecord.blob.size, 'qcard-media', deckBackPath);
@@ -10065,7 +10065,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                     var mPath = cardUlid + mExt;
                     var mRes  = await sb.storage.from('qcard-media').upload(mPath, await qcardShareWrapBlob(mediaRecord.blob, encKey), {
                         contentType: mediaRecord.mimeType || 'image/jpeg',
-                        upsert: true
+                        upsert: false
                     });
                     if (!mRes.error) {
                         qcardShareStat(encKey, 'image', mediaRecord.blob.size, 'qcard-media', mPath);
@@ -10088,7 +10088,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                     var mPathBack = cardUlid + '_back' + mExtBack;
                     var mResBack  = await sb.storage.from('qcard-media').upload(mPathBack, await qcardShareWrapBlob(mediaRecordBack.blob, encKey), {
                         contentType: mediaRecordBack.mimeType || 'image/jpeg',
-                        upsert: true
+                        upsert: false
                     });
                     if (!mResBack.error) {
                         qcardShareStat(encKey, 'image', mediaRecordBack.blob.size, 'qcard-media', mPathBack);
@@ -10119,7 +10119,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                         var aPath = cardUlid + '_upload' + aExt;
                         var aRes  = await sb.storage.from('qcard-audio').upload(aPath, await qcardShareWrapBlob(upRec.blob, encKey), {
                             contentType: upRec.mimeType || 'audio/mpeg',
-                            upsert: true
+                            upsert: false
                         });
                         if (!aRes.error) {
                             qcardShareStat(encKey, 'audio', upRec.blob.size, 'qcard-audio', aPath);
@@ -10140,7 +10140,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                         var rPath = cardUlid + '_rec.webm';
                         var rRes  = await sb.storage.from('qcard-audio').upload(rPath, await qcardShareWrapBlob(rec.blob, encKey), {
                             contentType: rec.mimeType || 'audio/webm',
-                            upsert: true
+                            upsert: false
                         });
                         if (!rRes.error) {
                             qcardShareStat(encKey, 'audio', rec.blob.size, 'qcard-audio', rPath);
