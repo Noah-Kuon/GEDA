@@ -9221,10 +9221,16 @@ function qcardGetShareScope() {
 function qcardSetShareScope(scope) {
     localStorage.setItem('kp_card_share_scope', scope === 'scenario' ? 'scenario' : 'card');
 }
+function qcardCountPopulatedCards(data) {
+    if (!Array.isArray(data)) return 0;
+    return data.filter(function(c) {
+        return c && ((c.title || '').trim() || (c.content || '').trim());
+    }).length;
+}
 function qcardActiveCardCount() {
     var active = getActive();
     if (!active || !Array.isArray(active.data)) return 0;
-    return active.data.filter(function(c) { return c && ((c.title||'').trim() || (c.content||'').trim()); }).length;
+    return qcardCountPopulatedCards(active.data);
 }
 function qcardShareScopeDescText(scope) {
     return scope === 'scenario'
@@ -9984,9 +9990,11 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // 共有用のdeep clone（本体データを変更しない）
     var shareData = JSON.parse(JSON.stringify(active));
     var cards = shareData.data || [];
+    // 統計対象は、タイトルまたは本文が入力されたカードのみ（既存の枚数定義と統一）
+    var shareCardCount = qcardCountPopulatedCards(cards);
 
     console.log('[Scenario Share] scenario:', shareData.name);
-    console.log('[Scenario Share] card count:', cards.length);
+    console.log('[Scenario Share] card count:', shareCardCount);
 
     var sb = getSB();
     // [NEW] E2EE：共有ごとに使い捨ての鍵を生成。鍵はURLの # 以降にのみ載せる。
@@ -10193,7 +10201,8 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
         p_scenario_json: await qcardShareSeal('scenario', shareData, encKey),
         p_expires_at: expiresAt,
         p_owner_token_hash: ownerHash,
-        p_storage_paths: encKey.paths
+        p_storage_paths: encKey.paths,
+        p_card_count: shareCardCount
     });
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
