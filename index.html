@@ -9511,6 +9511,12 @@ async function qcardEmbedFinish(kind, arr, label) {
 // ── シナリオ全体（文字のみ・小サイズ）──
 // JSON: [name, description, tags, cols, rows, [ [title, content, tags, source, sourceUrl, note, hidden], ... ]]
 // カードURIは載せない（受信側で新規発行）。空きカードは [] で位置を保持。
+function qcardEmbedIsEmptyScenarioCard(card) {
+    if (!card) return true;
+    return !(String(card.title || '').trim() || String(card.content || '').trim() ||
+        String(card.source || '').trim() || String(card.sourceUrl || '').trim() ||
+        String(card.note || '').trim() || (Array.isArray(card.tags) && card.tags.length) || card.hidden);
+}
 function qcardEmbedPackCardLite(card) {
     var a = [card.title || '', card.content || '', Array.isArray(card.tags) ? card.tags.map(String) : [],
              card.source || '', card.sourceUrl || '', card.note || '', card.hidden ? 1 : 0];
@@ -9530,30 +9536,32 @@ async function qcardEmbedTryBuildScenario(opts) {
     var cards = [], filled = 0;
     for (var i = 0; i < sc.data.length; i++) {
         var c = sc.data[i];
-        if (!c) { cards.push([]); continue; }
+        // 空の新規カードは共有しない。表示上の空き枠と実カードを混在させない。
+        if (qcardEmbedIsEmptyScenarioCard(c)) continue;
         if (!ignoreMedia && (await qcardEmbedMediaExists(c.mediaId) || await qcardEmbedMediaExists(c.mediaIdBack) || await qcardEmbedAudioExists(c.itvId))) return { ok: false, reason: 'media' };
         if (Array.isArray(c.links) && c.links.length) return { ok: false, reason: 'links' };
-        var lite = qcardEmbedPackCardLite(c);
+        cards.push(qcardEmbedPackCardLite(c));
         if ((c.title || '').trim() || (c.content || '').trim()) filled++;
-        cards.push(lite);
     }
-    while (cards.length && !cards[cards.length - 1].length) cards.pop();   // 末尾の空きカードは省略
-    if (!filled) return { ok: false, reason: 'nocard' };
+    if (!cards.length || !filled) return { ok: false, reason: 'nocard' };
+    var cols = Math.min(19, Math.max(1, parseInt(sc.cols, 10) || 3));
+    var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
     var arr = [sc.name || sc.title || '', sc.description || '', Array.isArray(sc.tags) ? sc.tags.map(String) : [],
-               parseInt(sc.cols, 10) || 3, parseInt(sc.rows, 10) || 3, cards];
+               cols, rows, cards];
     return await qcardEmbedFinish('s', arr, 'シナリオ（' + filled + '枚）');
 }
 function qcardEmbedUnpackScenario(a) {
     if (!Array.isArray(a) || a.length < 6 || !Array.isArray(a[5]) || a[5].length > 200) throw new Error('形式が正しくありません');
     function str(v, max) { return (typeof v === 'string') ? v.slice(0, max) : ''; }
     var cards = a[5].map(function(x) {
-        if (!Array.isArray(x)) return {};
+        if (!Array.isArray(x)) return null;
         var u = qcardEmbedUnpackCard([x[0], x[1], x[2], x[3], x[4], x[5], null, '', x[6]]);
         return { title: u.title, content: u.content, tags: u.tags, source: u.source, sourceUrl: u.sourceUrl, note: u.note, hidden: u.hidden };
-    });
+    }).filter(function(c) { return c && !qcardEmbedIsEmptyScenarioCard(c); });
+    if (!cards.length) throw new Error('受信できるカードがありません');
     var cols = Math.min(19, Math.max(1, parseInt(a[3], 10) || 3));
-    var rows = Math.min(19, Math.max(1, parseInt(a[4], 10) || 3));
-    rows = Math.min(19, Math.max(rows, Math.ceil(cards.length / cols)));
+    // 送信元に残っていた空行は引き継がず、受信した実カード数に必要な行だけを作る。
+    var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
     return {
         _kind: 's', name: str(a[0], 200) || 'シナリオ', description: str(a[1], 5000),
         tags: Array.isArray(a[2]) ? a[2].filter(function(t){ return typeof t === 'string'; }).slice(0, 50).map(function(t){ return t.slice(0, 100); }) : [],
@@ -9579,7 +9587,7 @@ function qcardEmbedImportScenario(s) {
     var ci = document.getElementById('colsInput'); if (ci) ci.value = getActiveCols();
     var ri = document.getElementById('rowsInput'); if (ri) ri.value = getActiveRows ? getActiveRows() : sc.rows;
     updateGrid();
-    showToast('✅ 「' + sc.name + '」を受け取りました（' + sc.data.length + '枠）');
+    showToast('✅ 「' + sc.name + '」を受け取りました（' + sc.data.length + '枚）');
 }
 
 // QRモーダルの表示モード（embed: 大きめ表示＋注記変更 / server: 既定に戻す）
