@@ -5777,7 +5777,7 @@ min-height: 0;
             <div class="dm-action-row">
                 <button class="dm-action" onclick="openShareHistory()">
                     <span class="dm-icon">📋</span>
-                    <div><div class="dm-label">共有履歴</div><div class="dm-desc">DL数の確認・共有の即時削除</div></div>
+                    <div><div class="dm-label">共有履歴</div><div class="dm-desc">閲覧数・推定閲覧者数・Qcard保存数の確認／共有の即時削除</div></div>
                 </button>
             </div>
             <hr class="dm-divider">
@@ -8515,7 +8515,7 @@ window.qcardShareHistory = {
     prune: function() { return qcardShareHistorySave(qcardShareHistoryPrune(qcardShareHistoryLoad())); }
 };
 // ═══════════════════════════════════════════════════════════════
-// 共有履歴の画面：一覧／DL数・推定人数の確認／即時削除
+// 共有履歴の画面：一覧／閲覧数・推定閲覧者数・Qcard保存数の確認／即時削除
 //  - 履歴はこの端末の localStorage のみ。統計は、作成者トークンで DB関数 get_share_stats に照会する。
 //  - 即時削除は Edge Function（delete-share）。DB行・Storageのファイルを削除し、成功したら履歴からも消す。
 //  - 無料／有料の出し分けは qcardShareStatsGate に集約（現状は全員が基本指標を確認でき、即時削除は常に誰でも可）。
@@ -8610,8 +8610,8 @@ function qcardShRender() {
                   : expired ? '期限切れ' : '期限まで あと ' + qcardFmtRemain(it.expiresAt - now);
         row.appendChild(el('div', 'qsh-meta', '作成 ' + qcardFmtDateTime(it.createdAt) + ' ・ ' + state));
         var s = it.stats;
-        var stats = s ? 'DL ' + s.viewCount + '回 ・ 推定 ' + s.uniqueViewers + '人' + (s.fetchedAt ? '（' + qcardFmtDateTime(s.fetchedAt) + ' 時点）' : '')
-                      : (expired ? 'DL数：取得できません（期限切れ）' : 'DL数：—');
+        var stats = s ? '閲覧 ' + (s.viewCount || 0) + '回 ・ 推定閲覧者 ' + (s.uniqueViewers || 0) + '人 ・ Qcard保存 ' + (s.qcardSaveCount || 0) + '回' + (s.fetchedAt ? '（' + qcardFmtDateTime(s.fetchedAt) + ' 時点）' : '')
+                      : (expired ? '統計を取得できません（期限切れ）' : '閲覧・保存統計：—');
         row.appendChild(el('div', 'qsh-stats', stats));
         if (s && s.daily && s.daily.length) {                                         // 詳細表示（関門が開いている場合のみ）
             row.appendChild(el('div', 'qsh-detail', '日別：' + s.daily.map(function(d) { return d.day + ' ' + d.views + '回'; }).join(' / ')));
@@ -8638,7 +8638,7 @@ async function qcardShRefresh() {
         var res = await getSB().rpc('get_share_stats', { p_items: items.map(function(it) { return { share_id: it.shareId, token: it.ownerToken }; }), p_detail: !!gate.detail });
         if (res.error) throw res.error;
         (res.data || []).forEach(function(s) {
-            if (s && s.ok) qcardShareHistory.update(s.share_id, { stats: { viewCount: s.view_count, uniqueViewers: s.unique_viewers, fetchedAt: Date.now(), daily: s.daily || null } });
+            if (s && s.ok) qcardShareHistory.update(s.share_id, { stats: { viewCount: s.view_count, uniqueViewers: s.unique_viewers, qcardSaveCount: s.qcard_save_count || 0, fetchedAt: Date.now(), daily: s.daily || null } });
         });
         qcardShSetStatus('最終更新 ' + qcardFmtDateTime(Date.now()));
     } catch (e) {
@@ -9795,6 +9795,24 @@ window.openCardReceivePreview = function(data) {
 };
 window.closeCardReceivePreview=function(){qcardPendingSharedCard=null;var m=document.getElementById('qcard-card-receive-modal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');var b=m.querySelector('.qcard-cr-btn.primary');if(b){b.style.display='';b.disabled=false;b.textContent='登録なしで保存';}}};
 
+// 共有カードのローカル保存成功後に、作成元共有へQcard保存イベントを記録する。
+// 統計記録に失敗しても、すでに完了したローカル保存は取り消さない。
+async function qcardRecordShareSaveEvent(sharedData) {
+    var shareId = sharedData && (sharedData.uri || sharedData.share_id);
+    if (!shareId) return;
+    try {
+        var result = await getSB().rpc('record_share_engagement', {
+            p_share_id: String(shareId),
+            p_event_type: 'qcard_save',
+            p_event_id: crypto.randomUUID()
+        });
+        if (result.error) throw result.error;
+        if (result.data === false) console.warn('[Share Engagement] 保存イベントは記録されませんでした（共有が無効、または期限切れ）');
+    } catch (e) {
+        console.warn('[Share Engagement] Qcard保存数の記録に失敗しました:', e);
+    }
+}
+
 window.confirmCardReceive = async function() {
     var data=qcardPendingSharedCard; if(!data||!data.card_json){return;}
     var status=document.getElementById('qcard-cr-status');
@@ -9891,6 +9909,10 @@ window.confirmCardReceive = async function() {
         renderScenarioTabs();
         updateGrid();
         closeCardReceivePreview();
+
+        // ローカル保存・画面更新が完了した後でのみ、共有元へ保存イベントを送信する。
+        // 集計APIが失敗しても、受信済みカードの保存結果には影響させない。
+        await qcardRecordShareSaveEvent(data);
 
         if(restored.errors.length) showToast('⚠ カードは受信しましたが、一部メディアを保存できませんでした: '+restored.errors.join('・'));
         else showToast('✅ カードを受信しました: '+(newCard.title||'（無題）'));
