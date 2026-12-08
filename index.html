@@ -8730,7 +8730,7 @@ function qcardAnonId() {
         return v;
     } catch (_) { return null; }
 }
-async // 共有作品の来歴管理に使う匿名の発行者ID。
+// 共有作品の来歴管理に使う匿名の発行者ID。
 // 閲覧統計用 qcardAnonId() とは用途を分離する。
 // localStorage が利用できない場合は null を返し、共有自体は妨げない。
 // このIDは匿名ブラウザ識別子であり、本人確認や改ざん防止の証明ではない。
@@ -8754,7 +8754,7 @@ function qcardIdentityId() {
 // 共有時にも qcardIdentityId() を再確認してから使用する。
 var QCARD_LOCAL_IDENTITY_ID = qcardIdentityId();
 
-function qcardViewerHash(shareId) {
+async function qcardViewerHash(shareId) {
     var id = qcardAnonId();
     return id ? await qcardSha256Hex(id + ':' + shareId) : null;      // 取得できない場合は null（ユニーク人数は数えない）
 }
