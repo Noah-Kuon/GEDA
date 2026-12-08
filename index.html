@@ -8750,6 +8750,64 @@ function qcardIdentityId() {
     }
 }
 
+// 来歴管理用：共有URI(fig://...)から共有IDを取り出す。
+function qcardShareIdFromUri(uri) {
+    var m = String(uri || '').match(/^fig:\/\/([0-9A-Za-z_-]{10,64})$/);
+    return m ? m[1] : null;
+}
+
+// カード内容の比較対象。ローカルIDを含むメディア参照も比較し、受信後の差し替えを検出する。
+// URL・タイムスタンプ・学習状態は共有のたびに変わり得るため比較対象から除外する。
+function qcardLineageCardPayload(card, mediaOverride) {
+    card = card || {}; mediaOverride = mediaOverride || {};
+    return {
+        title: String(card.title || ''), content: String(card.content || ''),
+        tags: Array.isArray(card.tags) ? card.tags : [],
+        source: String(card.source || ''), sourceUrl: String(card.sourceUrl || ''),
+        note: String(card.note || ''), hidden: !!card.hidden,
+        links: Array.isArray(card.links) ? card.links : [],
+        mediaId: mediaOverride.mediaId !== undefined ? mediaOverride.mediaId : (card.mediaId || null),
+        mediaIdBack: mediaOverride.mediaIdBack !== undefined ? mediaOverride.mediaIdBack : (card.mediaIdBack || null),
+        itvId: (String(card.audioSource || 'speech') !== 'speech' || card.audioUrl || card.audioUrls)
+            ? (mediaOverride.itvId !== undefined ? mediaOverride.itvId : (card.itvId || null)) : null,
+        audioSource: String(card.audioSource || 'speech')
+    };
+}
+async function qcardLineageCardHash(card, mediaOverride) {
+    return await qcardSha256Hex(JSON.stringify(qcardLineageCardPayload(card, mediaOverride)));
+}
+async function qcardLineageScenarioHash(scenario) {
+    scenario = scenario || {};
+    var cards = Array.isArray(scenario.data) ? scenario.data : [];
+    var payload = {
+        name: String(scenario.name || ''), title: String(scenario.title || ''),
+        description: String(scenario.description || ''), rows: scenario.rows || null, cols: scenario.cols || null,
+        deckBackMediaId: scenario.deckBackMediaId || null,
+        data: cards.map(function(c) { return qcardLineageCardPayload(c); })
+    };
+    return await qcardSha256Hex(JSON.stringify(payload));
+}
+function qcardFindStoredCard(card) {
+    if (!card) return null;
+    for (var i = 0; i < (scenarios || []).length; i++) {
+        var a = scenarios[i] && Array.isArray(scenarios[i].data) ? scenarios[i].data : [];
+        for (var j = 0; j < a.length; j++) {
+            if (a[j] && ((card.id && a[j].id === card.id) || (card.uri && a[j].uri === card.uri))) return a[j];
+        }
+    }
+    return null;
+}
+function qcardGetCardLineage(card) {
+    var stored = qcardFindStoredCard(card);
+    return (card && card.qcardLineage) || (stored && stored.qcardLineage) || null;
+}
+function qcardUpdateCardLineageAfterShare(card, shareId, baselineHash) {
+    var stored = qcardFindStoredCard(card);
+    var target = stored || card;
+    if (target) target.qcardLineage = { derived: true, parentShareId: shareId, baselineHash: baselineHash };
+    if (stored && typeof saveScenarios === 'function') saveScenarios();
+}
+
 // 初回起動時に匿名発行者IDを確保する。
 // 共有時にも qcardIdentityId() を再確認してから使用する。
 var QCARD_LOCAL_IDENTITY_ID = qcardIdentityId();
@@ -8921,6 +8979,17 @@ async function shareCardCore(card, cardItem, opts) {
     var shareUri = 'fig://' + window.generateULID();
     var ulid = shareUri.replace('fig://', '');
     var sb   = getSB();
+    var cardMediaOverride = {
+        mediaId: (cardItem && cardItem.dataset.mediaId) || card.mediaId || null,
+        mediaIdBack: (cardItem && cardItem.dataset.mediaIdBack) || card.mediaIdBack || null,
+        // itvGetCardId() は音声のないカードにもIDを新規発行するため、ここでは呼ばない。
+        itvId: (cardItem && cardItem.dataset.itvId) || card.itvId || null
+    };
+    var cardLineageHash = await qcardLineageCardHash(card, cardMediaOverride);
+    var cardLineage = qcardGetCardLineage(card);
+    var cardIsDerived = !!(cardLineage && cardLineage.derived) || (!cardLineage && !!card.originCardId);
+    var cardParentShareId = cardLineage ? (cardLineage.parentShareId || null) : null;
+    var cardLineageEdited = !!(cardLineage && cardLineage.baselineHash && cardLineage.baselineHash !== cardLineageHash);
 
     // [NEW] E2EE：共有ごとに使い捨ての鍵を生成。鍵はURLの # 以降にのみ載せる。
     if (!qcardShareCryptoAvailable()) { showToast('このブラウザは暗号化に未対応のため、サーバー共有を利用できません'); return null; }
@@ -9070,7 +9139,7 @@ async function shareCardCore(card, cardItem, opts) {
     //       登録はDB関数（RPC）経由：共有データ＋管理情報を1回の処理で保存する。
     var ownerToken = qcardNewOwnerToken();
     var ownerHash  = await qcardSha256Hex(ownerToken);
-    var result = await sb.rpc('publish_shared_card', {
+    var publishArgs = {
         p_uri: shareUri,
         p_card_json: await qcardShareSeal('card', plainCardJson, encKey),
         p_media_url: mediaUrl,
@@ -9078,13 +9147,19 @@ async function shareCardCore(card, cardItem, opts) {
         p_expires_at: expiresAt,
         p_owner_token_hash: ownerHash,
         p_storage_paths: encKey.paths
-    });
+    };
+    var publisherId = qcardIdentityId();
+    var result = publisherId ? await sb.rpc('publish_shared_card_with_lineage', Object.assign({}, publishArgs, {
+        p_publisher_id: publisherId, p_parent_share_id: cardParentShareId,
+        p_content_edited: cardLineageEdited, p_is_derived: cardIsDerived
+    })) : await sb.rpc('publish_shared_card', publishArgs);
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
         return null;
     }
 
     var friendlyUrl = qcardPublicOrigin() + '/share/' + encodeURIComponent(ulid) + '#k=' + encKey.keyBase64Url;
+    qcardUpdateCardLineageAfterShare(card, ulid, cardLineageHash);
     qcardShareHistory.add({ shareId: ulid, kind: 'card', ownerToken: ownerToken, url: friendlyUrl,
                             title: qcardShareTitleOf(card), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
     return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt };
@@ -9892,6 +9967,9 @@ window.confirmCardReceive = async function() {
         }
         var newCard=qcardCloneReceivedCard(data.card_json,restored);
         newCard.id=localCardId;
+        // 受信元共有を親として記録。親側の来歴が未登録なら、DB側でunknownとして扱う。
+        newCard.qcardLineage = { derived: true, parentShareId: qcardShareIdFromUri(data.uri),
+            baselineHash: await qcardLineageCardHash(newCard) };
 
         var target=null;
         if(selected==='current') {
@@ -10044,6 +10122,12 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // 共有用のdeep clone（本体データを変更しない）
     var shareData = JSON.parse(JSON.stringify(active));
     var cards = shareData.data || [];
+    var scenarioLineageHash = await qcardLineageScenarioHash(shareData);
+    delete shareData.qcardLineage;
+    var scenarioLineage = active.qcardLineage || null;
+    var scenarioIsDerived = !!(scenarioLineage && scenarioLineage.derived);
+    var scenarioParentShareId = scenarioLineage ? (scenarioLineage.parentShareId || null) : null;
+    var scenarioLineageEdited = !!(scenarioLineage && scenarioLineage.baselineHash && scenarioLineage.baselineHash !== scenarioLineageHash);
     // 統計対象は、タイトルまたは本文が入力されたカードのみ（既存の枚数定義と統一）
     var shareCardCount = qcardCountPopulatedCards(cards);
 
@@ -10064,6 +10148,18 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     var shareUlid = window.generateULID();
     var shareUri  = 'fig://' + shareUlid;
     var expiresAt = new Date(Date.now() + SHARE_TTL_SEC * 1000).toISOString();
+    // シナリオ内のカードごとに来歴を保持する。未編集カードは既存の親を維持し、
+    // 編集済みカード・新規カードだけ今回のシナリオ共有を親にする。
+    for (var cli = 0; cli < cards.length; cli++) {
+        var sourceCard = (active.data || [])[cli] || cards[cli];
+        var sourceLineage = sourceCard && sourceCard.qcardLineage;
+        var sourceHash = await qcardLineageCardHash(sourceCard);
+        var sourceEdited = !!(sourceLineage && sourceLineage.baselineHash && sourceLineage.baselineHash !== sourceHash);
+        var cardParent;
+        if (sourceLineage) cardParent = (!sourceEdited && sourceLineage.parentShareId) ? sourceLineage.parentShareId : (sourceEdited ? shareUlid : null);
+        else cardParent = sourceCard && sourceCard.originCardId ? null : shareUlid;
+        if (cards[cli]) cards[cli].qcardLineage = { derived: true, parentShareId: cardParent };
+    }
 
     var mediaCount = 0;
     var audioCount = 0;
@@ -10250,20 +10346,41 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // [NEW] 作成者トークンを発行。DBへはハッシュだけを送り、登録はDB関数（RPC）経由で行う。
     var ownerToken = qcardNewOwnerToken();
     var ownerHash  = await qcardSha256Hex(ownerToken);
-    var result = await sb.rpc('publish_shared_scenario', {
+    var scenarioPublishArgs = {
         p_uri: shareUri,
         p_scenario_json: await qcardShareSeal('scenario', shareData, encKey),
         p_expires_at: expiresAt,
         p_owner_token_hash: ownerHash,
         p_storage_paths: encKey.paths,
         p_card_count: shareCardCount
-    });
+    };
+    var scenarioPublisherId = qcardIdentityId();
+    var result = scenarioPublisherId ? await sb.rpc('publish_shared_scenario_with_lineage', Object.assign({}, scenarioPublishArgs, {
+        p_publisher_id: scenarioPublisherId, p_parent_share_id: scenarioParentShareId,
+        p_content_edited: scenarioLineageEdited, p_is_derived: scenarioIsDerived
+    })) : await sb.rpc('publish_shared_scenario', scenarioPublishArgs);
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
         return;
     }
 
     var friendlyUrl = qcardPublicOrigin() + '/share/' + encodeURIComponent(shareUlid) + '#k=' + encKey.keyBase64Url;
+    // 次回の再共有は今回の共有を親として継承する。基準ハッシュは共有時点の内容で更新。
+    active.qcardLineage = { derived: true, parentShareId: shareUlid, baselineHash: scenarioLineageHash };
+    // シナリオ内の別カードの編集を、未編集カードのeditor_idへ誤って波及させない。
+    // 個別カードの内容が変わった場合だけ、そのカードの親を今回のシナリオ共有へ更新する。
+    for (var li = 0; li < (active.data || []).length; li++) {
+        var lc = active.data[li]; if (!lc) continue;
+        var lcHash = await qcardLineageCardHash(lc);
+        if (lc.qcardLineage && lc.qcardLineage.baselineHash && lc.qcardLineage.baselineHash !== lcHash) {
+            lc.qcardLineage = { derived: true, parentShareId: shareUlid, baselineHash: lcHash };
+        } else if (lc.qcardLineage && !lc.qcardLineage.baselineHash) {
+            lc.qcardLineage.baselineHash = lcHash;
+        } else if (!lc.qcardLineage) {
+            lc.qcardLineage = { derived: true, parentShareId: lc.originCardId ? null : shareUlid, baselineHash: lcHash };
+        }
+    }
+    saveScenarios();
     qcardShareHistory.add({ shareId: shareUlid, kind: 'scenario', ownerToken: ownerToken, url: friendlyUrl,
                             title: String(shareData.name || shareData.title || 'シナリオ'), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
     console.log('[Scenario Share] shared URI:', shareUri);
@@ -10422,6 +10539,21 @@ async function importSharedScenario(uri, raw) {
             qcardDlTrack.active = true; qcardDlTrack.done = 0; qcardDlTrack.total = (si.imageBytes || 0) + (si.audioBytes || 0);
             try { mediaErrors = await qcardRestoreScenarioMedia(newScenario, encCtx); }
             finally { qcardDlTrack.active = false; qcardDlTrack.onUpdate = null; }
+        }
+    }
+    // 受信元共有を親として記録。過去共有など親の来歴がない場合も推測せずunknownにする。
+    var importedParentShareId = qcardShareIdFromUri(data.uri);
+    newScenario.qcardLineage = { derived: true, parentShareId: importedParentShareId,
+        baselineHash: await qcardLineageScenarioHash(newScenario) };
+    for (var qi = 0; qi < (newScenario.data || []).length; qi++) {
+        var qc = newScenario.data[qi];
+        if (qc) {
+            var incomingLineage = qc.qcardLineage || null;
+            var incomingParent = incomingLineage && incomingLineage.derived
+                ? qcardShareIdFromUri('fig://' + String(incomingLineage.parentShareId || '')) : null;
+            qc.qcardLineage = { derived: true,
+                parentShareId: incomingLineage && incomingLineage.derived ? incomingParent : importedParentShareId,
+                baselineHash: await qcardLineageCardHash(qc) };
         }
     }
     qcardProgress.set('保存しています…');
@@ -12083,6 +12215,8 @@ function getCurrentGridData() {
         entry.hidden    = item.classList.contains('is-hidden') ? true : false;
         // [NEW] Card Link v0.1：既存のlinksを維持（このタイミングでは編集しない）
         entry.links     = (prev && Array.isArray(prev.links)) ? prev.links : [];
+        // 来歴の基準ハッシュはDOM同期時にも維持する（内容変更の判定に使用）。
+        if (prev && prev.qcardLineage) entry.qcardLineage = prev.qcardLineage;
         // [FIX v3.10.3] シナリオ共通裏面はカードではなくscenario側で保持する。
         // ここではカード同期処理が誤って scenario データを再構築する際にも触れない。
         result.push(entry);
