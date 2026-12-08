@@ -9798,12 +9798,8 @@ window.closeCardReceivePreview=function(){qcardPendingSharedCard=null;var m=docu
 // 共有カードのローカル保存成功後に、作成元共有へQcard保存イベントを記録する。
 // 統計記録に失敗しても、すでに完了したローカル保存は取り消さない。
 async function qcardRecordShareSaveEvent(sharedData) {
-var shareId = sharedData && (sharedData.uri || sharedData.share_id);
-if (!shareId) return;
-
-// fig:// を取り除き、share_meta.share_id と同じ形式に統一
-shareId = String(shareId).replace(/^fig:\/\//i, '');
-if (!shareId) return;
+    var shareId = sharedData && (sharedData.uri || sharedData.share_id);
+    if (!shareId) return;
     try {
         var result = await getSB().rpc('record_share_engagement', {
             p_share_id: String(shareId),
@@ -11996,19 +11992,29 @@ function getCurrentGridData() {
         var domUri = item.dataset.uri    || '';
         var domId  = item.dataset.cardId || '';
 
-        // [FIX] まずid、次にuriで既存データを逆引き。
-        // 見つからない場合のみ「位置」にフォールバック（後方互換のため残す）。
-        var prev = (domId && byId[domId]) || (domUri && byUri[domUri]) ||
-                   (active && active.data[index]) || null;
+        // ID/URIを持たず、内容・メディア・非表示設定もない要素は
+        // グリッドの表示用プレースホルダー。保存データには含めない。
+        var hasCardPayload = !!(domId || domUri || curTitle.trim() || curContent.trim() ||
+            item.dataset.mediaId || item.dataset.mediaIdBack || item.dataset.audioUrl ||
+            item.dataset.itvId || item.classList.contains('has-media') ||
+            item.classList.contains('is-hidden'));
+        if (!hasCardPayload) return;
 
-        var prevTitle   = prev ? (prev.title   || '') : '';
-        var prevContent = prev ? (prev.content || '') : '';
-        var changed = (curTitle !== prevTitle || curContent !== prevContent);
+        // カード固有ID/URIでのみ逆引きする。表示枠のindexから別カードを
+        // 誤って引き継がないよう、位置フォールバックは使わない。
+        var prev = (domId && byId[domId]) || (domUri && byUri[domUri]) || null;
+        var entryId = domId || (prev && prev.id) || cardUid();
+        var entryUri = domUri || (prev && prev.uri) || cardUri();
+        // メディア等をきっかけに実体化した枠も、次回保存でID/URIが変わらないようDOMへ固定。
+        item.dataset.cardId = entryId;
+        item.dataset.uri = entryUri;
+        var changed = (curTitle !== (prev ? (prev.title || '') : '') ||
+                       curContent !== (prev ? (prev.content || '') : ''));
 
         var entry = {
             // ── 必須 ──
-            id:           domId  || (prev && prev.id)  || cardUid(),
-            uri:          domUri || (prev && prev.uri) || cardUri(), // 永続URI: 既存を必ず継承
+            id:           entryId,
+            uri:          entryUri, // 永続URI: 生成後はDOMにも保持
             title:        curTitle,
             content:      curContent,
             // ── タイムスタンプ ──
@@ -12489,6 +12495,44 @@ function renderGrid(data, total) {
     }
 }
 
+function addCard() {
+    var active = getActive();
+    if (!active) return;
+    if (typeof searchFilterActive !== 'undefined' && searchFilterActive) {
+        showToast('検索を解除してからカードを追加してください');
+        return;
+    }
+
+    // 現在編集中の内容だけを同期。未使用の表示枠は保存対象にしない。
+    saveCurrentGridData();
+    if (!Array.isArray(active.data)) active.data = [];
+    var cols = Math.max(1, getActiveCols());
+    if (active.data.length >= 19 * cols) {
+        showToast('これ以上カードを追加できません（行数の上限です）');
+        return;
+    }
+    var card = newCardMeta('', '');
+    active.data.push(card);
+
+    // 行数は実カード数に合わせて必要な場合だけ増やす。
+    var requiredRows = Math.max(1, Math.ceil(active.data.length / cols));
+    active.rows = Math.max(getActiveRows(), requiredRows);
+    active.updatedAt = nowMs();
+    saveScenarios();
+
+    var rowsEl = document.getElementById('rowsInput');
+    if (rowsEl) rowsEl.value = active.rows;
+    var rowsMob = document.getElementById('rowsInputMob');
+    if (rowsMob) rowsMob.value = active.rows;
+    updateGrid();
+
+    // スワイプ表示では、追加した1枚へ移動する。
+    if (mobView === 'swipe' && typeof mSetIdx === 'function') {
+        var newIdx = active.data.length - 1;
+        setTimeout(function(){ mSetIdx(newIdx); }, 80);
+    }
+}
+
 function addRow() {
     var active = getActive();
     if (!active) return;
@@ -12640,6 +12684,7 @@ function createItem(index, d) {
                 (appMode === 'view' || appMode === 'interview' || c.value.trim() || t.value.trim() || item.classList.contains('has-media'));
             if (appMode === 'reading' && popupMode !== 'click') return;
             if (canOpenByCondition) {
+                ensureCardMetaForItem(item);
                 isLocked = true;
                 showOverlay(t.value, c.value, item);
             }
@@ -12648,6 +12693,9 @@ function createItem(index, d) {
 
     [titleInput, contentTextarea].forEach(function(el) {
         el.addEventListener('input', function() {
+            if (!item.dataset.cardId && (titleInput.value.trim() || contentTextarea.value.trim())) {
+                ensureCardMetaForItem(item);
+            }
             saveCurrentGridDataWithIndicator();
             if (currentQuery) applySearch(currentQuery);
             // [NEW] 入力状況に応じて空カード状態を更新（画像追加UIの見せ方切替のため）
@@ -12964,7 +13012,7 @@ function applySearch(q) {
     var matched = 0;
 
     items.forEach(function(item, idx) {
-        var cardMeta = (active && active.data && active.data[idx]) || {};
+        var cardMeta = (typeof getCardMeta === 'function' && getCardMeta(item)) || {};
         // 表示中のカードは編集途中の値を優先して見るため、DOM側の現在値を使う
         var titleVal   = item.querySelector('.title-input').value;
         var contentVal = item.querySelector('.content-textarea').value;
@@ -13562,20 +13610,37 @@ window.updateGrid = function() {
 // gridItem から対応する card データを取得
 // [FIX v2] DOM配列のindexではなく、永続URIを主キーとして解決する。
 // 検索フィルタ／並び替え／再描画後も editCardItem と active.data の対応が崩れない。
+function ensureCardMetaForItem(cardItem) {
+    var active = getActive();
+    if (!active || !cardItem) return null;
+    var existing = getCardMeta(cardItem);
+    if (existing) return existing;
+    var card = newCardMeta('', '');
+    if (!Array.isArray(active.data)) active.data = [];
+    active.data.push(card);
+    cardItem.dataset.cardId = card.id;
+    cardItem.dataset.uri = card.uri;
+    active.updatedAt = nowMs();
+    saveScenarios();
+    return card;
+}
+
 function getCardMeta(cardItem) {
     var active = getActive();
     if (!active || !cardItem) return null;
+    var data = Array.isArray(active.data) ? active.data : [];
+    var id = cardItem.dataset ? cardItem.dataset.cardId : null;
     var uri = cardItem.dataset ? cardItem.dataset.uri : null;
+    if (id) {
+        var byId = data.find(function(card) { return card && card.id === id; });
+        if (byId) return byId;
+    }
     if (uri) {
-        var byUri = (active.data || []).find(function(card) {
-            return card && card.uri === uri;
-        });
+        var byUri = data.find(function(card) { return card && card.uri === uri; });
         if (byUri) return byUri;
     }
-    // URIがない旧DOMへのフォールバック（通常は発生しない）
-    var items = Array.from(grid.querySelectorAll('.grid-item'));
-    var idx = items.indexOf(cardItem);
-    return (idx >= 0 && active.data[idx]) ? active.data[idx] : null;
+    // 表示枠のindexから別カードを誤取得しない。未登録枠はnullを返す。
+    return null;
 }
 
 // gridItem の card データを更新して保存
@@ -13587,9 +13652,8 @@ function updateItemStatusSlot(cardItem) {
     slot.innerHTML = '';
 
     var active = getActive();
-    var items  = Array.from(grid.querySelectorAll('.grid-item'));
-    var idx    = items.indexOf(cardItem);
-    var status = (active && active.data[idx]) ? active.data[idx].studyStatus : '';
+    var meta   = (typeof getCardMeta === 'function') ? getCardMeta(cardItem) : null;
+    var status = meta ? meta.studyStatus : '';
 
     if (appMode === 'study' && status) {
         // ① 学習モード中：学習ステータスアイコンのみ
@@ -13633,12 +13697,11 @@ function updateItemStatusSlot(cardItem) {
 
 function setCardMeta(cardItem, patch) {
     var active = getActive();
-    if (!active) return;
-    var items = Array.from(grid.querySelectorAll('.grid-item'));
-    var idx   = items.indexOf(cardItem);
-    if (idx < 0 || !active.data[idx]) return;
-    Object.assign(active.data[idx], patch);
-    active.data[idx].updatedAt = nowMs();
+    if (!active || !cardItem) return;
+    var meta = getCardMeta(cardItem) || ensureCardMetaForItem(cardItem);
+    if (!meta) return;
+    Object.assign(meta, patch);
+    meta.updatedAt = nowMs();
     active.updatedAt = nowMs();
     saveScenarios();
 }
@@ -14502,6 +14565,9 @@ function showToast(msg) {
 // ===== DRAG =====
 function handleDragStart(e) {
     if (appMode === 'view') { e.preventDefault(); return false; }
+    // 空の表示枠を明示的にドラッグした場合は、正式な空カードとして登録する。
+    ensureCardMetaForItem(this);
+    saveCurrentGridData();
     this.classList.add('dragging');
     dragSrcEl = this;
     e.dataTransfer.effectAllowed = 'move';
@@ -14579,23 +14645,35 @@ function handleDrop(e) {
 
     if (dragSrcEl !== this) {
         var data = getCurrentGridData();
-        var from = parseInt(dragSrcEl.dataset.index, 10);
-        var to   = parseInt(this.dataset.index, 10);
+        var sourceId = dragSrcEl.dataset.cardId || '';
+        var targetId = this.dataset.cardId || '';
+        var from = data.findIndex(function(card) { return card && card.id === sourceId; });
+        var to = targetId ? data.findIndex(function(card) { return card && card.id === targetId; }) : -1;
 
-        if (zone === 'swap') {
-            // 既存の挙動：2枚を入れ替える
-            var tmp = data[from]; data[from] = data[to]; data[to] = tmp;
-        } else {
-            // [NEW] 挿入：dragSrcElを抜き出し、目的の位置（前/後）に差し込み、間のカードを1つずつシフトする
-            var moved = data.splice(from, 1)[0];
-            var insertAt = (zone === 'insert-before') ? to : to + 1;
-            // 抜き出しによってインデックスがズレた分を補正
-            if (from < insertAt) insertAt--;
-            data.splice(insertAt, 0, moved);
+        if (from >= 0) {
+            if (zone === 'swap' && to >= 0) {
+                // 両方とも正式カードなら従来どおり入れ替える。
+                var tmp = data[from]; data[from] = data[to]; data[to] = tmp;
+            } else {
+                // 空の表示枠へのドロップも、実カード配列内の挿入位置へ変換する。
+                var insertAt;
+                if (to >= 0) {
+                    insertAt = (zone === 'insert-after' || zone === 'swap') ? to + 1 : to;
+                } else {
+                    var visibleItems = Array.from(grid.querySelectorAll('.grid-item'));
+                    var targetPos = visibleItems.indexOf(this);
+                    insertAt = visibleItems.slice(0, targetPos).filter(function(el) {
+                        return !!el.dataset.cardId;
+                    }).length;
+                }
+                var moved = data.splice(from, 1)[0];
+                if (from < insertAt) insertAt--;
+                insertAt = Math.max(0, Math.min(insertAt, data.length));
+                data.splice(insertAt, 0, moved);
+            }
+            renderGrid(data);
+            saveCurrentGridDataWithIndicator();
         }
-
-        renderGrid(data);
-        saveCurrentGridDataWithIndicator();
     }
     return false;
 }
@@ -14639,25 +14717,17 @@ function bindControls() {
             var newTotal = rows * cols;
             var currentData = getCurrentGridData();
 
-            // 削減する場合、切り捨てられる範囲にデータがあるか確認
-            if (newTotal < currentData.length) {
-                var willLose = currentData.slice(newTotal).some(function(d) {
-                    return (d.title && d.title.trim()) || (d.content && d.content.trim());
-                });
-                if (willLose) {
-                    if (!confirm(t('confirm_row_reduce'))) {
-                        // キャンセル：元の行数に戻す
-                        this.value = active ? active.rows : 3;
-                        return;
-                    }
-                    // 確認後：データも切り捨て
-                    if (active) { active.data = currentData.slice(0, newTotal); }
-                }
+            if (newTotal < currentData.length && !confirm(t('confirm_row_reduce'))) {
+                this.value = active ? active.rows : 3;
+                return;
             }
-
+            // DOM上の編集内容を先に反映し、必要な場合だけ末尾カードを切り詰める。
+            if (active) {
+                active.data = currentData.slice(0, newTotal);
+                active.rows = rows;
+                saveScenarios();
+            }
             this.value = rows;
-            if (active) { active.rows = rows; saveScenarios(); }
-            saveCurrentGridData();
             updateGrid();
         });
     }
@@ -14669,21 +14739,15 @@ function bindControls() {
         var newTotal = rows * cols;
         var currentData = getCurrentGridData();
 
-        if (newTotal < currentData.length) {
-            var willLose = currentData.slice(newTotal).some(function(d) {
-                return (d.title && d.title.trim()) || (d.content && d.content.trim());
-            });
-            if (willLose) {
-                if (!confirm(t('confirm_col_reduce'))) {
-                    this.value = active ? active.cols : 3;
-                    return;
-                }
-                if (active) { active.data = currentData.slice(0, newTotal); }
-            }
+        if (newTotal < currentData.length && !confirm(t('confirm_col_reduce'))) {
+            this.value = active ? active.cols : 3;
+            return;
         }
-
+        if (active) {
+            active.data = currentData.slice(0, newTotal);
+            active.cols = cols;
+        }
         this.value = cols;
-        if (active) { active.cols = cols; }
         saveScenarios();
         updateGrid();
     });
@@ -19453,9 +19517,11 @@ function rdSaveRate(v) {
             if (!input) return;
             input.value = value;
             input.dispatchEvent(new Event('input', { bubbles: true }));
-            // getActive().data も更新
-            var active = (typeof getActive === 'function') ? getActive() : null;
-            if (active && active.data[idx]) active.data[idx][dataField] = value;
+            // 表示枠indexではなく、カード固有ID/URIでデータを更新する。
+            if (typeof getCardMeta === 'function') {
+                var meta = getCardMeta(el);
+                if (meta) meta[dataField] = value;
+            }
         }
 
         if (titleEl) {
@@ -20533,7 +20599,7 @@ function mobUndoDeleteScenario() {
 
 // [NEW] カード追加FAB：既存の「行を追加」をそのまま呼ぶ（スワイプ表示中は新しい行の先頭へ自動ジャンプする挙動も既存のまま活きる）
 function mobFabAddCard() {
-    addRow();
+    addCard();
 }
 
 // renderScenarioTabs にモバイルのトリガー表示／シート一覧も同期させる
