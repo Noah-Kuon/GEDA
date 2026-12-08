@@ -8987,9 +8987,11 @@ async function shareCardCore(card, cardItem, opts) {
     };
     var cardLineageHash = await qcardLineageCardHash(card, cardMediaOverride);
     var cardLineage = qcardGetCardLineage(card);
-    var cardIsDerived = !!(cardLineage && cardLineage.derived) || (!cardLineage && !!card.originCardId);
-    var cardParentShareId = cardLineage ? (cardLineage.parentShareId || null) : null;
-    var cardLineageEdited = !!(cardLineage && cardLineage.baselineHash && cardLineage.baselineHash !== cardLineageHash);
+    // originCardId はローカル複製・旧形式の由来情報であり、共有来歴の証明には使わない。
+    // 共有から派生したカードかどうかは、受信時などに明示保存した qcardLineage だけで判定する。
+    var cardIsDerived = !!(cardLineage && cardLineage.derived);
+    var cardParentShareId = cardIsDerived ? (cardLineage.parentShareId || null) : null;
+    var cardLineageEdited = !!(cardIsDerived && cardLineage.baselineHash && cardLineage.baselineHash !== cardLineageHash);
 
     // [NEW] E2EE：共有ごとに使い捨ての鍵を生成。鍵はURLの # 以降にのみ載せる。
     if (!qcardShareCryptoAvailable()) { showToast('このブラウザは暗号化に未対応のため、サーバー共有を利用できません'); return null; }
@@ -10157,7 +10159,9 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
         var sourceEdited = !!(sourceLineage && sourceLineage.baselineHash && sourceLineage.baselineHash !== sourceHash);
         var cardParent;
         if (sourceLineage) cardParent = (!sourceEdited && sourceLineage.parentShareId) ? sourceLineage.parentShareId : (sourceEdited ? shareUlid : null);
-        else cardParent = sourceCard && sourceCard.originCardId ? null : shareUlid;
+        // originCardId は共有親IDではない。明示的な qcardLineage がないカードは
+        // このシナリオ共有を新しい来歴の起点として扱う。
+        else cardParent = shareUlid;
         if (cards[cli]) cards[cli].qcardLineage = { derived: true, parentShareId: cardParent };
     }
 
@@ -10377,7 +10381,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
         } else if (lc.qcardLineage && !lc.qcardLineage.baselineHash) {
             lc.qcardLineage.baselineHash = lcHash;
         } else if (!lc.qcardLineage) {
-            lc.qcardLineage = { derived: true, parentShareId: lc.originCardId ? null : shareUlid, baselineHash: lcHash };
+            lc.qcardLineage = { derived: true, parentShareId: shareUlid, baselineHash: lcHash };
         }
     }
     saveScenarios();
