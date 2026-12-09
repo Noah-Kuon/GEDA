@@ -8066,6 +8066,28 @@ function getSB() {
     return sbClient;
 }
 
+// 共有データ保存後にEd25519署名を自動付与する。ownerTokenはリクエスト本文にのみ使用し、ログへ出さない。
+async function qcardRunShareAttestation(shareId, ownerToken) {
+    var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
+    var headers = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON };
+    async function postFunction(name, body) {
+        var response = await fetch(base + '/functions/v1/' + name, {
+            method: 'POST', headers: headers, body: JSON.stringify(body)
+        });
+        var result = null;
+        try { result = await response.json(); } catch (_) {}
+        if (!response.ok || !result || result.ok !== true) {
+            var detail = result && (result.error || result.message) ? (result.error || result.message) : ('HTTP ' + response.status);
+            throw new Error(name + ': ' + detail);
+        }
+        return result;
+    }
+    await postFunction('attest-share', { share_id: shareId, owner_token: ownerToken });
+    var signed = await postFunction('sign-attestation', { share_id: shareId, owner_token: ownerToken });
+    if (signed.status !== 'signed') throw new Error('署名状態がsignedではありません');
+    return signed;
+}
+
 // ── Phase B: 画像を Supabase Storage にアップロード ─────────────
 
 /**
@@ -9164,7 +9186,17 @@ async function shareCardCore(card, cardItem, opts) {
     qcardUpdateCardLineageAfterShare(card, ulid, cardLineageHash);
     qcardShareHistory.add({ shareId: ulid, kind: 'card', ownerToken: ownerToken, url: friendlyUrl,
                             title: qcardShareTitleOf(card), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
-    return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt };
+    var attestationStatus = 'failed';
+    try {
+        await qcardRunShareAttestation(ulid, ownerToken);
+        attestationStatus = 'signed';
+        qcardShareHistory.update(ulid, { attestationStatus: 'signed', attestationAlgorithm: 'Ed25519' });
+    } catch (attestError) {
+        console.warn('[Card Share] attestation failed:', attestError && attestError.message ? attestError.message : attestError);
+        qcardShareHistory.update(ulid, { attestationStatus: 'failed' });
+        showToast('共有は完了しましたが、署名は未完了です。共有履歴から再確認してください。');
+    }
+    return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt, attestationStatus: attestationStatus };
 }
 
 // 画像の拡張子を mediaId から取得するヘルパー
@@ -10387,6 +10419,16 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     saveScenarios();
     qcardShareHistory.add({ shareId: shareUlid, kind: 'scenario', ownerToken: ownerToken, url: friendlyUrl,
                             title: String(shareData.name || shareData.title || 'シナリオ'), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
+    var attestationStatus = 'failed';
+    try {
+        await qcardRunShareAttestation(shareUlid, ownerToken);
+        attestationStatus = 'signed';
+        qcardShareHistory.update(shareUlid, { attestationStatus: 'signed', attestationAlgorithm: 'Ed25519' });
+    } catch (attestError) {
+        console.warn('[Scenario Share] attestation failed:', attestError && attestError.message ? attestError.message : attestError);
+        qcardShareHistory.update(shareUlid, { attestationStatus: 'failed' });
+    }
+    console.log('[Scenario Share] attestation:', attestationStatus);
     console.log('[Scenario Share] shared URI:', shareUri);
     console.log('[Scenario Share] expires:', expiresAt);
 
@@ -10407,6 +10449,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
         if (mediaCount) msg += ' · 画像' + mediaCount + '枚';
         if (audioCount) msg += ' · 音声' + audioCount + '件';
         if (encKey.stat.files) msg += ' · 約' + qcardFormatBytes(encKey.stat.imageBytes + encKey.stat.audioBytes);
+        if (attestationStatus !== 'signed') msg += ' · 署名未完了';
         msg += ' · 24時間有効';
         msg += copied ? '（リンクをコピーしました）' : '（リンクは手動でコピーしてください）';
         showToast(msg);
