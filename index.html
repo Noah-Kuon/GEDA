@@ -181,6 +181,15 @@ gtag('config', 'G-N4YT1WL75G', {
             align-items: center;
             gap: 7px;
         }
+        .qcard-attestation-badge {
+            display: inline-flex; align-items: center; margin-left: 4px;
+            padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px;
+            color: var(--text-dim); font-family: var(--font-mono); font-size: 0.54rem;
+            font-weight: 600; letter-spacing: 0.04em; line-height: 1.35; white-space: nowrap;
+        }
+        .qcard-attestation-badge[data-state="checking"] { color: var(--text-muted); border-color: var(--border2); }
+        .qcard-attestation-badge[data-state="verified"] { color: var(--success); border-color: var(--success); }
+        .qcard-attestation-badge[data-state="invalid"] { color: var(--danger); border-color: var(--danger); }
         .app-logo::before {
             content: '';
             width: 6px; height: 6px;
@@ -4720,7 +4729,7 @@ min-height: 0;
 
 <!-- TOP BAR -->
 <div class="top-bar">
-    <div class="app-logo">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span></div>
+    <div class="app-logo">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
     <span class="version-badge">v3.13.1</span>
     <div class="divider"></div>
 
@@ -8088,6 +8097,55 @@ async function qcardRunShareAttestation(shareId, ownerToken) {
     return signed;
 }
 
+// 受信側：共有IDを公開APIで検証する。owner_tokenや秘密鍵は使用しない。
+function qcardSetAttestationBadge(state, detail) {
+    var el = document.getElementById('qcard-attestation-badge');
+    if (!el) return;
+    var labels = { idle: '未検証', checking: '検証中', verified: '署名検証済み', invalid: '検証失敗', unverified: '未検証' };
+    el.dataset.state = state;
+    el.textContent = labels[state] || '未検証';
+    el.title = detail || labels[state] || '署名を検証できませんでした';
+}
+async function qcardVerifyShareAttestation(uri) {
+    var shareId = String(uri || '').replace(/^fig:\/\//, '').trim();
+    if (!/^[0-9A-Za-z_-]{10,64}$/.test(shareId)) {
+        qcardSetAttestationBadge('unverified', '共有IDを特定できないため検証できません');
+        return { state: 'unverified', reason: 'invalid_share_id' };
+    }
+    qcardSetAttestationBadge('checking', 'Ed25519署名と共有内容を検証しています');
+    try {
+        var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
+        var response = await fetch(base + '/functions/v1/verify-attestation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+            body: JSON.stringify({ share_id: shareId })
+        });
+        var result = null;
+        try { result = await response.json(); } catch (_) {}
+        if (response.ok && result && result.ok === true && result.status === 'verified' &&
+            result.signature_valid === true && result.content_valid === true && result.files_valid === true) {
+            qcardSetAttestationBadge('verified', 'Ed25519署名・共有内容・ファイルの検証に成功しました（' + (result.key_id || 'key') + '）');
+            return { state: 'verified', result: result };
+        }
+        if (result && result.ok === false) {
+            var errorText = String(result.error || result.status || 'unknown');
+            // 署名記録が存在しない旧共有・署名待ちは「改ざん」と断定せず未検証にする。
+            if (/not.?found|not.?signed|pending|missing.*attestation|attestation.*missing|no attestation/i.test(errorText)) {
+                qcardSetAttestationBadge('unverified', '署名記録がないため未検証です');
+                return { state: 'unverified', result: result };
+            }
+            qcardSetAttestationBadge('invalid', '署名または共有内容の検証に失敗しました: ' + errorText);
+            return { state: 'invalid', result: result };
+        }
+        qcardSetAttestationBadge('unverified', '検証応答を確認できませんでした（HTTP ' + response.status + '）');
+        return { state: 'unverified', result: result };
+    } catch (e) {
+        console.warn('[Share Verify] verification request failed:', e && e.message ? e.message : e);
+        qcardSetAttestationBadge('unverified', '検証サーバーに接続できませんでした');
+        return { state: 'unverified', error: e };
+    }
+}
+
 // ── Phase B: 画像を Supabase Storage にアップロード ─────────────
 
 /**
@@ -10076,6 +10134,7 @@ async function importSharedCard(uri) {
     var data=await fetchSharedCard(uri);
     if(!data||!data.card_json){showToast('カードが見つかりません');return;}
     if(data.expires_at&&new Date(data.expires_at)<new Date()){showToast('この共有URLは期限切れです');return;}
+    await qcardVerifyShareAttestation(data.uri || uri);
     window.openCardReceivePreview(data);
 }
 
@@ -10092,6 +10151,7 @@ async function importShareByUrl(raw) {
 async function importShareByUrlCore(raw) {
     // [NEW] QR直接埋め込み形式（#q=...）はサーバーを使わずローカルで復号する
     if (typeof window.qcardOpenEmbeddedShare === 'function' && qcardEmbedGetHashPayload(raw)) {
+        qcardSetAttestationBadge('unverified', 'QR埋め込み共有はサーバー署名の検証対象外です');
         closeDataModal(); await window.qcardOpenEmbeddedShare(raw); return;
     }
     var uri=await resolveShareUri(raw);
@@ -10099,6 +10159,7 @@ async function importShareByUrlCore(raw) {
     var cardData=await fetchSharedCard(uri);
     if(cardData&&cardData.card_json){
         if(cardData.expires_at&&new Date(cardData.expires_at)<new Date()){showToast('この共有URLは期限切れです');return;}
+        await qcardVerifyShareAttestation(cardData.uri || uri);
         // [NEW] 暗号化共有は、URLの #k=... のキーでここで復号する（従来の平文共有はそのまま）
         var plainCard=await qcardShareOpen(cardData.card_json, raw);
         if(!plainCard){closeDataModal();return;}
@@ -10510,6 +10571,8 @@ async function importSharedScenario(uri, raw) {
         showToast('この共有URLは期限切れです');
         return;
     }
+
+    await qcardVerifyShareAttestation(data.uri || uri);
 
     // scenario_json を取得（文字列・オブジェクト両対応）
     var scenarioJson = data.scenario_json;
