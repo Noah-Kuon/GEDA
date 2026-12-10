@@ -8098,19 +8098,39 @@ async function qcardRunShareAttestation(shareId, ownerToken) {
 }
 
 // 受信側：共有IDを公開APIで検証する。owner_tokenや秘密鍵は使用しない。
-function qcardSetAttestationBadge(state, detail) {
+// 表示は最新の検証結果に追随。検証日時はバッジのツールチップに保持する。
+var QCARD_ATTESTATION_REQUEST_SEQ = 0;
+function qcardSetAttestationBadge(state, detail, checkedAt) {
     var el = document.getElementById('qcard-attestation-badge');
     if (!el) return;
     var labels = { idle: '未検証', checking: '検証中', verified: '署名検証済み', invalid: '検証失敗', unverified: '未検証' };
     el.dataset.state = state;
     el.textContent = labels[state] || '未検証';
-    el.title = detail || labels[state] || '署名を検証できませんでした';
+    if (checkedAt) el.dataset.checkedAt = checkedAt;
+    var title = detail || labels[state] || '署名を検証できませんでした';
+    var stamp = checkedAt || el.dataset.checkedAt;
+    if (stamp) {
+        var d = new Date(stamp);
+        if (!isNaN(d.getTime())) {
+            title += (state === 'checking' ? '\n前回の検証：' : '\n検証日時：') + d.toLocaleString('ja-JP');
+        }
+    }
+    el.title = title;
 }
 async function qcardVerifyShareAttestation(uri) {
+    var requestSeq = ++QCARD_ATTESTATION_REQUEST_SEQ;
     var shareId = String(uri || '').replace(/^fig:\/\//, '').trim();
+    function finish(state, detail, result, error) {
+        if (requestSeq === QCARD_ATTESTATION_REQUEST_SEQ) {
+            qcardSetAttestationBadge(state, detail, new Date().toISOString());
+        }
+        var out = { state: state };
+        if (result !== undefined) out.result = result;
+        if (error !== undefined) out.error = error;
+        return out;
+    }
     if (!/^[0-9A-Za-z_-]{10,64}$/.test(shareId)) {
-        qcardSetAttestationBadge('unverified', '共有IDを特定できないため検証できません');
-        return { state: 'unverified', reason: 'invalid_share_id' };
+        return finish('unverified', '共有IDを特定できないため検証できません', undefined, 'invalid_share_id');
     }
     qcardSetAttestationBadge('checking', 'Ed25519署名と共有内容を検証しています');
     try {
@@ -8124,25 +8144,20 @@ async function qcardVerifyShareAttestation(uri) {
         try { result = await response.json(); } catch (_) {}
         if (response.ok && result && result.ok === true && result.status === 'verified' &&
             result.signature_valid === true && result.content_valid === true && result.files_valid === true) {
-            qcardSetAttestationBadge('verified', 'Ed25519署名・共有内容・ファイルの検証に成功しました（' + (result.key_id || 'key') + '）');
-            return { state: 'verified', result: result };
+            return finish('verified', 'Ed25519署名・共有内容・ファイルの検証に成功しました（' + (result.key_id || 'key') + '）', result);
         }
         if (result && result.ok === false) {
             var errorText = String(result.error || result.status || 'unknown');
             // 署名記録が存在しない旧共有・署名待ちは「改ざん」と断定せず未検証にする。
             if (/not.?found|not.?signed|pending|missing.*attestation|attestation.*missing|no attestation/i.test(errorText)) {
-                qcardSetAttestationBadge('unverified', '署名記録がないため未検証です');
-                return { state: 'unverified', result: result };
+                return finish('unverified', '署名記録がないため未検証です', result);
             }
-            qcardSetAttestationBadge('invalid', '署名または共有内容の検証に失敗しました: ' + errorText);
-            return { state: 'invalid', result: result };
+            return finish('invalid', '署名または共有内容の検証に失敗しました: ' + errorText, result);
         }
-        qcardSetAttestationBadge('unverified', '検証応答を確認できませんでした（HTTP ' + response.status + '）');
-        return { state: 'unverified', result: result };
+        return finish('unverified', '検証応答を確認できませんでした（HTTP ' + response.status + '）', result);
     } catch (e) {
         console.warn('[Share Verify] verification request failed:', e && e.message ? e.message : e);
-        qcardSetAttestationBadge('unverified', '検証サーバーに接続できませんでした');
-        return { state: 'unverified', error: e };
+        return finish('unverified', '検証サーバーに接続できませんでした', undefined, e);
     }
 }
 
@@ -10134,7 +10149,7 @@ async function importSharedCard(uri) {
     var data=await fetchSharedCard(uri);
     if(!data||!data.card_json){showToast('カードが見つかりません');return;}
     if(data.expires_at&&new Date(data.expires_at)<new Date()){showToast('この共有URLは期限切れです');return;}
-    await qcardVerifyShareAttestation(data.uri || uri);
+    qcardVerifyShareAttestation(data.uri || uri);
     window.openCardReceivePreview(data);
 }
 
@@ -10159,7 +10174,7 @@ async function importShareByUrlCore(raw) {
     var cardData=await fetchSharedCard(uri);
     if(cardData&&cardData.card_json){
         if(cardData.expires_at&&new Date(cardData.expires_at)<new Date()){showToast('この共有URLは期限切れです');return;}
-        await qcardVerifyShareAttestation(cardData.uri || uri);
+        qcardVerifyShareAttestation(cardData.uri || uri);
         // [NEW] 暗号化共有は、URLの #k=... のキーでここで復号する（従来の平文共有はそのまま）
         var plainCard=await qcardShareOpen(cardData.card_json, raw);
         if(!plainCard){closeDataModal();return;}
@@ -10572,7 +10587,7 @@ async function importSharedScenario(uri, raw) {
         return;
     }
 
-    await qcardVerifyShareAttestation(data.uri || uri);
+    qcardVerifyShareAttestation(data.uri || uri);
 
     // scenario_json を取得（文字列・オブジェクト両対応）
     var scenarioJson = data.scenario_json;
