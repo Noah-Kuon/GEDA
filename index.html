@@ -1682,6 +1682,20 @@ gtag('config', 'G-N4YT1WL75G', {
         }
         #edit-mode-btn:hover { border-color: var(--accent); }
         #edit-mode-btn.active { background: rgba(91,155,242,0.15); border-color: var(--accent); }
+        #overlay-clear-card-btn, #overlay-undo-clear-btn {
+            position: absolute; top: 14px; right: 158px;
+            background: var(--surface2); border: 1px solid var(--border);
+            color: var(--text-muted); border-radius: 3px; font-size: 0.78rem;
+            width: 30px; height: 28px; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            transition: all 0.15s; z-index: 10; line-height: 1;
+        }
+        #overlay.edit-mode #overlay-clear-card-btn { display: flex; }
+        #overlay-undo-clear-btn { right: 194px; }
+        #overlay.undo-available #overlay-undo-clear-btn { display: flex; }
+        #overlay-clear-card-btn:hover, #overlay-undo-clear-btn:hover {
+            border-color: var(--danger); color: var(--danger);
+        }
 
         /* ─── 本文内検索バー ─── */
         #overlay-find-bar {
@@ -3343,6 +3357,66 @@ gtag('config', 'G-N4YT1WL75G', {
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* 行列選択の右側を基準に重ねる。表示されても周囲の配置・幅を変えない */
+        #grid-size-anchor {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+        /* カード整列Undo：通常時は完全非表示。表示時もabsoluteでレイアウトに干渉しない */
+        #sort-undo-toast {
+            display: none !important;
+            position: absolute;
+            left: calc(100% + 8px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 30;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+            margin-left: 0;
+            padding: 3px 4px 3px 9px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            background: var(--surface2);
+            color: var(--text-muted);
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 0.68rem;
+            line-height: 1.4;
+            white-space: nowrap;
+            animation: sortUndoIn 0.16s ease-out;
+        }
+        #sort-undo-toast.show { display: inline-flex !important; }
+        #sort-undo-toast[hidden] { display: none !important; }
+        #sort-undo-toast button {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 0.67rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 3px 7px;
+            line-height: 1.35;
+            transition: background 0.15s, border-color 0.15s;
+            flex-shrink: 0;
+        }
+        #sort-undo-toast button:hover {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+        }
+        @keyframes sortUndoIn {
+            from { opacity: 0; transform: translateY(-3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 700px) {
+            #sort-undo-toast { gap: 5px; left: auto; right: 0; top: calc(100% + 6px); transform: none; padding: 2px 3px 2px 7px; }
+            #sort-undo-toast > span { font-size: 0.62rem; }
+            #sort-undo-toast button { font-size: 0.62rem; padding: 3px 5px; }
+        }
+
         /* 表示モード切替トグル */
         #mob-view-toggle {
             display: flex;
@@ -4770,6 +4844,7 @@ min-height: 0;
         <div id="top-overflow-menu">
             <button class="to-menu-item" onclick="closeTopOverflow(); showTutorial();" data-i18n="btn_help">❓ ヘルプ</button>
             <button class="to-menu-item" onclick="closeTopOverflow(); openDataModal();" data-i18n="btn_data_modal">🗂️ データ管理</button>
+            <button class="to-menu-item" onclick="confirmSortCardsFromHeader()">⇅ 記入済みカードを整列</button>
         </div>
     </div>
 
@@ -4913,6 +4988,8 @@ min-height: 0;
         </div>
     </div>
 
+    <!-- 行×列とUNDO通知の配置基準。通知は絶対配置し、他の項目を押し動かさない -->
+    <div id="grid-size-anchor">
     <!-- 行×列（PC専用・常時表示） -->
     <!-- ↕=行（縦方向）↔=列（横方向）で言語に依存しないアイコン表記 -->
     <div id="grid-size-bar" title="↕ 行 × ↔ 列">
@@ -4923,6 +5000,11 @@ min-height: 0;
         <span class="gs-icon" title="列（横）">↔</span>
         <input type="number" id="colsInput" min="1" max="19" value="3" class="num"
                title="列数（上限18）">
+    </div>
+    <div id="sort-undo-toast" hidden role="status" aria-live="polite">
+        <span>整列完了</span>
+        <button type="button" onclick="undoSortCards()">元に戻す ↶</button>
+    </div>
     </div>
 
     <div style="flex:1"></div>
@@ -5050,8 +5132,6 @@ min-height: 0;
     <span id="undo-toast-msg"></span>
     <button type="button" id="undo-toast-btn" onclick="mobUndoDeleteScenario()" data-i18n="undo_label">元に戻す</button>
 </div>
-
-
 <div id="study-bar" style="display:none">
     <div id="study-controls">
         <button class="top-btn" id="shuffle-btn" onclick="studyShuffle()" data-i18n="btn_shuffle" data-i18n-title="btn_shuffle" title="シャッフル">🔀 シャッフル</button>
@@ -5360,6 +5440,8 @@ min-height: 0;
     <span id="close-btn" onclick="hideOverlay()">×</span>
     <button id="size-panel-btn" onclick="toggleSizePanel(event)" title="表示サイズを調整">⇔</button>
     <button id="edit-mode-btn" onclick="toggleEditMode()" title="編集モード">✏️</button>
+    <button type="button" id="overlay-clear-card-btn" onclick="clearCurrentCard()" title="このカードを空にする" aria-label="このカードを空にする">🧹</button>
+    <button type="button" id="overlay-undo-clear-btn" onclick="undoClearCurrentCard()" title="カードを元に戻す" aria-label="カードを元に戻す">↶</button>
     <button id="share-card-btn" onclick="openCardShareMenu()" title="共有（カード／シナリオ）">🔗</button>
     <!-- 本文内検索バー -->
     <div id="overlay-find-bar">
@@ -5691,7 +5773,7 @@ min-height: 0;
             <hr class="dm-divider">
             <button class="dm-action" onclick="confirmSortCards()">
                 <span class="dm-icon">⇅</span>
-                <div><div class="dm-label">入力済みカードを前に移動</div><div class="dm-desc">空のカードを後ろへまとめる</div></div>
+                <div><div class="dm-label">記入済みカードを整列</div><div class="dm-desc">空白カードを後ろへまとめる</div></div>
             </button>
             <hr class="dm-divider">
             <div class="dm-section-label">録音データ</div>
@@ -13067,6 +13149,10 @@ function createItem(index, d) {
     var mediaLayer = document.createElement('div');
     mediaLayer.className = 'card-media-layer';
     var mediaImg = document.createElement('img');
+    // [FIX] 画像自体のネイティブドラッグ（画像コピー）を無効化。
+    // 親の .grid-item は draggable=true のため、画像上から操作しても
+    // ドラッグ元はカードとして扱われ、カードの並び替えを優先する。
+    mediaImg.draggable = false;
     mediaLayer.appendChild(mediaImg);
 
     var mediaRemoveBtn = document.createElement('div');
@@ -15417,54 +15503,147 @@ function closeDataModal() {
 //    判定基準は「タイトルまたは本文に文字があるか」のみ。
 // ================================================================
 
-function sortCardsByContent() {
+var pendingCardSortUndo = null;
+
+function finalizeSortCardsUndo() {
+    if (pendingCardSortUndo && pendingCardSortUndo.timer) {
+        clearTimeout(pendingCardSortUndo.timer);
+    }
+    pendingCardSortUndo = null;
+    var toast = document.getElementById('sort-undo-toast');
+    if (toast) {
+        toast.classList.remove('show');
+        toast.hidden = true;
+    }
+}
+
+function undoSortCards() {
+    if (!pendingCardSortUndo) return;
+    var pending = pendingCardSortUndo;
+    if (pending.timer) clearTimeout(pending.timer);
+
+    var targetScenario = scenarios.find(function(sc) {
+        return sc.id === pending.scenarioId;
+    });
+    if (!targetScenario) {
+        finalizeSortCardsUndo();
+        showToast('元に戻せませんでした（シナリオが見つかりません）');
+        return;
+    }
+
+    // 元のカードオブジェクトだけを元の順番へ戻す。
+    // カード内容の編集・追加は巻き戻さず、整列後に追加されたカードは末尾に残す。
+    var current = targetScenario.data || [];
+    var restored = [];
+    pending.originalOrder.forEach(function(originalCard) {
+        var idx = current.indexOf(originalCard);
+        if (idx >= 0) restored.push(current[idx]);
+    });
+    current.forEach(function(card) {
+        if (restored.indexOf(card) < 0) restored.push(card);
+    });
+
+    targetScenario.data = restored;
+    targetScenario.updatedAt = nowMs();
+    saveScenarios();
+
+    if (activeScenarioId === pending.scenarioId) updateGrid();
+    finalizeSortCardsUndo();
+    showToast('カードの並び順を元に戻しました');
+}
+
+async function sortCardsByContent() {
     var active = getActive();
     if (!active) return;
 
-    // 未保存の編集内容を必ず確定させる
-    saveCurrentGridData();
+    // 直前の整列Undoが残っている場合は確定させる。
+    finalizeSortCardsUndo();
 
+    // 未保存の編集内容を確定
+    saveCurrentGridData();
     var data = active.data || [];
     if (data.length === 0) return;
 
-    // [FIX] 判定基準を「タイトル or 本文」のみに限定する（画像の有無は含めない）
-    var isFilled = function(card) {
-        var tTitle   = (card.title   || '').trim();
-        var tContent = (card.content || '').trim();
-        return !!(tTitle || tContent);
-    };
+    // Undo用に並び替え前のカード参照順を保存する。
+    // オブジェクト参照を使うことで、Undo時にカード本文等の後続編集を巻き戻さない。
+    var originalOrder = data.slice();
 
-    // 各カードを id/uri を含めた完全なコピーとして分類する
-    // （参照ではなく新しい配列を明示的に作ることで、途中の状態変化の影響を受けないようにする）
-    var filledList = [];
-    var emptyList  = [];
-    data.forEach(function(card) {
-        if (isFilled(card)) filledList.push(card);
-        else                emptyList.push(card);
-    });
+    // 文字・タグ・出典・URL・メモ・リンクを持つカードは入力済み。
+    // 画像/音声はIndexedDBの実データも確認し、削除済みのIDだけで誤判定しない。
+    async function isFilled(card) {
+        if (!card) return false;
+        var textFilled = !!(
+            String(card.title || '').trim() || String(card.content || '').trim() ||
+            (Array.isArray(card.tags) && card.tags.length) ||
+            String(card.source || '').trim() || String(card.sourceUrl || '').trim() ||
+            String(card.note || '').trim() ||
+            (Array.isArray(card.links) && card.links.length)
+        );
+        if (textFilled) return true;
 
+        var mediaIds = [card.mediaId, card.mediaIdBack].filter(Boolean);
+        for (var mi = 0; mi < mediaIds.length; mi++) {
+            try {
+                var mediaRec = await mediaDB.get(mediaIds[mi]);
+                if (mediaRec && mediaRec.blob) return true;
+            } catch (_) {}
+        }
+        if (card.mediaUrl || card.mediaUrlBack) return true;
+
+        var audioKey = card.itvId || '';
+        if (audioKey) {
+            try {
+                var upRec = await uploadDB.get(audioKey);
+                if (upRec && upRec.blob) return true;
+            } catch (_) {}
+            try {
+                var recs = await itvDB.getByCardId(audioKey);
+                if (recs && recs.length) return true;
+            } catch (_) {}
+        }
+        return !!(card.audioUrl || (card.audioUrls &&
+            (card.audioUrls.recorded || card.audioUrls.uploaded)));
+    }
+
+    var filledList = [], emptyList = [];
+    for (var i = 0; i < data.length; i++) {
+        if (await isFilled(data[i])) filledList.push(data[i]);
+        else emptyList.push(data[i]);
+    }
     var sorted = filledList.concat(emptyList);
-
-    // 並び替え前後でカード枚数が変わっていないことを確認（安全弁）
     if (sorted.length !== data.length) {
         console.error('[sortCardsByContent] カード数不一致のため中止:', data.length, '→', sorted.length);
         showToast('整理に失敗しました（データ不整合）');
         return;
     }
 
-    active.data      = sorted;
+    var changed = sorted.some(function(card, index) {
+        return card !== originalOrder[index];
+    });
+    active.data = sorted;
     active.updatedAt = nowMs();
     saveScenarios();
-
-    // [FIX] renderGrid だけでなく updateGrid を呼び、
-    // カード比率・モバイル同期・録音マークなど周辺状態も含めて完全に再構築する
     updateGrid();
 
-    // [FIX] 一部環境でモーダルを閉じるタイミングと再描画が競合する可能性があるため、
-    // 再描画が確実に完了してからモーダルを閉じる
+    if (changed) {
+        var scenarioId = active.id;
+        var toast = document.getElementById('sort-undo-toast');
+        pendingCardSortUndo = {
+            scenarioId: scenarioId,
+            originalOrder: originalOrder,
+            timer: setTimeout(finalizeSortCardsUndo, 15000)
+        };
+        if (toast) {
+            toast.hidden = false;
+            toast.classList.add('show');
+        }
+    } else {
+        showToast('カードはすでに整列されています');
+    }
+
     requestAnimationFrame(function() {
-        closeDataModal();
-        showToast('入力済みカードを前に移動しました');
+        var modal = document.getElementById('data-modal');
+        if (modal && modal.style.display === 'block') closeDataModal();
     });
 }
 
@@ -15472,6 +15651,11 @@ function confirmSortCards() {
     if (confirm('入力済みのカードを前に移動します。\n（空のカードは後ろに移動します）\n\nよろしいですか？')) {
         sortCardsByContent();
     }
+}
+
+function confirmSortCardsFromHeader() {
+    closeTopOverflow();
+    confirmSortCards();
 }
 
 
@@ -17840,6 +18024,167 @@ function toggleEditMode() {
         grid.classList.add('dimmed');
     }
     enterEditMode();
+}
+
+// カード一括ブランク化：カードのID/URI・作成日時・来歴の基礎情報は保持し、
+// ユーザーが入力した内容とローカル添付データをまとめて消去する。
+var lastClearedCardUndo = null;
+var lastClearedCardUndoTimer = null;
+
+async function clearCurrentCard() {
+    if (!editCardItem || appMode === 'view') return;
+    if (typeof searchFilterActive !== 'undefined' && searchFilterActive) {
+        showToast('カードを空にする前に検索を解除してください');
+        return;
+    }
+    var active = getActive();
+    if (!active) return;
+    saveCurrentGridData();
+    var meta = getCardMeta(editCardItem) || ensureCardMetaForItem(editCardItem);
+    if (!meta) return;
+
+    var cardSnapshot;
+    try { cardSnapshot = JSON.parse(JSON.stringify(meta)); }
+    catch (_) { showToast('カードの保存状態を取得できませんでした'); return; }
+
+    var mediaIds = [meta.mediaId, meta.mediaIdBack].filter(function(v, i, a) { return !!v && a.indexOf(v) === i; });
+    var audioKey = meta.itvId || editCardItem.dataset.itvId || '';
+    var mediaRecords = [], uploadRecord = null, recordingRecords = [];
+    try {
+        for (var i = 0; i < mediaIds.length; i++) mediaRecords.push(await mediaDB.get(mediaIds[i]));
+        if (audioKey) {
+            uploadRecord = await uploadDB.get(audioKey);
+            recordingRecords = await itvDB.getByCardId(audioKey);
+        }
+    } catch (e) {
+        console.warn('カード添付データの退避に失敗:', e);
+        showToast('添付データを安全に退避できないため、消去を中止しました');
+        return;
+    }
+
+    if (lastClearedCardUndoTimer) clearTimeout(lastClearedCardUndoTimer);
+    lastClearedCardUndo = {
+        scenarioId: active.id,
+        cardId: meta.id,
+        cardSnapshot: cardSnapshot,
+        mediaRecords: mediaRecords.filter(Boolean),
+        uploadRecord: uploadRecord,
+        recordingRecords: recordingRecords || []
+    };
+
+    try {
+        await Promise.all(mediaIds.map(function(id) { return mediaDB.remove(id); }));
+        if (audioKey) {
+            await uploadDB.remove(audioKey);
+            for (var ri = 0; ri < recordingRecords.length; ri++) await itvDB.remove(recordingRecords[ri].id);
+        }
+    } catch (e) {
+        console.warn('添付データ削除失敗:', e);
+        // 消去前の状態へ戻す
+        await Promise.all(lastClearedCardUndo.mediaRecords.map(function(rec) { return mediaDB.save(rec); }));
+        if (lastClearedCardUndo.uploadRecord) await uploadDB.save(lastClearedCardUndo.uploadRecord);
+        for (var rr = 0; rr < lastClearedCardUndo.recordingRecords.length; rr++) await itvDB.save(lastClearedCardUndo.recordingRecords[rr]);
+        lastClearedCardUndo = null;
+        showToast('添付データの消去に失敗しました。カードは変更していません');
+        return;
+    }
+
+    // 入力内容・メタ情報を消去。ID/URI/作成日時/作者・来歴情報は保持する。
+    meta.title = '';
+    meta.content = '';
+    meta.tags = [];
+    meta.source = '';
+    meta.sourceUrl = '';
+    meta.note = '';
+    meta.links = [];
+    meta.hidden = false;
+    meta.studyStatus = '';
+    meta.studyCount = 0;
+    ['mediaId','mediaIdBack','mediaUrl','mediaUrlBack','audioUrl','audioUrls','itvId'].forEach(function(k) { delete meta[k]; });
+    meta.audioSource = 'speech';
+    meta.updatedAt = nowMs();
+    active.updatedAt = nowMs();
+
+    var titleInput = editCardItem.querySelector('.title-input');
+    var contentInput = editCardItem.querySelector('.content-textarea');
+    if (titleInput) titleInput.value = '';
+    if (contentInput) contentInput.value = '';
+    ['mediaId','mediaIdBack','mediaUrl','mediaUrlBack','audioUrl','audioUrls','itvId'].forEach(function(k) { delete editCardItem.dataset[k]; });
+    editCardItem.classList.remove('has-media','media-ready','has-media-back','is-hidden');
+    editCardItem.classList.add('is-blank-card');
+    var mediaImg = editCardItem.querySelector('.card-media-layer img');
+    if (mediaImg) {
+        if (mediaImg.dataset.mediaObjectUrl) { try { URL.revokeObjectURL(mediaImg.dataset.mediaObjectUrl); } catch (_) {} delete mediaImg.dataset.mediaObjectUrl; }
+        mediaImg.removeAttribute('src');
+    }
+    overlayTitle.innerText = '';
+    overlayTitle.style.display = 'block';
+    overlayText.innerHTML = '';
+    var editArea = document.getElementById('overlay-edit');
+    if (editArea) editArea.value = '';
+    ['meta-source-input','meta-url-input','meta-note-input'].forEach(function(id) {
+        var el = document.getElementById(id); if (el) el.value = '';
+    });
+    ['meta-hidden-toggle','mob-meta-hidden-toggle'].forEach(function(id) {
+        var el = document.getElementById(id); if (el) el.checked = false;
+    });
+    metaRenderTagChips([]);
+    overlayMetaSync(editCardItem);
+    overlaySyncAudioSourceUI(editCardItem);
+    overlayShowMediaForCard(editCardItem);
+    updateItemStatusSlot(editCardItem);
+    saveScenarios();
+
+    overlay.classList.add('undo-available');
+    lastClearedCardUndoTimer = setTimeout(function() {
+        lastClearedCardUndo = null;
+        overlay.classList.remove('undo-available');
+    }, 10000);
+    showToast('カードを空にしました。10秒以内なら ↶ で元に戻せます');
+}
+
+async function undoClearCurrentCard() {
+    var snap = lastClearedCardUndo;
+    if (!snap) return;
+    var scenario = scenarios.find(function(s) { return s && s.id === snap.scenarioId; });
+    if (!scenario || !Array.isArray(scenario.data)) {
+        showToast('元に戻せるカードが見つかりません');
+        return;
+    }
+    try {
+        for (var i = 0; i < snap.mediaRecords.length; i++) await mediaDB.save(snap.mediaRecords[i]);
+        if (snap.uploadRecord) await uploadDB.save(snap.uploadRecord);
+        for (var j = 0; j < snap.recordingRecords.length; j++) await itvDB.save(snap.recordingRecords[j]);
+    } catch (e) {
+        console.warn('カード復元失敗:', e);
+        showToast('添付データを復元できませんでした');
+        return;
+    }
+    var idx = scenario.data.findIndex(function(c) { return c && c.id === snap.cardId; });
+    if (idx < 0) {
+        showToast('元に戻す対象のカードが見つかりません');
+        return;
+    }
+    scenario.data[idx] = JSON.parse(JSON.stringify(snap.cardSnapshot));
+    scenario.updatedAt = nowMs();
+    saveScenarios();
+    lastClearedCardUndo = null;
+    if (lastClearedCardUndoTimer) clearTimeout(lastClearedCardUndoTimer);
+    overlay.classList.remove('undo-available');
+    isLocked = true;
+    updateGrid();
+    requestAnimationFrame(function() {
+        var restored = Array.from(grid.querySelectorAll('.grid-item')).find(function(el) { return el.dataset.cardId === snap.cardId; });
+        if (restored) {
+            editCardItem = restored;
+            showOverlay((restored.querySelector('.title-input') || {}).value || '',
+                        (restored.querySelector('.content-textarea') || {}).value || '', restored);
+            isLocked = true;
+            backdrop.style.display = 'block';
+            grid.classList.add('dimmed');
+        }
+        showToast('カードを元に戻しました');
+    });
 }
 
 function overlayClearField(field) {
@@ -22939,5 +23284,98 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
 })();
 
 </script>
+
+<style id="qcard-sort-undo-polish-v7">
+/* Qcard sort-undo v7: one-line overlay, no layout movement */
+#grid-size-anchor { position: relative !important; }
+#sort-undo-toast {
+    position: absolute !important;
+    left: calc(100% + 10px) !important;
+    right: auto !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    display: none !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: max-content !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    padding: 6px 7px 6px 12px !important;
+    border: 1px solid rgba(145, 130, 235, 0.28) !important;
+    border-radius: 999px !important;
+    background: var(--surface, #171923) !important;
+    color: var(--text-muted, #a7a9b5) !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.18) !important;
+    font-family: 'Noto Sans JP', sans-serif !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    animation: qcardUndoFadeIn .16s ease-out !important;
+    z-index: 950 !important;
+}
+#sort-undo-toast.show { display: inline-flex !important; }
+#sort-undo-toast[hidden] { display: none !important; }
+#sort-undo-toast > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    letter-spacing: .025em !important;
+}
+#sort-undo-toast > span::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: var(--accent, #9a8cff);
+    box-shadow: 0 0 7px rgba(154,140,255,.45);
+}
+#sort-undo-toast button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    padding: 6px 11px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: var(--accent, #8878e8) !important;
+    color: #fff !important;
+    font-family: inherit !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: .015em !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 5px rgba(0,0,0,.12) !important;
+    transition: filter .15s ease, transform .15s ease !important;
+}
+#sort-undo-toast button:hover { filter: brightness(1.08) !important; transform: translateY(-1px); }
+#sort-undo-toast button:active { transform: translateY(0) scale(.97); }
+@keyframes qcardUndoFadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Mobile: grid-size-bar is hidden, so use a compact fixed toast instead of anchoring below it. */
+@media (max-width: 640px) {
+    #sort-undo-toast {
+        position: fixed !important;
+        left: 50% !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: max(14px, env(safe-area-inset-bottom)) !important;
+        transform: translateX(-50%) !important;
+        gap: 7px !important;
+        padding: 5px 6px 5px 10px !important;
+        max-width: calc(100vw - 20px) !important;
+        width: max-content !important;
+        font-size: 10px !important;
+    }
+    #sort-undo-toast > span { font-size: 10px !important; }
+    #sort-undo-toast button { padding: 6px 9px !important; font-size: 10px !important; }
+}
+</style>
 </body>
 </html>
