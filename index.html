@@ -9536,16 +9536,18 @@ window.qcardOnShareScopeChange = function(value) {
 };
 
 function qcardResolveShareCardItem() {
-    // 画像の遅延読み込み等でグリッドが再描画されると、
-    // editCardItem が古いDOMを指したり null になることがある。
-    // 共有開始時に保存したURIを永続的な主キーとして再解決する。
+    // 共有対象はポップアップ表示時に固定した URI + シナリオID を正本にする。
+    // editCardItem はホバーやモバイル操作で変化する共通変数なので、単独では信用しない。
     var uri = window._qcardCardShareUri || null;
-    if (editCardItem && (!uri || editCardItem.dataset.uri === uri)) return editCardItem;
-    if (!uri) return null;
-    var active = getActive();
-    if (!active || !Array.isArray(active.data)) return null;
-    var card = active.data.find(function(c){ return c && c.uri === uri; });
+    var scenarioId = window._qcardCardShareScenarioId || null;
+    if (!uri || !scenarioId || activeScenarioId !== scenarioId) return null;
+    if (editCardItem && grid.contains(editCardItem) && editCardItem.dataset && editCardItem.dataset.uri === uri) return editCardItem;
+    var scenario = Array.isArray(scenarios) ? scenarios.find(function(s){ return s && s.id === scenarioId; }) : null;
+    if (!scenario || !Array.isArray(scenario.data)) return null;
+    var card = scenario.data.find(function(c){ return c && c.uri === uri; });
     if (!card) return null;
+    // 現在表示中のグリッドから、同じURIのDOMだけを取得する。
+    if (activeScenarioId !== scenarioId) return null;
     var item = grid.querySelector('.grid-item[data-uri="' + CSS.escape(uri) + '"]');
     if (item) { editCardItem = item; return item; }
     return null;
@@ -9553,17 +9555,25 @@ function qcardResolveShareCardItem() {
 
 function openCardShareMenu() {
     qcardEnsureCardShareModal();
-    if (!editCardItem) { showToast('共有するカードを開いてください'); return; }
-    var card = getCardMeta(editCardItem);
-    if (!card || !card.uri) { showToast('カード情報を取得できません'); return; }
-    // ここでURIとシナリオIDを保持しておく。画像の非同期処理による再描画後も共有対象を失わない。
-    window._qcardCardShareUri = card.uri;
-    window._qcardCardShareScenarioId = (getActive() && getActive().id) ? getActive().id : null;
-    saveCurrentGridData();
-    // 保存処理後にDOMが差し替わった場合は、URIから新しいDOMを取得する。
-    qcardResolveShareCardItem();
-    card = getCardMeta(editCardItem);
-    if (!card || !card.uri) { showToast('カード情報を取得できません'); return; }
+    // ポップアップ自身に記録したカードIDを優先する。マウス直下のカードや
+    // editCardItem の現在値から共有対象を推測しない。
+    var overlayEl = document.getElementById('overlay');
+    var uri = overlayEl && overlayEl.dataset ? overlayEl.dataset.cardUri : '';
+    var scenarioId = overlayEl && overlayEl.dataset ? overlayEl.dataset.scenarioId : '';
+    if (!overlayEl || overlayEl.style.display === 'none' || !uri || !scenarioId) {
+        showToast('共有するカードを開いてください'); return;
+    }
+
+    window._qcardCardShareUri = uri;
+    window._qcardCardShareScenarioId = scenarioId;
+    // 現在のシナリオだけを保存し、固定したURIから対象カードを引き直す。
+    if (activeScenarioId === scenarioId) saveCurrentGridData();
+    var scenario = Array.isArray(scenarios) ? scenarios.find(function(s){ return s && s.id === scenarioId; }) : null;
+    var card = scenario && Array.isArray(scenario.data)
+        ? scenario.data.find(function(c){ return c && c.uri === uri; }) : null;
+    if (!card) { showToast('ポップアップのカード情報を取得できません'); return; }
+    var item = qcardResolveShareCardItem();
+    if (item) editCardItem = item;
     var modal = document.getElementById('qcard-card-share-modal');
     var body = document.getElementById('qcard-cs-body');
     var scope = qcardGetShareScope();
@@ -9741,9 +9751,8 @@ function qcardEmbedResolveCard() {
     var card = item ? getCardMeta(item) : null;
     if (!card || !card.uri) {
         var uri = window._qcardCardShareUri || null;
-        var sid = window._qcardCardShareScenarioId || activeScenarioId || null;
-        var sc = Array.isArray(scenarios) ? scenarios.find(function(s){ return s && s.id === sid; }) : null;
-        if (!sc && typeof getActive === 'function') sc = getActive();
+        var sid = window._qcardCardShareScenarioId || null;
+        var sc = (sid && Array.isArray(scenarios)) ? scenarios.find(function(s){ return s && s.id === sid; }) : null;
         if (sc && Array.isArray(sc.data) && uri) card = sc.data.find(function(c){ return c && c.uri === uri; }) || null;
     }
     return { card: card, item: item };
@@ -13495,6 +13504,16 @@ function showOverlay(title, text, cardItem) {
     exitEditMode();
     overlay.classList.remove('overlay-collapsed'); // [NEW] カードを開き直すたびに折りたたみ状態はリセットする
     if (cardItem !== undefined) editCardItem = cardItem;
+    // ポップアップに表示しているカードの識別子をDOM自身に保持する。
+    // 共有処理はこの値を使い、背後のカードや共通の editCardItem に依存しない。
+    if (cardItem) {
+        var overlayCardMeta = getCardMeta(cardItem);
+        overlay.dataset.cardUri = (overlayCardMeta && overlayCardMeta.uri) || (cardItem.dataset && cardItem.dataset.uri) || '';
+        overlay.dataset.scenarioId = activeScenarioId || '';
+    } else {
+        overlay.dataset.cardUri = '';
+        overlay.dataset.scenarioId = '';
+    }
     overlayMediaShowingBack = false; // [NEW] カードを開くたびに必ず表から見せる
     overlayTitle.innerText = title;
     overlayTitle.style.display = title.trim() ? 'block' : 'none';
