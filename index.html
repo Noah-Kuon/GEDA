@@ -4847,6 +4847,7 @@ min-height: 0;
             <button class="to-menu-item" onclick="confirmSortCardsFromHeader()">⇅ 記入済みカードを整列</button>
         </div>
     </div>
+    <button id="qcard-trash-target" class="top-btn" type="button" title="ゴミ箱：カードをここへドラッグ" aria-label="ゴミ箱を開く" onclick="qcardOpenTrash()">♲</button>
 
     <!-- モバイル用ハンバーガーボタン -->
     <div id="mob-menu-btn" onclick="mobDrawerOpen()">☰</div>
@@ -4905,6 +4906,7 @@ min-height: 0;
     <div class="mob-drawer-section">
         <div class="mob-drawer-label" data-i18n="drawer_data">データ</div>
         <button class="mob-drawer-btn" onclick="openDataModal(); mobDrawerClose()" data-i18n="drawer_data_btn">📁 データ管理</button>
+        <button class="mob-drawer-btn" onclick="mobDrawerClose(); qcardOpenTrash()">♲ ゴミ箱</button>
         <button class="mob-drawer-btn" onclick="showTutorial(); mobDrawerClose()" data-i18n="drawer_help_btn">? ヘルプ</button>
         <button class="mob-drawer-btn danger" onclick="mobDrawerClose(); clearAll()" data-i18n="drawer_clear_btn">🗑 全消去</button>
     </div>
@@ -5004,6 +5006,7 @@ min-height: 0;
     <div id="sort-undo-toast" hidden role="status" aria-live="polite">
         <span>整列完了</span>
         <button type="button" onclick="undoSortCards()">元に戻す ↶</button>
+        <div class="undo-time-track" aria-hidden="true"><div class="undo-time-fill"></div></div>
     </div>
     </div>
 
@@ -13270,6 +13273,21 @@ function createItem(index, d) {
     // [FIX] item-status-slot は item 直下ではなく meta（番号の並び）の中に入れ、
     // 通常カードでは「#1」の右隣に自然に並ぶようにする（絶対配置の重なりを避けるため）
     meta.appendChild(statusSlot);
+
+    // Qcard Trash：カード内の小さな操作からもゴミ箱へ移動可能（特にタッチ端末用）。
+    var trashAction = document.createElement('button');
+    trashAction.type = 'button';
+    trashAction.className = 'qcard-card-trash-action';
+    trashAction.title = 'ゴミ箱へ移動';
+    trashAction.setAttribute('aria-label', 'ゴミ箱へ移動');
+    trashAction.textContent = '♲';
+    trashAction.draggable = false;
+    trashAction.addEventListener('mousedown', function(e){ e.stopPropagation(); });
+    trashAction.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        qcardTrashCard(item);
+    });
+    item.appendChild(trashAction);
 
     item.appendChild(handle);
     item.appendChild(meta);
@@ -23310,6 +23328,8 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
     background: var(--surface, #171923) !important;
     color: var(--text-muted, #a7a9b5) !important;
     box-shadow: 0 5px 18px rgba(0,0,0,.18) !important;
+    overflow: hidden !important;
+    padding-bottom: 9px !important;
     font-family: 'Noto Sans JP', sans-serif !important;
     font-size: 11px !important;
     line-height: 1 !important;
@@ -23357,6 +23377,31 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
 }
 #sort-undo-toast button:hover { filter: brightness(1.08) !important; transform: translateY(-1px); }
 #sort-undo-toast button:active { transform: translateY(0) scale(.97); }
+/* Visual countdown: a quiet progress line replaces a numeric seconds label. */
+#sort-undo-toast .undo-time-track {
+    position: absolute !important;
+    left: 11px !important;
+    right: 11px !important;
+    bottom: 0 !important;
+    display: block !important;
+    height: 2px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 0 0 999px 999px !important;
+    background: rgba(154,140,255,.16) !important;
+}
+#sort-undo-toast .undo-time-fill {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: inherit !important;
+    background: linear-gradient(90deg, var(--accent, #8878e8), #b8aaff) !important;
+    transform-origin: left center !important;
+    animation: qcardUndoCountdown 15s linear forwards !important;
+}
+#sort-undo-toast:not(.show) .undo-time-fill { animation: none !important; }
+@keyframes qcardUndoCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes qcardUndoFadeIn { from { opacity: 0; } to { opacity: 1; } }
 /* Mobile: grid-size-bar is hidden, so use a compact fixed toast instead of anchoring below it. */
 @media (max-width: 640px) {
@@ -23368,7 +23413,7 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         bottom: max(14px, env(safe-area-inset-bottom)) !important;
         transform: translateX(-50%) !important;
         gap: 7px !important;
-        padding: 5px 6px 5px 10px !important;
+        padding: 5px 6px 8px 10px !important;
         max-width: calc(100vw - 20px) !important;
         width: max-content !important;
         font-size: 10px !important;
@@ -23377,5 +23422,161 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
     #sort-undo-toast button { padding: 6px 9px !important; font-size: 10px !important; }
 }
 </style>
+
+<style id="qcard-trash-ui-v1">
+#qcard-trash-target{margin-left:6px;flex:0 0 auto;min-width:34px;font-size:17px;line-height:1;opacity:.78;transition:background .16s,border-color .16s,color .16s,transform .16s}
+#qcard-trash-target:hover{opacity:1;color:var(--accent);border-color:var(--border2)}
+#qcard-trash-target.qtrash-drag-over{opacity:1;color:var(--accent);border-color:var(--accent);background:var(--accent-glow);transform:scale(1.08);box-shadow:0 0 0 3px var(--accent-glow)}
+.grid-item{position:relative}
+body:not(.edit-mode-active) .qcard-card-trash-action{display:none!important}
+.qcard-card-trash-action{position:absolute;right:7px;top:7px;z-index:24;width:27px;height:27px;padding:0;border:1px solid var(--border);border-radius:50%;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text-muted);font:500 15px/1 'Noto Sans JP',sans-serif;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s,border-color .15s;backdrop-filter:blur(5px)}
+.grid-item:hover .qcard-card-trash-action,.qcard-card-trash-action:focus-visible{opacity:.88}
+.qcard-card-trash-action:hover{opacity:1;background:var(--surface2);color:var(--accent);border-color:var(--accent)}
+@media(max-width:640px){.qcard-card-trash-action{opacity:.72;width:25px;height:25px;right:5px;top:5px}}
+#qcard-trash-backdrop{display:none;position:fixed;inset:0;z-index:1800;background:rgba(4,7,13,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+#qcard-trash-backdrop.open{display:flex}
+#qcard-trash-panel{width:min(620px,100%);max-height:min(78vh,760px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border2);border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.42);overflow:hidden}
+.qtrash-head{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid var(--border)}
+.qtrash-title{font-size:14px;font-weight:650;color:var(--text);letter-spacing:.02em}
+.qtrash-subtitle{font-size:11px;color:var(--text-muted);margin-top:4px}
+.qtrash-close{border:0;background:transparent;color:var(--text-muted);font-size:20px;padding:4px 8px;cursor:pointer}
+#qcard-trash-list{overflow:auto;padding:8px 14px;min-height:110px}
+.qtrash-empty{padding:38px 12px;text-align:center;color:var(--text-muted);font-size:12px;line-height:1.8}
+.qtrash-row{display:flex;align-items:center;gap:12px;padding:12px 5px;border-bottom:1px solid var(--border)}
+.qtrash-row:last-child{border-bottom:0}
+.qtrash-info{min-width:0;flex:1}
+.qtrash-name{font-size:12px;color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qtrash-meta{font-size:10px;color:var(--text-muted);margin-top:4px}
+.qtrash-actions{display:flex;gap:6px;flex-shrink:0}
+.qtrash-actions button,.qtrash-foot button{border:1px solid var(--border2);border-radius:6px;background:var(--surface2);color:var(--text);padding:6px 9px;font:500 10px 'Noto Sans JP',sans-serif;cursor:pointer}
+.qtrash-actions button:hover,.qtrash-foot button:hover{border-color:var(--accent);color:var(--accent)}
+.qtrash-actions .qtrash-purge{color:var(--text-muted)}
+.qtrash-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;border-top:1px solid var(--border)}
+.qtrash-foot-note{font-size:10px;color:var(--text-muted)}
+.qtrash-foot .qtrash-purge-all{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--border))}
+#qcard-trash-undo{display:none;position:fixed;z-index:1900;left:50%;bottom:24px;transform:translateX(-50%);align-items:center;gap:12px;white-space:nowrap;padding:8px 10px 10px 14px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);color:var(--text-muted);box-shadow:0 8px 28px rgba(0,0,0,.28);font:11px 'Noto Sans JP',sans-serif;overflow:hidden}
+#qcard-trash-undo.show{display:flex;animation:qtrashIn .16s ease-out}
+#qcard-trash-undo button{border:0;border-radius:999px;padding:6px 11px;background:var(--accent);color:white;font:600 11px 'Noto Sans JP',sans-serif;cursor:pointer}
+#qcard-trash-undo .qtrash-track{position:absolute;bottom:0;left:12px;right:12px;height:2px;background:var(--accent-glow)}
+#qcard-trash-undo .qtrash-fill{height:100%;width:100%;background:var(--accent);transform-origin:left;animation:qtrashCountdown 15s linear forwards}
+@keyframes qtrashCountdown{to{transform:scaleX(0)}}@keyframes qtrashIn{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){#qcard-trash-undo{bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px);font-size:10px;gap:8px}}
+</style>
+<div id="qcard-trash-backdrop" onclick="if(event.target===this)qcardCloseTrash()" aria-hidden="true">
+ <section id="qcard-trash-panel" role="dialog" aria-modal="true" aria-labelledby="qcard-trash-title">
+  <header class="qtrash-head"><div><div class="qtrash-title" id="qcard-trash-title">ゴミ箱</div><div class="qtrash-subtitle">移動したカードは、完全削除するまでここに保管されます。</div></div><button class="qtrash-close" type="button" onclick="qcardCloseTrash()" aria-label="閉じる">×</button></header>
+  <div id="qcard-trash-list"></div>
+  <footer class="qtrash-foot"><span class="qtrash-foot-note">保管期限はありません</span><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button type="button" onclick="qcardMoveBlankCardsToTrash()">未記入カードを移動</button><button type="button" class="qtrash-purge-all" onclick="qcardPurgeAllTrash()">ゴミ箱を空にする</button></div></footer>
+ </section>
+</div>
+<div id="qcard-trash-undo" role="status" aria-live="polite"><span>ゴミ箱へ移動しました</span><button type="button" onclick="qcardUndoTrash()">元に戻す ↶</button><div class="qtrash-track"><div class="qtrash-fill"></div></div></div>
+<script id="qcard-trash-logic-v1">
+var qcardPendingTrashUndo = null;
+function qcardGetTrash(sc){ if(!Array.isArray(sc.trash)) sc.trash=[]; return sc.trash; }
+function qcardTrashCloseUndo(){ if(qcardPendingTrashUndo&&qcardPendingTrashUndo.timer)clearTimeout(qcardPendingTrashUndo.timer);qcardPendingTrashUndo=null;var el=document.getElementById('qcard-trash-undo');if(el)el.classList.remove('show'); }
+function qcardShowTrashUndo(entry){ qcardTrashCloseUndo();var el=document.getElementById('qcard-trash-undo');if(!el)return;qcardPendingTrashUndo=entry;el.classList.add('show');var fill=el.querySelector('.qtrash-fill');if(fill){fill.style.animation='none';void fill.offsetWidth;fill.style.animation='qtrashCountdown 15s linear forwards';}entry.timer=setTimeout(function(){qcardPendingTrashUndo=null;el.classList.remove('show');},15000); }
+function qcardTrashCard(item){
+ if(!item||appMode!=='edit'){showToast('編集モードで操作してください');return;}
+ if(typeof searchFilterActive!=='undefined'&&searchFilterActive){showToast('検索を解除してからゴミ箱へ移動してください');return;}
+ var sc=getActive();if(!sc)return;ensureCardMetaForItem(item);saveCurrentGridData();
+ var id=item.dataset.cardId||'',idx=(sc.data||[]).findIndex(function(c){return c&&c.id===id;});
+ if(idx<0){showToast('カードを特定できませんでした');return;}
+ var card=sc.data[idx];if(!card)return;
+ var entry={card:card,originalIndex:idx,scenarioId:sc.id,deletedAt:nowMs()};
+ qcardGetTrash(sc).push(entry);sc.data.splice(idx,1);sc.updatedAt=nowMs();saveScenarios();
+ if(editCardItem===item){try{hideOverlay();}catch(_){}}
+ updateGrid();qcardShowTrashUndo(entry);
+}
+function qcardUndoTrash(){
+ var pending=qcardPendingTrashUndo;if(!pending)return;var entries=Array.isArray(pending.entries)?pending.entries:[pending];
+ var sc=scenarios.find(function(x){return x.id===pending.scenarioId;});
+ if(!sc){qcardTrashCloseUndo();showToast('元に戻せませんでした');return;}
+ var bin=qcardGetTrash(sc);entries.sort(function(a,b){return a.originalIndex-b.originalIndex;});
+ entries.forEach(function(entry){var at=bin.indexOf(entry);if(at>=0)bin.splice(at,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);});
+ sc.updatedAt=nowMs();saveScenarios();qcardTrashCloseUndo();if(activeScenarioId===sc.id)updateGrid();
+}
+async function qcardMoveBlankCardsToTrash(){
+ var sc=getActive();if(!sc)return;
+ if(typeof searchFilterActive!=='undefined'&&searchFilterActive){showToast('検索を解除してから実行してください');return;}
+ saveCurrentGridData();var data=Array.isArray(sc.data)?sc.data:[];var candidates=[];
+ async function hasContent(card){
+  if(!card)return false;
+  if(String(card.title||'').trim()||String(card.content||'').trim()||(Array.isArray(card.tags)&&card.tags.length)||String(card.source||'').trim()||String(card.sourceUrl||'').trim()||String(card.note||'').trim()||(Array.isArray(card.links)&&card.links.length)||card.hidden)return true;
+  var mids=[card.mediaId,card.mediaIdBack].filter(Boolean);
+  for(var i=0;i<mids.length;i++){try{var rec=await mediaDB.get(mids[i]);if(rec&&rec.blob)return true;}catch(_){}}
+  if(card.mediaUrl||card.mediaUrlBack)return true;
+  if(card.itvId){try{var up=await uploadDB.get(card.itvId);if(up&&up.blob)return true;}catch(_){}try{var recs=await itvDB.getByCardId(card.itvId);if(recs&&recs.length)return true;}catch(_){}}
+  return !!(card.audioUrl||(card.audioUrls&&(card.audioUrls.recorded||card.audioUrls.uploaded)));
+ }
+ for(var i=0;i<data.length;i++){if(!(await hasContent(data[i])))candidates.push({card:data[i],originalIndex:i,scenarioId:sc.id,deletedAt:nowMs()});}
+ if(!candidates.length){showToast('未記入カードはありません');return;}
+ if(!confirm('未記入カード '+candidates.length+' 枚をゴミ箱へ移動します。\nカード枠は残りませんが、ゴミ箱から復元できます。'))return;
+ var set=new Set(candidates.map(function(e){return e.originalIndex;}));
+ sc.trash=qcardGetTrash(sc).concat(candidates);sc.data=data.filter(function(card,index){return !set.has(index);});sc.updatedAt=nowMs();saveScenarios();updateGrid();
+ qcardShowTrashUndo({scenarioId:sc.id,entries:candidates});qcardRenderTrash();
+}
+function qcardOpenTrash(){var bd=document.getElementById('qcard-trash-backdrop');if(!bd)return;qcardRenderTrash();bd.classList.add('open');bd.setAttribute('aria-hidden','false');}
+function qcardCloseTrash(){var bd=document.getElementById('qcard-trash-backdrop');if(bd){bd.classList.remove('open');bd.setAttribute('aria-hidden','true');}}
+function qcardRenderTrash(){
+ var list=document.getElementById('qcard-trash-list');if(!list)return;list.innerHTML='';
+ var entries=[];scenarios.forEach(function(sc){qcardGetTrash(sc).forEach(function(e){entries.push({scenario:sc,entry:e});});});
+ entries.sort(function(a,b){return (b.entry.deletedAt||0)-(a.entry.deletedAt||0);});
+ if(!entries.length){list.innerHTML='<div class="qtrash-empty">ゴミ箱は空です。<br>カードをここへ移動すると、この場所に保管されます。</div>';return;}
+ entries.forEach(function(row){var e=row.entry,sc=row.scenario;var wrap=document.createElement('div');wrap.className='qtrash-row';var info=document.createElement('div');info.className='qtrash-info';var name=document.createElement('div');name.className='qtrash-name';name.textContent=(e.card&&e.card.title)||((e.card&&e.card.content)||'').slice(0,48)||'タイトルのないカード';var meta=document.createElement('div');meta.className='qtrash-meta';meta.textContent=(sc.name||'シナリオ')+' ・ '+new Date(e.deletedAt||Date.now()).toLocaleString();info.append(name,meta);var actions=document.createElement('div');actions.className='qtrash-actions';var restore=document.createElement('button');restore.type='button';restore.textContent='復元';restore.onclick=function(){qcardRestoreTrashEntry(sc.id,e);};var purge=document.createElement('button');purge.type='button';purge.className='qtrash-purge';purge.textContent='完全削除';purge.onclick=function(){qcardPurgeTrashEntry(sc.id,e);};actions.append(restore,purge);wrap.append(info,actions);list.appendChild(wrap);});
+}
+function qcardRestoreTrashEntry(sid,entry){var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i<0)return;bin.splice(i,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);sc.updatedAt=nowMs();saveScenarios();if(activeScenarioId===sid)updateGrid();qcardRenderTrash();showToast('カードを復元しました');}
+async function qcardPurgeLocalAttachments(card){
+ var mediaIds=[card.mediaId,card.mediaIdBack].filter(function(v,i,a){return !!v&&a.indexOf(v)===i;});
+ var audioKey=card.itvId||'';var mediaToRemove=[],uploadRecord=null,recordingRecords=[];
+ function referencedElsewhere(field,value){
+  if(!value)return false;
+  return scenarios.some(function(sc){
+   var live=(sc.data||[]).some(function(c){return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
+   var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
+   return live||trashed;
+  });
+ }
+ try{
+  for(var i=0;i<mediaIds.length;i++){if(!referencedElsewhere('mediaId',mediaIds[i]))mediaToRemove.push(await mediaDB.get(mediaIds[i]));}
+  if(audioKey&&!referencedElsewhere('itvId',audioKey)){uploadRecord=await uploadDB.get(audioKey);recordingRecords=await itvDB.getByCardId(audioKey);}
+ }catch(e){throw new Error('添付ファイルを確認できませんでした。削除を中止しました。');}
+ mediaToRemove=mediaToRemove.filter(Boolean);
+ try{
+  for(var mi=0;mi<mediaIds.length;mi++){if(!referencedElsewhere('mediaId',mediaIds[mi]))await mediaDB.remove(mediaIds[mi]);}
+  if(audioKey&&!referencedElsewhere('itvId',audioKey)){await uploadDB.remove(audioKey);for(var ri=0;ri<recordingRecords.length;ri++)await itvDB.remove(recordingRecords[ri].id);}
+ }catch(e){
+  try{for(var r=0;r<mediaToRemove.length;r++)await mediaDB.save(mediaToRemove[r]);if(uploadRecord)await uploadDB.save(uploadRecord);for(var rr=0;rr<recordingRecords.length;rr++)await itvDB.save(recordingRecords[rr]);}catch(restoreError){console.error('ゴミ箱削除の添付データ復旧に失敗:',restoreError);}
+  throw new Error('添付ファイルの削除に失敗しました。カードはゴミ箱に残しています。');
+ }
+}
+async function qcardPurgeTrashEntry(sid,entry){
+ if(!confirm('このカードをゴミ箱から完全に削除します。\nこの操作は元に戻せません。'))return;
+ var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;
+ try{await qcardPurgeLocalAttachments(entry.card||{});}catch(e){showToast(e.message||'削除できませんでした');return;}
+ var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i>=0)bin.splice(i,1);saveScenarios();qcardRenderTrash();showToast('カードを完全に削除しました');
+}
+async function qcardPurgeAllTrash(){
+ var total=scenarios.reduce(function(n,sc){return n+qcardGetTrash(sc).length;},0);if(!total){qcardRenderTrash();return;}
+ if(!confirm('ゴミ箱内の '+total+' 件を完全に削除します。\nこの操作は元に戻せません。'))return;
+ var failed=0;
+ for(var si=0;si<scenarios.length;si++){
+  var sc=scenarios[si],entries=qcardGetTrash(sc).slice();
+  for(var ei=0;ei<entries.length;ei++){
+   try{await qcardPurgeLocalAttachments(entries[ei].card||{});var at=qcardGetTrash(sc).indexOf(entries[ei]);if(at>=0)qcardGetTrash(sc).splice(at,1);}
+   catch(e){failed++;console.warn('ゴミ箱一括削除を保留:',e);}
+  }
+ }
+ saveScenarios();qcardRenderTrash();showToast(failed?'削除できないカード '+failed+' 件はゴミ箱に残しました':'ゴミ箱を空にしました');
+}
+(function(){
+ var target=document.getElementById('qcard-trash-target');if(!target)return;
+ target.addEventListener('dragenter',function(e){if(dragSrcEl){e.preventDefault();target.classList.add('qtrash-drag-over');}});
+ target.addEventListener('dragover',function(e){if(dragSrcEl){e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('qtrash-drag-over');}});
+ target.addEventListener('dragleave',function(e){if(!target.contains(e.relatedTarget))target.classList.remove('qtrash-drag-over');});
+ target.addEventListener('drop',function(e){if(!dragSrcEl)return;e.preventDefault();e.stopPropagation();var source=dragSrcEl;target.classList.remove('qtrash-drag-over');dragSrcEl=null;qcardTrashCard(source);});
+ document.addEventListener('dragend',function(){target.classList.remove('qtrash-drag-over');});
+})();
+</script>
+
 </body>
 </html>
