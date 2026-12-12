@@ -181,15 +181,6 @@ gtag('config', 'G-N4YT1WL75G', {
             align-items: center;
             gap: 7px;
         }
-        .qcard-attestation-badge {
-            display: inline-flex; align-items: center; margin-left: 4px;
-            padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px;
-            color: var(--text-dim); font-family: var(--font-mono); font-size: 0.54rem;
-            font-weight: 600; letter-spacing: 0.04em; line-height: 1.35; white-space: nowrap;
-        }
-        .qcard-attestation-badge[data-state="checking"] { color: var(--text-muted); border-color: var(--border2); }
-        .qcard-attestation-badge[data-state="verified"] { color: var(--success); border-color: var(--success); }
-        .qcard-attestation-badge[data-state="invalid"] { color: var(--danger); border-color: var(--danger); }
         .app-logo::before {
             content: '';
             width: 6px; height: 6px;
@@ -1682,20 +1673,6 @@ gtag('config', 'G-N4YT1WL75G', {
         }
         #edit-mode-btn:hover { border-color: var(--accent); }
         #edit-mode-btn.active { background: rgba(91,155,242,0.15); border-color: var(--accent); }
-        #overlay-clear-card-btn, #overlay-undo-clear-btn {
-            position: absolute; top: 14px; right: 158px;
-            background: var(--surface2); border: 1px solid var(--border);
-            color: var(--text-muted); border-radius: 3px; font-size: 0.78rem;
-            width: 30px; height: 28px; cursor: pointer;
-            display: none; align-items: center; justify-content: center;
-            transition: all 0.15s; z-index: 10; line-height: 1;
-        }
-        #overlay.edit-mode #overlay-clear-card-btn { display: flex; }
-        #overlay-undo-clear-btn { right: 194px; }
-        #overlay.undo-available #overlay-undo-clear-btn { display: flex; }
-        #overlay-clear-card-btn:hover, #overlay-undo-clear-btn:hover {
-            border-color: var(--danger); color: var(--danger);
-        }
 
         /* ─── 本文内検索バー ─── */
         #overlay-find-bar {
@@ -2708,6 +2685,12 @@ gtag('config', 'G-N4YT1WL75G', {
     /* ══════════════════════════════════════
        MOBILE UI  (≤640px)
     ══════════════════════════════════════ */
+        /* ── ヘッダーの惑星ロゴ（全幅）：適用済みのときだけ、左上のドットを画像に置き換える ── */
+        .app-logo-icon { display: none; width: 22px; height: 22px; flex-shrink: 0; object-fit: contain; }
+        html.has-custom-logo .app-logo-icon { display: block; }
+        html.has-custom-logo .app-logo::before { display: none; }
+        .logo-set-btn { border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-size: .68rem; padding: 3px 9px; border-radius: 4px; cursor: pointer; }
+        .logo-set-btn:disabled { opacity: .45; cursor: default; }
         /* ── 暗号化共有のプレビュー（復号して表示） ── */
         .qcard-share-preview-image img[data-enc-url]:not([src]) { display: none !important; }
         .qcard-enc-ph { padding: 18px 10px; text-align: center; font-size: .78rem; color: var(--text-muted); border: 1px dashed var(--border2); border-radius: 8px; }
@@ -3355,66 +3338,6 @@ gtag('config', 'G-N4YT1WL75G', {
             cursor: pointer;
             padding: 4px 6px;
             -webkit-tap-highlight-color: transparent;
-        }
-
-        /* 行列選択の右側を基準に重ねる。表示されても周囲の配置・幅を変えない */
-        #grid-size-anchor {
-            position: relative;
-            display: flex;
-            align-items: center;
-            flex: 0 0 auto;
-        }
-        /* カード整列Undo：通常時は完全非表示。表示時もabsoluteでレイアウトに干渉しない */
-        #sort-undo-toast {
-            display: none !important;
-            position: absolute;
-            left: calc(100% + 8px);
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 30;
-            align-items: center;
-            gap: 8px;
-            flex: 0 0 auto;
-            margin-left: 0;
-            padding: 3px 4px 3px 9px;
-            border: 1px solid var(--border);
-            border-radius: 3px;
-            background: var(--surface2);
-            color: var(--text-muted);
-            font-family: 'Noto Sans JP', sans-serif;
-            font-size: 0.68rem;
-            line-height: 1.4;
-            white-space: nowrap;
-            animation: sortUndoIn 0.16s ease-out;
-        }
-        #sort-undo-toast.show { display: inline-flex !important; }
-        #sort-undo-toast[hidden] { display: none !important; }
-        #sort-undo-toast button {
-            background: transparent;
-            border: 1px solid var(--border);
-            border-radius: 2px;
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 0.67rem;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 3px 7px;
-            line-height: 1.35;
-            transition: background 0.15s, border-color 0.15s;
-            flex-shrink: 0;
-        }
-        #sort-undo-toast button:hover {
-            background: var(--accent-glow);
-            border-color: var(--accent);
-        }
-        @keyframes sortUndoIn {
-            from { opacity: 0; transform: translateY(-3px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @media (max-width: 700px) {
-            #sort-undo-toast { gap: 5px; left: auto; right: 0; top: calc(100% + 6px); transform: none; padding: 2px 3px 2px 7px; }
-            #sort-undo-toast > span { font-size: 0.62rem; }
-            #sort-undo-toast button { font-size: 0.62rem; padding: 3px 5px; }
         }
 
         /* 表示モード切替トグル */
@@ -4803,7 +4726,7 @@ min-height: 0;
 
 <!-- TOP BAR -->
 <div class="top-bar">
-    <div class="app-logo">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
+    <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" width="22" height="22" decoding="async">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span></div>
     <span class="version-badge">v3.13.1</span>
     <div class="divider"></div>
 
@@ -4844,10 +4767,9 @@ min-height: 0;
         <div id="top-overflow-menu">
             <button class="to-menu-item" onclick="closeTopOverflow(); showTutorial();" data-i18n="btn_help">❓ ヘルプ</button>
             <button class="to-menu-item" onclick="closeTopOverflow(); openDataModal();" data-i18n="btn_data_modal">🗂️ データ管理</button>
-            <button class="to-menu-item" onclick="confirmSortCardsFromHeader()">⇅ 記入済みカードを整列</button>
+<button class="to-menu-item" onclick="closeTopOverflow(); qcardLogo.openStudio();">🪐 ロゴスタジオ</button>
         </div>
     </div>
-    <button id="qcard-trash-target" class="top-btn" type="button" title="ゴミ箱：カードをここへドラッグ" aria-label="ゴミ箱を開く" onclick="qcardOpenTrash()">♲</button>
 
     <!-- モバイル用ハンバーガーボタン -->
     <div id="mob-menu-btn" onclick="mobDrawerOpen()">☰</div>
@@ -4906,7 +4828,8 @@ min-height: 0;
     <div class="mob-drawer-section">
         <div class="mob-drawer-label" data-i18n="drawer_data">データ</div>
         <button class="mob-drawer-btn" onclick="openDataModal(); mobDrawerClose()" data-i18n="drawer_data_btn">📁 データ管理</button>
-        <button class="mob-drawer-btn" onclick="mobDrawerClose(); qcardOpenTrash()">♲ ゴミ箱</button>
+<button class="mob-drawer-btn" onclick="qcardLogo.openStudio(); mobDrawerClose()">🪐 ロゴスタジオ</button>
+<button class="mob-drawer-btn" onclick="mobDrawerClose(); qcardLogo.reset()">🪐 ロゴを初期に戻す</button>
         <button class="mob-drawer-btn" onclick="showTutorial(); mobDrawerClose()" data-i18n="drawer_help_btn">? ヘルプ</button>
         <button class="mob-drawer-btn danger" onclick="mobDrawerClose(); clearAll()" data-i18n="drawer_clear_btn">🗑 全消去</button>
     </div>
@@ -4990,8 +4913,6 @@ min-height: 0;
         </div>
     </div>
 
-    <!-- 行×列とUNDO通知の配置基準。通知は絶対配置し、他の項目を押し動かさない -->
-    <div id="grid-size-anchor">
     <!-- 行×列（PC専用・常時表示） -->
     <!-- ↕=行（縦方向）↔=列（横方向）で言語に依存しないアイコン表記 -->
     <div id="grid-size-bar" title="↕ 行 × ↔ 列">
@@ -5002,12 +4923,6 @@ min-height: 0;
         <span class="gs-icon" title="列（横）">↔</span>
         <input type="number" id="colsInput" min="1" max="19" value="3" class="num"
                title="列数（上限18）">
-    </div>
-    <div id="sort-undo-toast" hidden role="status" aria-live="polite">
-        <span>整列完了</span>
-        <button type="button" onclick="undoSortCards()">元に戻す ↶</button>
-        <div class="undo-time-track" aria-hidden="true"><div class="undo-time-fill"></div></div>
-    </div>
     </div>
 
     <div style="flex:1"></div>
@@ -5080,6 +4995,14 @@ min-height: 0;
                 <div class="top-btn" id="timerToggleBtn" onclick="toggleTimerWidget()" style="width:100%;text-align:center;" data-i18n="btn_timer">⏱ タイマー表示切替</div>
             </div>
             <div class="ds-divider"></div>
+            <div class="ds-row" id="logoSettingsGroup" style="flex-wrap:wrap;gap:6px;">
+                <label>ロゴ</label>
+                <label style="display:flex;align-items:center;gap:3px;font-size:0.7rem;"><input type="checkbox" id="logoVisibleChk" onchange="qcardLogo.setVisible(this.checked)">表示</label>
+                <label style="display:flex;align-items:center;gap:3px;font-size:0.7rem;"><input type="checkbox" id="logoMotionChk" onchange="qcardLogo.setMotion(this.checked)">動かす</label>
+                <button type="button" class="logo-set-btn" id="logoResetBtn" onclick="qcardLogo.reset()">初期に戻す</button>
+                <span id="logoStatus" style="width:100%;font-size:0.65rem;color:var(--text-dim);"></span>
+            </div>
+            <div class="ds-divider"></div>
             <!-- 言語選択（将来の言語追加はここにボタンを追加するだけ） -->
             <div class="ds-row" id="lang-select-row">
                 <span class="ds-lang-label">🌐</span>
@@ -5135,6 +5058,8 @@ min-height: 0;
     <span id="undo-toast-msg"></span>
     <button type="button" id="undo-toast-btn" onclick="mobUndoDeleteScenario()" data-i18n="undo_label">元に戻す</button>
 </div>
+
+
 <div id="study-bar" style="display:none">
     <div id="study-controls">
         <button class="top-btn" id="shuffle-btn" onclick="studyShuffle()" data-i18n="btn_shuffle" data-i18n-title="btn_shuffle" title="シャッフル">🔀 シャッフル</button>
@@ -5443,8 +5368,6 @@ min-height: 0;
     <span id="close-btn" onclick="hideOverlay()">×</span>
     <button id="size-panel-btn" onclick="toggleSizePanel(event)" title="表示サイズを調整">⇔</button>
     <button id="edit-mode-btn" onclick="toggleEditMode()" title="編集モード">✏️</button>
-    <button type="button" id="overlay-clear-card-btn" onclick="clearCurrentCard()" title="このカードを空にする" aria-label="このカードを空にする">🧹</button>
-    <button type="button" id="overlay-undo-clear-btn" onclick="undoClearCurrentCard()" title="カードを元に戻す" aria-label="カードを元に戻す">↶</button>
     <button id="share-card-btn" onclick="openCardShareMenu()" title="共有（カード／シナリオ）">🔗</button>
     <!-- 本文内検索バー -->
     <div id="overlay-find-bar">
@@ -5776,7 +5699,7 @@ min-height: 0;
             <hr class="dm-divider">
             <button class="dm-action" onclick="confirmSortCards()">
                 <span class="dm-icon">⇅</span>
-                <div><div class="dm-label">記入済みカードを整列</div><div class="dm-desc">空白カードを後ろへまとめる</div></div>
+                <div><div class="dm-label">入力済みカードを前に移動</div><div class="dm-desc">空のカードを後ろへまとめる</div></div>
             </button>
             <hr class="dm-divider">
             <div class="dm-section-label">録音データ</div>
@@ -8137,7 +8060,7 @@ function applyI18n() {
 // ═══════════════════════════════════════════════════════════════
 // 本番用の値。配布するファイルはこの値のまま変更しない。
 var SUPABASE_URL_PROD  = 'https://uyqrppgsgbxotfvyqlsl.supabase.co';
-var SUPABASE_ANON_PROD = 'sb_publishable_8rTKWRh0rUFq28GtMq_zcg_xaYrtN4h';
+var SUPABASE_ANON_PROD = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV5cXJwcGdzZ2J4b3RmdnlxbHNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0NDg4NDcsImV4cCI6MjEwNDAyNDg0N30.KO8fH0BZ2QMKW2eoTB8WNvigbx3H5iz7a2opuCNHlr0';
 
 // [NEW] 開発用の上書き設定。ブラウザのlocalStorageに値がある場合のみそちらを優先する。
 // 使い方（開発端末のブラウザのConsoleで一度だけ実行）：
@@ -8158,92 +8081,6 @@ function getSB() {
         sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
     }
     return sbClient;
-}
-
-// 共有データ保存後にEd25519署名を自動付与する。ownerTokenはリクエスト本文にのみ使用し、ログへ出さない。
-async function qcardRunShareAttestation(shareId, ownerToken) {
-    var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
-    var headers = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON };
-    async function postFunction(name, body) {
-        var response = await fetch(base + '/functions/v1/' + name, {
-            method: 'POST', headers: headers, body: JSON.stringify(body)
-        });
-        var result = null;
-        try { result = await response.json(); } catch (_) {}
-        if (!response.ok || !result || result.ok !== true) {
-            var detail = result && (result.error || result.message) ? (result.error || result.message) : ('HTTP ' + response.status);
-            throw new Error(name + ': ' + detail);
-        }
-        return result;
-    }
-    await postFunction('attest-share', { share_id: shareId, owner_token: ownerToken });
-    var signed = await postFunction('sign-attestation', { share_id: shareId, owner_token: ownerToken });
-    if (signed.status !== 'signed') throw new Error('署名状態がsignedではありません');
-    return signed;
-}
-
-// 受信側：共有IDを公開APIで検証する。owner_tokenや秘密鍵は使用しない。
-// 表示は最新の検証結果に追随。検証日時はバッジのツールチップに保持する。
-var QCARD_ATTESTATION_REQUEST_SEQ = 0;
-function qcardSetAttestationBadge(state, detail, checkedAt) {
-    var el = document.getElementById('qcard-attestation-badge');
-    if (!el) return;
-    var labels = { idle: '未検証', checking: '検証中', verified: '署名検証済み', invalid: '検証失敗', unverified: '未検証' };
-    el.dataset.state = state;
-    el.textContent = labels[state] || '未検証';
-    if (checkedAt) el.dataset.checkedAt = checkedAt;
-    var title = detail || labels[state] || '署名を検証できませんでした';
-    var stamp = checkedAt || el.dataset.checkedAt;
-    if (stamp) {
-        var d = new Date(stamp);
-        if (!isNaN(d.getTime())) {
-            title += (state === 'checking' ? '\n前回の検証：' : '\n検証日時：') + d.toLocaleString('ja-JP');
-        }
-    }
-    el.title = title;
-}
-async function qcardVerifyShareAttestation(uri) {
-    var requestSeq = ++QCARD_ATTESTATION_REQUEST_SEQ;
-    var shareId = String(uri || '').replace(/^fig:\/\//, '').trim();
-    function finish(state, detail, result, error) {
-        if (requestSeq === QCARD_ATTESTATION_REQUEST_SEQ) {
-            qcardSetAttestationBadge(state, detail, new Date().toISOString());
-        }
-        var out = { state: state };
-        if (result !== undefined) out.result = result;
-        if (error !== undefined) out.error = error;
-        return out;
-    }
-    if (!/^[0-9A-Za-z_-]{10,64}$/.test(shareId)) {
-        return finish('unverified', '共有IDを特定できないため検証できません', undefined, 'invalid_share_id');
-    }
-    qcardSetAttestationBadge('checking', 'Ed25519署名と共有内容を検証しています');
-    try {
-        var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
-        var response = await fetch(base + '/functions/v1/verify-attestation', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
-            body: JSON.stringify({ share_id: shareId })
-        });
-        var result = null;
-        try { result = await response.json(); } catch (_) {}
-        if (response.ok && result && result.ok === true && result.status === 'verified' &&
-            result.signature_valid === true && result.content_valid === true && result.files_valid === true) {
-            return finish('verified', 'Ed25519署名・共有内容・ファイルの検証に成功しました（' + (result.key_id || 'key') + '）', result);
-        }
-        if (result && result.ok === false) {
-            var errorText = String(result.error || result.status || 'unknown');
-            // 署名記録が存在しない旧共有・署名待ちは「改ざん」と断定せず未検証にする。
-            if (/not.?found|not.?signed|pending|missing.*attestation|attestation.*missing|no attestation/i.test(errorText)) {
-                return finish('unverified', '署名記録がないため未検証です', result);
-            }
-            return finish('invalid', '署名または共有内容の検証に失敗しました: ' + errorText, result);
-        }
-        return finish('unverified', '検証応答を確認できませんでした（HTTP ' + response.status + '）', result);
-    } catch (e) {
-        console.warn('[Share Verify] verification request failed:', e && e.message ? e.message : e);
-        return finish('unverified', '検証サーバーに接続できませんでした', undefined, e);
-    }
 }
 
 // ── Phase B: 画像を Supabase Storage にアップロード ─────────────
@@ -8895,6 +8732,211 @@ async function qcardShClear() {
     showToast('履歴を消去しました');
 }
 
+// ═══════════════════════════════════════════════════════════════
+// 惑星ロゴ：ロゴスタジオ(/logo-studio.html)で作ったSVGを、ヘッダー左上に表示する（この端末だけに適用）
+//  受け渡し : スタジオが IndexedDB 'qcard_logo_db' の 'inbox' に保存 → BroadcastChannel で通知 → ここで検証して 'applied' に保存
+//  安全     : 受け取ったSVGは、要素・属性の許可リストで検証して再構成し、<img> で表示する（<img> 内のSVGではスクリプトは実行されない）
+//  表示     : Qcardのテーマ（ライト／ダーク）に合わせて、ライト版・ダーク版を切り替える
+//  保存先   : 端末内のみ。サーバーには送らない。
+// ═══════════════════════════════════════════════════════════════
+var QCARD_LOGO_DB_NAME = 'qcard_logo_db';
+var QCARD_LOGO_CHANNEL = 'qcard_logo_sync';
+var QCARD_LOGO_MAX_BYTES = 400 * 1024;                               // 1バリアントあたりの上限（ヘッダーの小さなアイコンに重いSVGを常時動かさないため）
+var QCARD_LOGO_SVG_NS = 'http://www.w3.org/2000/svg';
+var QCARD_LOGO_ELEMENTS = ['svg','g','defs','title','metadata','style','path','circle','polygon','rect','use','radialGradient','filter','feGaussianBlur','feMerge','feMergeNode','stop','animate'];
+var QCARD_LOGO_ATTRS = ['aria-label','attributeName','class','cx','cy','d','data-gfp-config','data-planet-name','dur','fill','fill-opacity','filter','height','href','id','in','offset','points','r','repeatCount','result','role','stdDeviation','stroke','stroke-linecap','stroke-opacity','stroke-width','style','values','viewBox','width','x','xmlns','y','transform','opacity','fill-rule','stroke-linejoin','keyTimes','calcMode','begin','from','to','gradientUnits','x1','y1','x2','y2','fx','fy','stop-color','stop-opacity','preserveAspectRatio'];
+var QCARD_LOGO_ANIM_TARGETS = ['d','points','opacity','fill-opacity','stroke-opacity','r','cx','cy','x','y','width','height','transform'];
+
+function qcardLogoDb() {
+    return new Promise(function(resolve, reject) {
+        var req = indexedDB.open(QCARD_LOGO_DB_NAME, 1);
+        req.onupgradeneeded = function() { req.result.createObjectStore('logo'); };
+        req.onsuccess = function() { resolve(req.result); };
+        req.onerror = function() { reject(req.error); };
+    });
+}
+async function qcardLogoIdb(mode, fn) {
+    var db = await qcardLogoDb();
+    return new Promise(function(resolve, reject) {
+        var tx = db.transaction('logo', mode), store = tx.objectStore('logo'), out;
+        try { out = fn(store); } catch (e) { db.close(); reject(e); return; }
+        tx.oncomplete = function() { db.close(); resolve(out && 'result' in out ? out.result : undefined); };
+        tx.onerror = function() { db.close(); reject(tx.error); };
+    });
+}
+function qcardLogoGet(key) { return qcardLogoIdb('readonly', function(s) { return s.get(key); }); }
+function qcardLogoPut(key, val) { return qcardLogoIdb('readwrite', function(s) { return s.put(val, key); }); }
+function qcardLogoDel(key) { return qcardLogoIdb('readwrite', function(s) { return s.delete(key); }); }
+
+// ── 検証と再構成 ──
+function qcardLogoSafeCss(css) {
+    css = String(css || '');
+    if (/@import|@font-face|@namespace|expression\s*\(|javascript:|behaviou?r\s*:|-moz-binding|<|\\/i.test(css)) return false;
+    var urls = css.match(/url\s*\(([^)]*)\)/gi) || [];
+    for (var i = 0; i < urls.length; i++) {
+        var inner = urls[i].replace(/^url\s*\(/i, '').replace(/\)$/, '').trim().replace(/^['"]|['"]$/g, '');
+        if (!/^#[A-Za-z0-9_.:-]+$/.test(inner)) return false;               // 同じSVG内の参照(#id)だけ
+    }
+    var ats = css.match(/@[a-zA-Z-]+/g) || [];
+    for (var j = 0; j < ats.length; j++) if (ats[j] !== '@media' && ats[j] !== '@keyframes') return false;
+    return true;
+}
+function qcardLogoAttrOk(name, value, el) {
+    value = String(value);
+    if (value.length > 300000) return false;
+    if (/javascript:|data:|<|&#/i.test(value) && name !== 'data-gfp-config') return false;
+    if (name === 'href') return /^#[A-Za-z0-9_.:-]+$/.test(value);
+    if (name === 'style') return qcardLogoSafeCss(value);
+    if (name === 'attributeName') return QCARD_LOGO_ANIM_TARGETS.indexOf(value) >= 0;
+    if (name === 'data-gfp-config' || name === 'data-planet-name') return value.length <= 30000;
+    if (name === 'filter' || name === 'fill' || name === 'stroke') {
+        if (/url\s*\(/i.test(value)) return /^url\(#[A-Za-z0-9_.:-]+\)$/.test(value);
+        return /^[#A-Za-z0-9(),.%\s-]*$/.test(value);
+    }
+    if (el.localName === 'animate' && name === 'values') {
+        var target = el.getAttribute('attributeName');
+        return (target === 'd' || target === 'points') ? /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,;\s]*$/.test(value) : /^[0-9eE+\-.;\s]*$/.test(value);
+    }
+    if (name === 'd') return /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]*$/.test(value);
+    if (name === 'points') return /^[0-9eE+\-.,\s]*$/.test(value);
+    return true;
+}
+// 戻り値：{svg, removed, bytes} または {error:'size'|'format', bytes?}
+function qcardLogoSanitize(svgText) {
+    if (typeof svgText !== 'string' || !svgText) return { error: 'format' };
+    var bytes = new Blob([svgText]).size;
+    if (bytes > QCARD_LOGO_MAX_BYTES) return { error: 'size', bytes: bytes };
+    if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(svgText)) return { error: 'format' };
+    var doc;
+    try { doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'); } catch (_) { return { error: 'format' }; }
+    if (doc.getElementsByTagName('parsererror').length) return { error: 'format' };
+    var root = doc.documentElement;
+    if (!root || root.localName !== 'svg' || root.namespaceURI !== QCARD_LOGO_SVG_NS) return { error: 'format' };
+    var removed = 0;
+    function clean(el) {
+        Array.prototype.slice.call(el.attributes).forEach(function(a) {
+            var ok = (a.name === 'xmlns') ? a.value === QCARD_LOGO_SVG_NS
+                   : (!a.prefix && QCARD_LOGO_ATTRS.indexOf(a.name) >= 0 && qcardLogoAttrOk(a.name, a.value, el));
+            if (!ok) { el.removeAttribute(a.name); removed++; }
+        });
+    }
+    function walk(el) {
+        Array.prototype.slice.call(el.childNodes).forEach(function(n) {
+            if (n.nodeType === 1) {
+                if (n.namespaceURI !== QCARD_LOGO_SVG_NS || QCARD_LOGO_ELEMENTS.indexOf(n.localName) < 0) { el.removeChild(n); removed++; return; }
+                clean(n);
+                if (n.localName === 'style' && !qcardLogoSafeCss(n.textContent)) { el.removeChild(n); removed++; return; }
+                var textOnly = (n.localName === 'style' || n.localName === 'metadata' || n.localName === 'title');
+                if (textOnly) {
+                    Array.prototype.slice.call(n.childNodes).forEach(function(c) { if (c.nodeType === 1) { n.removeChild(c); removed++; } });
+                } else walk(n);
+            } else if (n.nodeType === 3 || n.nodeType === 4) {
+                if (el.localName !== 'style' && el.localName !== 'metadata' && el.localName !== 'title' && /\S/.test(n.nodeValue)) { el.removeChild(n); removed++; }
+            } else { el.removeChild(n); }                                  // コメント・処理命令
+        });
+    }
+    clean(root); walk(root);
+    if (!root.getAttribute('viewBox')) return { error: 'format' };
+    var out = new XMLSerializer().serializeToString(root);
+    return { svg: out, removed: removed, bytes: new Blob([out]).size };
+}
+// 静止版：アニメーションを取り除く（動きを止めたい人・負荷が気になる端末向け）
+function qcardLogoMakeStatic(svgText) {
+    try {
+        var doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'), root = doc.documentElement;
+        Array.prototype.slice.call(root.getElementsByTagName('animate')).forEach(function(a) { a.parentNode.removeChild(a); });
+        var st = doc.createElementNS(QCARD_LOGO_SVG_NS, 'style'); st.textContent = '*{animation:none !important}'; root.appendChild(st);
+        return new XMLSerializer().serializeToString(root);
+    } catch (_) { return svgText; }
+}
+
+// ── 取り込みと表示 ──
+var qcardLogoBlobUrl = null, qcardLogoIngesting = false, qcardLogoLastLight = null;
+function qcardLogoIsLight() { return document.documentElement.classList.contains('light'); }
+function qcardLogoVisible() { try { return localStorage.getItem('qcard_logo_visible') !== '0'; } catch (_) { return true; } }
+function qcardLogoMotionOn() {
+    try { var v = localStorage.getItem('qcard_logo_motion'); if (v === '0') return false; if (v === '1') return true; } catch (_) {}
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // 設定がなければOSの「視覚効果を減らす」に従う
+}
+async function qcardLogoIngest() {
+    if (qcardLogoIngesting) return false;
+    qcardLogoIngesting = true;
+    try {
+        var rec = await qcardLogoGet('inbox');
+        if (!rec) return false;
+        await qcardLogoDel('inbox');                                       // 検証の成否にかかわらず受信箱は空にする
+        var light = qcardLogoSanitize(rec.svgLight || rec.svg), dark = qcardLogoSanitize(rec.svgDark || rec.svg);
+        if (light.error || dark.error) {
+            var big = (light.error === 'size' || dark.error === 'size');
+            showToast(big ? 'ロゴが重すぎるため適用できませんでした（上限' + Math.round(QCARD_LOGO_MAX_BYTES / 1024) + 'KB）。スタジオで「軽量化エンジン」を選んでください'
+                          : 'ロゴの形式を確認できなかったため、適用しませんでした');
+            return false;
+        }
+        var cfg = null; try { var j = JSON.stringify(rec.config || null); if (j && j.length <= 30000) cfg = JSON.parse(j); } catch (_) {}
+        await qcardLogoPut('applied', {
+            v: 1, planetName: String(rec.planetName || '').slice(0, 80), svgLight: light.svg, svgDark: dark.svg, config: cfg,
+            appliedAt: String(rec.appliedAt || ''), engine: String(rec.svgEngine || ''), hash: await qcardSha256Hex(light.svg + '\n' + dark.svg), savedAt: Date.now()
+        });
+        await qcardLogoRender();
+        showToast('🪐 ロゴを適用しました');
+        return true;
+    } catch (e) {
+        console.warn('[Logo] ingest failed', e);
+        return false;
+    } finally { qcardLogoIngesting = false; }
+}
+async function qcardLogoRender() {
+    var img = document.getElementById('app-logo-icon'), rec = null;
+    try { rec = await qcardLogoGet('applied'); } catch (_) {}
+    var root = document.documentElement;
+    qcardLogoLastLight = qcardLogoIsLight();
+    if (qcardLogoBlobUrl) { try { URL.revokeObjectURL(qcardLogoBlobUrl); } catch (_) {} qcardLogoBlobUrl = null; }
+    if (!img || !rec || !qcardLogoVisible()) {
+        root.classList.remove('has-custom-logo'); if (img) img.removeAttribute('src');
+        qcardLogoSyncUi(rec); return;
+    }
+    var svg = qcardLogoIsLight() ? rec.svgLight : rec.svgDark;
+    if (!qcardLogoMotionOn()) svg = qcardLogoMakeStatic(svg);
+    qcardLogoBlobUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    img.onerror = function() { root.classList.remove('has-custom-logo'); };   // 読み込めない場合は、元のドットのまま
+    img.title = rec.planetName || '';
+    img.src = qcardLogoBlobUrl;
+    root.classList.add('has-custom-logo');
+    qcardLogoSyncUi(rec);
+}
+function qcardLogoSyncUi(rec) {
+    var v = document.getElementById('logoVisibleChk'), m = document.getElementById('logoMotionChk'), b = document.getElementById('logoResetBtn'), s = document.getElementById('logoStatus');
+    if (v) { v.checked = qcardLogoVisible(); v.disabled = !rec; }
+    if (m) { m.checked = qcardLogoMotionOn(); m.disabled = !rec; }
+    if (b) b.disabled = !rec;
+    if (s) s.textContent = rec ? '🪐 ' + (rec.planetName || '適用済み') : '初期ロゴ（「⋯ → ロゴスタジオ」で作成できます）';
+}
+window.qcardLogo = {
+    ingest: qcardLogoIngest, render: qcardLogoRender, sanitize: qcardLogoSanitize,
+    openStudio: function() { window.open('/logo-studio.html', '_blank', 'noopener'); },
+    setVisible: function(on) { try { localStorage.setItem('qcard_logo_visible', on ? '1' : '0'); } catch (_) {} qcardLogoRender(); },
+    setMotion: function(on) { try { localStorage.setItem('qcard_logo_motion', on ? '1' : '0'); } catch (_) {} qcardLogoRender(); },
+    reset: async function() {
+        var ok = await qcardConfirmDialog({ title: '初期ロゴに戻しますか？', message: 'この端末に保存した惑星ロゴを削除し、初期のロゴに戻します。スタジオでは、いつでも作り直せます。', okLabel: '初期に戻す' });
+        if (!ok) return;
+        try { await qcardLogoDel('applied'); await qcardLogoDel('inbox'); } catch (_) {}
+        await qcardLogoRender();
+        showToast('初期ロゴに戻しました');
+    }
+};
+window.addEventListener('load', function() {
+    qcardLogoIngest().then(function() { return qcardLogoRender(); });          // 起動時：受信箱の取り込み＋表示
+    try {
+        var ch = new BroadcastChannel(QCARD_LOGO_CHANNEL);
+        ch.onmessage = function(e) { if (e && e.data && e.data.type === 'QCARD_LOGO_INBOX') qcardLogoIngest(); };   // 通知だけを受け取り、内容はIndexedDBから検証して読む
+    } catch (_) {}
+    document.addEventListener('visibilitychange', function() { if (!document.hidden) qcardLogoIngest(); });
+    try {                                                                      // Qcardのテーマ切替に追従
+        new MutationObserver(function() { if (qcardLogoLastLight !== qcardLogoIsLight()) qcardLogoRender(); })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    } catch (_) {}
+});
+
 // 匿名の閲覧者ID：この端末だけの乱数（localStorage）。個人情報・IPは使わない。
 // サーバーへは、この乱数と共有IDを組み合わせた SHA-256 ハッシュだけを送る
 //   → 同じ端末が同じ共有を再度開いても1人と数えられ（推定ユニーク人数）、共有をまたいで端末を追跡することはできない。
@@ -8910,88 +8952,6 @@ function qcardAnonId() {
         return v;
     } catch (_) { return null; }
 }
-// 共有作品の来歴管理に使う匿名の発行者ID。
-// 閲覧統計用 qcardAnonId() とは用途を分離する。
-// localStorage が利用できない場合は null を返し、共有自体は妨げない。
-// このIDは匿名ブラウザ識別子であり、本人確認や改ざん防止の証明ではない。
-function qcardIdentityId() {
-    try {
-        var k = 'qcard_identity_id_v1';
-        var v = localStorage.getItem(k);
-        var uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-        if (v && uuidRe.test(v)) return v.toLowerCase();
-
-        v = crypto.randomUUID().toLowerCase();
-        localStorage.setItem(k, v);
-        // 保存できたことを確認してから返す（保存不可なら一時IDを使わない）
-        return localStorage.getItem(k) === v ? v : null;
-    } catch (_) {
-        return null;
-    }
-}
-
-// 来歴管理用：共有URI(fig://...)から共有IDを取り出す。
-function qcardShareIdFromUri(uri) {
-    var m = String(uri || '').match(/^fig:\/\/([0-9A-Za-z_-]{10,64})$/);
-    return m ? m[1] : null;
-}
-
-// カード内容の比較対象。ローカルIDを含むメディア参照も比較し、受信後の差し替えを検出する。
-// URL・タイムスタンプ・学習状態は共有のたびに変わり得るため比較対象から除外する。
-function qcardLineageCardPayload(card, mediaOverride) {
-    card = card || {}; mediaOverride = mediaOverride || {};
-    return {
-        title: String(card.title || ''), content: String(card.content || ''),
-        tags: Array.isArray(card.tags) ? card.tags : [],
-        source: String(card.source || ''), sourceUrl: String(card.sourceUrl || ''),
-        note: String(card.note || ''), hidden: !!card.hidden,
-        links: Array.isArray(card.links) ? card.links : [],
-        mediaId: mediaOverride.mediaId !== undefined ? mediaOverride.mediaId : (card.mediaId || null),
-        mediaIdBack: mediaOverride.mediaIdBack !== undefined ? mediaOverride.mediaIdBack : (card.mediaIdBack || null),
-        itvId: (String(card.audioSource || 'speech') !== 'speech' || card.audioUrl || card.audioUrls)
-            ? (mediaOverride.itvId !== undefined ? mediaOverride.itvId : (card.itvId || null)) : null,
-        audioSource: String(card.audioSource || 'speech')
-    };
-}
-async function qcardLineageCardHash(card, mediaOverride) {
-    return await qcardSha256Hex(JSON.stringify(qcardLineageCardPayload(card, mediaOverride)));
-}
-async function qcardLineageScenarioHash(scenario) {
-    scenario = scenario || {};
-    var cards = Array.isArray(scenario.data) ? scenario.data : [];
-    var payload = {
-        name: String(scenario.name || ''), title: String(scenario.title || ''),
-        description: String(scenario.description || ''), rows: scenario.rows || null, cols: scenario.cols || null,
-        deckBackMediaId: scenario.deckBackMediaId || null,
-        data: cards.map(function(c) { return qcardLineageCardPayload(c); })
-    };
-    return await qcardSha256Hex(JSON.stringify(payload));
-}
-function qcardFindStoredCard(card) {
-    if (!card) return null;
-    for (var i = 0; i < (scenarios || []).length; i++) {
-        var a = scenarios[i] && Array.isArray(scenarios[i].data) ? scenarios[i].data : [];
-        for (var j = 0; j < a.length; j++) {
-            if (a[j] && ((card.id && a[j].id === card.id) || (card.uri && a[j].uri === card.uri))) return a[j];
-        }
-    }
-    return null;
-}
-function qcardGetCardLineage(card) {
-    var stored = qcardFindStoredCard(card);
-    return (card && card.qcardLineage) || (stored && stored.qcardLineage) || null;
-}
-function qcardUpdateCardLineageAfterShare(card, shareId, baselineHash) {
-    var stored = qcardFindStoredCard(card);
-    var target = stored || card;
-    if (target) target.qcardLineage = { derived: true, parentShareId: shareId, baselineHash: baselineHash };
-    if (stored && typeof saveScenarios === 'function') saveScenarios();
-}
-
-// 初回起動時に匿名発行者IDを確保する。
-// 共有時にも qcardIdentityId() を再確認してから使用する。
-var QCARD_LOCAL_IDENTITY_ID = qcardIdentityId();
-
 async function qcardViewerHash(shareId) {
     var id = qcardAnonId();
     return id ? await qcardSha256Hex(id + ':' + shareId) : null;      // 取得できない場合は null（ユニーク人数は数えない）
@@ -9159,19 +9119,6 @@ async function shareCardCore(card, cardItem, opts) {
     var shareUri = 'fig://' + window.generateULID();
     var ulid = shareUri.replace('fig://', '');
     var sb   = getSB();
-    var cardMediaOverride = {
-        mediaId: (cardItem && cardItem.dataset.mediaId) || card.mediaId || null,
-        mediaIdBack: (cardItem && cardItem.dataset.mediaIdBack) || card.mediaIdBack || null,
-        // itvGetCardId() は音声のないカードにもIDを新規発行するため、ここでは呼ばない。
-        itvId: (cardItem && cardItem.dataset.itvId) || card.itvId || null
-    };
-    var cardLineageHash = await qcardLineageCardHash(card, cardMediaOverride);
-    var cardLineage = qcardGetCardLineage(card);
-    // originCardId はローカル複製・旧形式の由来情報であり、共有来歴の証明には使わない。
-    // 共有から派生したカードかどうかは、受信時などに明示保存した qcardLineage だけで判定する。
-    var cardIsDerived = !!(cardLineage && cardLineage.derived);
-    var cardParentShareId = cardIsDerived ? (cardLineage.parentShareId || null) : null;
-    var cardLineageEdited = !!(cardIsDerived && cardLineage.baselineHash && cardLineage.baselineHash !== cardLineageHash);
 
     // [NEW] E2EE：共有ごとに使い捨ての鍵を生成。鍵はURLの # 以降にのみ載せる。
     if (!qcardShareCryptoAvailable()) { showToast('このブラウザは暗号化に未対応のため、サーバー共有を利用できません'); return null; }
@@ -9321,7 +9268,7 @@ async function shareCardCore(card, cardItem, opts) {
     //       登録はDB関数（RPC）経由：共有データ＋管理情報を1回の処理で保存する。
     var ownerToken = qcardNewOwnerToken();
     var ownerHash  = await qcardSha256Hex(ownerToken);
-    var publishArgs = {
+    var result = await sb.rpc('publish_shared_card', {
         p_uri: shareUri,
         p_card_json: await qcardShareSeal('card', plainCardJson, encKey),
         p_media_url: mediaUrl,
@@ -9329,32 +9276,16 @@ async function shareCardCore(card, cardItem, opts) {
         p_expires_at: expiresAt,
         p_owner_token_hash: ownerHash,
         p_storage_paths: encKey.paths
-    };
-    var publisherId = qcardIdentityId();
-    var result = publisherId ? await sb.rpc('publish_shared_card_with_lineage', Object.assign({}, publishArgs, {
-        p_publisher_id: publisherId, p_parent_share_id: cardParentShareId,
-        p_content_edited: cardLineageEdited, p_is_derived: cardIsDerived
-    })) : await sb.rpc('publish_shared_card', publishArgs);
+    });
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
         return null;
     }
 
     var friendlyUrl = qcardPublicOrigin() + '/share/' + encodeURIComponent(ulid) + '#k=' + encKey.keyBase64Url;
-    qcardUpdateCardLineageAfterShare(card, ulid, cardLineageHash);
     qcardShareHistory.add({ shareId: ulid, kind: 'card', ownerToken: ownerToken, url: friendlyUrl,
                             title: qcardShareTitleOf(card), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
-    var attestationStatus = 'failed';
-    try {
-        await qcardRunShareAttestation(ulid, ownerToken);
-        attestationStatus = 'signed';
-        qcardShareHistory.update(ulid, { attestationStatus: 'signed', attestationAlgorithm: 'Ed25519' });
-    } catch (attestError) {
-        console.warn('[Card Share] attestation failed:', attestError && attestError.message ? attestError.message : attestError);
-        qcardShareHistory.update(ulid, { attestationStatus: 'failed' });
-        showToast('共有は完了しましたが、署名は未完了です。共有履歴から再確認してください。');
-    }
-    return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt, attestationStatus: attestationStatus };
+    return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt };
 }
 
 // 画像の拡張子を mediaId から取得するヘルパー
@@ -9536,18 +9467,16 @@ window.qcardOnShareScopeChange = function(value) {
 };
 
 function qcardResolveShareCardItem() {
-    // 共有対象はポップアップ表示時に固定した URI + シナリオID を正本にする。
-    // editCardItem はホバーやモバイル操作で変化する共通変数なので、単独では信用しない。
+    // 画像の遅延読み込み等でグリッドが再描画されると、
+    // editCardItem が古いDOMを指したり null になることがある。
+    // 共有開始時に保存したURIを永続的な主キーとして再解決する。
     var uri = window._qcardCardShareUri || null;
-    var scenarioId = window._qcardCardShareScenarioId || null;
-    if (!uri || !scenarioId || activeScenarioId !== scenarioId) return null;
-    if (editCardItem && grid.contains(editCardItem) && editCardItem.dataset && editCardItem.dataset.uri === uri) return editCardItem;
-    var scenario = Array.isArray(scenarios) ? scenarios.find(function(s){ return s && s.id === scenarioId; }) : null;
-    if (!scenario || !Array.isArray(scenario.data)) return null;
-    var card = scenario.data.find(function(c){ return c && c.uri === uri; });
+    if (editCardItem && (!uri || editCardItem.dataset.uri === uri)) return editCardItem;
+    if (!uri) return null;
+    var active = getActive();
+    if (!active || !Array.isArray(active.data)) return null;
+    var card = active.data.find(function(c){ return c && c.uri === uri; });
     if (!card) return null;
-    // 現在表示中のグリッドから、同じURIのDOMだけを取得する。
-    if (activeScenarioId !== scenarioId) return null;
     var item = grid.querySelector('.grid-item[data-uri="' + CSS.escape(uri) + '"]');
     if (item) { editCardItem = item; return item; }
     return null;
@@ -9555,25 +9484,17 @@ function qcardResolveShareCardItem() {
 
 function openCardShareMenu() {
     qcardEnsureCardShareModal();
-    // ポップアップ自身に記録したカードIDを優先する。マウス直下のカードや
-    // editCardItem の現在値から共有対象を推測しない。
-    var overlayEl = document.getElementById('overlay');
-    var uri = overlayEl && overlayEl.dataset ? overlayEl.dataset.cardUri : '';
-    var scenarioId = overlayEl && overlayEl.dataset ? overlayEl.dataset.scenarioId : '';
-    if (!overlayEl || overlayEl.style.display === 'none' || !uri || !scenarioId) {
-        showToast('共有するカードを開いてください'); return;
-    }
-
-    window._qcardCardShareUri = uri;
-    window._qcardCardShareScenarioId = scenarioId;
-    // 現在のシナリオだけを保存し、固定したURIから対象カードを引き直す。
-    if (activeScenarioId === scenarioId) saveCurrentGridData();
-    var scenario = Array.isArray(scenarios) ? scenarios.find(function(s){ return s && s.id === scenarioId; }) : null;
-    var card = scenario && Array.isArray(scenario.data)
-        ? scenario.data.find(function(c){ return c && c.uri === uri; }) : null;
-    if (!card) { showToast('ポップアップのカード情報を取得できません'); return; }
-    var item = qcardResolveShareCardItem();
-    if (item) editCardItem = item;
+    if (!editCardItem) { showToast('共有するカードを開いてください'); return; }
+    var card = getCardMeta(editCardItem);
+    if (!card || !card.uri) { showToast('カード情報を取得できません'); return; }
+    // ここでURIとシナリオIDを保持しておく。画像の非同期処理による再描画後も共有対象を失わない。
+    window._qcardCardShareUri = card.uri;
+    window._qcardCardShareScenarioId = (getActive() && getActive().id) ? getActive().id : null;
+    saveCurrentGridData();
+    // 保存処理後にDOMが差し替わった場合は、URIから新しいDOMを取得する。
+    qcardResolveShareCardItem();
+    card = getCardMeta(editCardItem);
+    if (!card || !card.uri) { showToast('カード情報を取得できません'); return; }
     var modal = document.getElementById('qcard-card-share-modal');
     var body = document.getElementById('qcard-cs-body');
     var scope = qcardGetShareScope();
@@ -9751,8 +9672,9 @@ function qcardEmbedResolveCard() {
     var card = item ? getCardMeta(item) : null;
     if (!card || !card.uri) {
         var uri = window._qcardCardShareUri || null;
-        var sid = window._qcardCardShareScenarioId || null;
-        var sc = (sid && Array.isArray(scenarios)) ? scenarios.find(function(s){ return s && s.id === sid; }) : null;
+        var sid = window._qcardCardShareScenarioId || activeScenarioId || null;
+        var sc = Array.isArray(scenarios) ? scenarios.find(function(s){ return s && s.id === sid; }) : null;
+        if (!sc && typeof getActive === 'function') sc = getActive();
         if (sc && Array.isArray(sc.data) && uri) card = sc.data.find(function(c){ return c && c.uri === uri; }) || null;
     }
     return { card: card, item: item };
@@ -9811,12 +9733,6 @@ async function qcardEmbedFinish(kind, arr, label) {
 // ── シナリオ全体（文字のみ・小サイズ）──
 // JSON: [name, description, tags, cols, rows, [ [title, content, tags, source, sourceUrl, note, hidden], ... ]]
 // カードURIは載せない（受信側で新規発行）。空きカードは [] で位置を保持。
-function qcardEmbedIsEmptyScenarioCard(card) {
-    if (!card) return true;
-    return !(String(card.title || '').trim() || String(card.content || '').trim() ||
-        String(card.source || '').trim() || String(card.sourceUrl || '').trim() ||
-        String(card.note || '').trim() || (Array.isArray(card.tags) && card.tags.length) || card.hidden);
-}
 function qcardEmbedPackCardLite(card) {
     var a = [card.title || '', card.content || '', Array.isArray(card.tags) ? card.tags.map(String) : [],
              card.source || '', card.sourceUrl || '', card.note || '', card.hidden ? 1 : 0];
@@ -9836,32 +9752,30 @@ async function qcardEmbedTryBuildScenario(opts) {
     var cards = [], filled = 0;
     for (var i = 0; i < sc.data.length; i++) {
         var c = sc.data[i];
-        // 空の新規カードは共有しない。表示上の空き枠と実カードを混在させない。
-        if (qcardEmbedIsEmptyScenarioCard(c)) continue;
+        if (!c) { cards.push([]); continue; }
         if (!ignoreMedia && (await qcardEmbedMediaExists(c.mediaId) || await qcardEmbedMediaExists(c.mediaIdBack) || await qcardEmbedAudioExists(c.itvId))) return { ok: false, reason: 'media' };
         if (Array.isArray(c.links) && c.links.length) return { ok: false, reason: 'links' };
-        cards.push(qcardEmbedPackCardLite(c));
+        var lite = qcardEmbedPackCardLite(c);
         if ((c.title || '').trim() || (c.content || '').trim()) filled++;
+        cards.push(lite);
     }
-    if (!cards.length || !filled) return { ok: false, reason: 'nocard' };
-    var cols = Math.min(19, Math.max(1, parseInt(sc.cols, 10) || 3));
-    var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
+    while (cards.length && !cards[cards.length - 1].length) cards.pop();   // 末尾の空きカードは省略
+    if (!filled) return { ok: false, reason: 'nocard' };
     var arr = [sc.name || sc.title || '', sc.description || '', Array.isArray(sc.tags) ? sc.tags.map(String) : [],
-               cols, rows, cards];
+               parseInt(sc.cols, 10) || 3, parseInt(sc.rows, 10) || 3, cards];
     return await qcardEmbedFinish('s', arr, 'シナリオ（' + filled + '枚）');
 }
 function qcardEmbedUnpackScenario(a) {
     if (!Array.isArray(a) || a.length < 6 || !Array.isArray(a[5]) || a[5].length > 200) throw new Error('形式が正しくありません');
     function str(v, max) { return (typeof v === 'string') ? v.slice(0, max) : ''; }
     var cards = a[5].map(function(x) {
-        if (!Array.isArray(x)) return null;
+        if (!Array.isArray(x)) return {};
         var u = qcardEmbedUnpackCard([x[0], x[1], x[2], x[3], x[4], x[5], null, '', x[6]]);
         return { title: u.title, content: u.content, tags: u.tags, source: u.source, sourceUrl: u.sourceUrl, note: u.note, hidden: u.hidden };
-    }).filter(function(c) { return c && !qcardEmbedIsEmptyScenarioCard(c); });
-    if (!cards.length) throw new Error('受信できるカードがありません');
+    });
     var cols = Math.min(19, Math.max(1, parseInt(a[3], 10) || 3));
-    // 送信元に残っていた空行は引き継がず、受信した実カード数に必要な行だけを作る。
-    var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
+    var rows = Math.min(19, Math.max(1, parseInt(a[4], 10) || 3));
+    rows = Math.min(19, Math.max(rows, Math.ceil(cards.length / cols)));
     return {
         _kind: 's', name: str(a[0], 200) || 'シナリオ', description: str(a[1], 5000),
         tags: Array.isArray(a[2]) ? a[2].filter(function(t){ return typeof t === 'string'; }).slice(0, 50).map(function(t){ return t.slice(0, 100); }) : [],
@@ -9887,7 +9801,7 @@ function qcardEmbedImportScenario(s) {
     var ci = document.getElementById('colsInput'); if (ci) ci.value = getActiveCols();
     var ri = document.getElementById('rowsInput'); if (ri) ri.value = getActiveRows ? getActiveRows() : sc.rows;
     updateGrid();
-    showToast('✅ 「' + sc.name + '」を受け取りました（' + sc.data.length + '枚）');
+    showToast('✅ 「' + sc.name + '」を受け取りました（' + sc.data.length + '枠）');
 }
 
 // QRモーダルの表示モード（embed: 大きめ表示＋注記変更 / server: 既定に戻す）
@@ -10168,9 +10082,6 @@ window.confirmCardReceive = async function() {
         }
         var newCard=qcardCloneReceivedCard(data.card_json,restored);
         newCard.id=localCardId;
-        // 受信元共有を親として記録。親側の来歴が未登録なら、DB側でunknownとして扱う。
-        newCard.qcardLineage = { derived: true, parentShareId: qcardShareIdFromUri(data.uri),
-            baselineHash: await qcardLineageCardHash(newCard) };
 
         var target=null;
         if(selected==='current') {
@@ -10243,7 +10154,6 @@ async function importSharedCard(uri) {
     var data=await fetchSharedCard(uri);
     if(!data||!data.card_json){showToast('カードが見つかりません');return;}
     if(data.expires_at&&new Date(data.expires_at)<new Date()){showToast('この共有URLは期限切れです');return;}
-    qcardVerifyShareAttestation(data.uri || uri);
     window.openCardReceivePreview(data);
 }
 
@@ -10260,7 +10170,6 @@ async function importShareByUrl(raw) {
 async function importShareByUrlCore(raw) {
     // [NEW] QR直接埋め込み形式（#q=...）はサーバーを使わずローカルで復号する
     if (typeof window.qcardOpenEmbeddedShare === 'function' && qcardEmbedGetHashPayload(raw)) {
-        qcardSetAttestationBadge('unverified', 'QR埋め込み共有はサーバー署名の検証対象外です');
         closeDataModal(); await window.qcardOpenEmbeddedShare(raw); return;
     }
     var uri=await resolveShareUri(raw);
@@ -10268,7 +10177,6 @@ async function importShareByUrlCore(raw) {
     var cardData=await fetchSharedCard(uri);
     if(cardData&&cardData.card_json){
         if(cardData.expires_at&&new Date(cardData.expires_at)<new Date()){showToast('この共有URLは期限切れです');return;}
-        qcardVerifyShareAttestation(cardData.uri || uri);
         // [NEW] 暗号化共有は、URLの #k=... のキーでここで復号する（従来の平文共有はそのまま）
         var plainCard=await qcardShareOpen(cardData.card_json, raw);
         if(!plainCard){closeDataModal();return;}
@@ -10326,12 +10234,6 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // 共有用のdeep clone（本体データを変更しない）
     var shareData = JSON.parse(JSON.stringify(active));
     var cards = shareData.data || [];
-    var scenarioLineageHash = await qcardLineageScenarioHash(shareData);
-    delete shareData.qcardLineage;
-    var scenarioLineage = active.qcardLineage || null;
-    var scenarioIsDerived = !!(scenarioLineage && scenarioLineage.derived);
-    var scenarioParentShareId = scenarioLineage ? (scenarioLineage.parentShareId || null) : null;
-    var scenarioLineageEdited = !!(scenarioLineage && scenarioLineage.baselineHash && scenarioLineage.baselineHash !== scenarioLineageHash);
     // 統計対象は、タイトルまたは本文が入力されたカードのみ（既存の枚数定義と統一）
     var shareCardCount = qcardCountPopulatedCards(cards);
 
@@ -10352,20 +10254,6 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     var shareUlid = window.generateULID();
     var shareUri  = 'fig://' + shareUlid;
     var expiresAt = new Date(Date.now() + SHARE_TTL_SEC * 1000).toISOString();
-    // シナリオ内のカードごとに来歴を保持する。未編集カードは既存の親を維持し、
-    // 編集済みカード・新規カードだけ今回のシナリオ共有を親にする。
-    for (var cli = 0; cli < cards.length; cli++) {
-        var sourceCard = (active.data || [])[cli] || cards[cli];
-        var sourceLineage = sourceCard && sourceCard.qcardLineage;
-        var sourceHash = await qcardLineageCardHash(sourceCard);
-        var sourceEdited = !!(sourceLineage && sourceLineage.baselineHash && sourceLineage.baselineHash !== sourceHash);
-        var cardParent;
-        if (sourceLineage) cardParent = (!sourceEdited && sourceLineage.parentShareId) ? sourceLineage.parentShareId : (sourceEdited ? shareUlid : null);
-        // originCardId は共有親IDではない。明示的な qcardLineage がないカードは
-        // このシナリオ共有を新しい来歴の起点として扱う。
-        else cardParent = shareUlid;
-        if (cards[cli]) cards[cli].qcardLineage = { derived: true, parentShareId: cardParent };
-    }
 
     var mediaCount = 0;
     var audioCount = 0;
@@ -10552,53 +10440,22 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // [NEW] 作成者トークンを発行。DBへはハッシュだけを送り、登録はDB関数（RPC）経由で行う。
     var ownerToken = qcardNewOwnerToken();
     var ownerHash  = await qcardSha256Hex(ownerToken);
-    var scenarioPublishArgs = {
+    var result = await sb.rpc('publish_shared_scenario', {
         p_uri: shareUri,
         p_scenario_json: await qcardShareSeal('scenario', shareData, encKey),
         p_expires_at: expiresAt,
         p_owner_token_hash: ownerHash,
         p_storage_paths: encKey.paths,
         p_card_count: shareCardCount
-    };
-    var scenarioPublisherId = qcardIdentityId();
-    var result = scenarioPublisherId ? await sb.rpc('publish_shared_scenario_with_lineage', Object.assign({}, scenarioPublishArgs, {
-        p_publisher_id: scenarioPublisherId, p_parent_share_id: scenarioParentShareId,
-        p_content_edited: scenarioLineageEdited, p_is_derived: scenarioIsDerived
-    })) : await sb.rpc('publish_shared_scenario', scenarioPublishArgs);
+    });
     if (result.error) {
         showToast('共有に失敗しました: ' + result.error.message);
         return;
     }
 
     var friendlyUrl = qcardPublicOrigin() + '/share/' + encodeURIComponent(shareUlid) + '#k=' + encKey.keyBase64Url;
-    // 次回の再共有は今回の共有を親として継承する。基準ハッシュは共有時点の内容で更新。
-    active.qcardLineage = { derived: true, parentShareId: shareUlid, baselineHash: scenarioLineageHash };
-    // シナリオ内の別カードの編集を、未編集カードのeditor_idへ誤って波及させない。
-    // 個別カードの内容が変わった場合だけ、そのカードの親を今回のシナリオ共有へ更新する。
-    for (var li = 0; li < (active.data || []).length; li++) {
-        var lc = active.data[li]; if (!lc) continue;
-        var lcHash = await qcardLineageCardHash(lc);
-        if (lc.qcardLineage && lc.qcardLineage.baselineHash && lc.qcardLineage.baselineHash !== lcHash) {
-            lc.qcardLineage = { derived: true, parentShareId: shareUlid, baselineHash: lcHash };
-        } else if (lc.qcardLineage && !lc.qcardLineage.baselineHash) {
-            lc.qcardLineage.baselineHash = lcHash;
-        } else if (!lc.qcardLineage) {
-            lc.qcardLineage = { derived: true, parentShareId: shareUlid, baselineHash: lcHash };
-        }
-    }
-    saveScenarios();
     qcardShareHistory.add({ shareId: shareUlid, kind: 'scenario', ownerToken: ownerToken, url: friendlyUrl,
                             title: String(shareData.name || shareData.title || 'シナリオ'), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
-    var attestationStatus = 'failed';
-    try {
-        await qcardRunShareAttestation(shareUlid, ownerToken);
-        attestationStatus = 'signed';
-        qcardShareHistory.update(shareUlid, { attestationStatus: 'signed', attestationAlgorithm: 'Ed25519' });
-    } catch (attestError) {
-        console.warn('[Scenario Share] attestation failed:', attestError && attestError.message ? attestError.message : attestError);
-        qcardShareHistory.update(shareUlid, { attestationStatus: 'failed' });
-    }
-    console.log('[Scenario Share] attestation:', attestationStatus);
     console.log('[Scenario Share] shared URI:', shareUri);
     console.log('[Scenario Share] expires:', expiresAt);
 
@@ -10619,7 +10476,6 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
         if (mediaCount) msg += ' · 画像' + mediaCount + '枚';
         if (audioCount) msg += ' · 音声' + audioCount + '件';
         if (encKey.stat.files) msg += ' · 約' + qcardFormatBytes(encKey.stat.imageBytes + encKey.stat.audioBytes);
-        if (attestationStatus !== 'signed') msg += ' · 署名未完了';
         msg += ' · 24時間有効';
         msg += copied ? '（リンクをコピーしました）' : '（リンクは手動でコピーしてください）';
         showToast(msg);
@@ -10680,8 +10536,6 @@ async function importSharedScenario(uri, raw) {
         showToast('この共有URLは期限切れです');
         return;
     }
-
-    qcardVerifyShareAttestation(data.uri || uri);
 
     // scenario_json を取得（文字列・オブジェクト両対応）
     var scenarioJson = data.scenario_json;
@@ -10758,21 +10612,6 @@ async function importSharedScenario(uri, raw) {
             qcardDlTrack.active = true; qcardDlTrack.done = 0; qcardDlTrack.total = (si.imageBytes || 0) + (si.audioBytes || 0);
             try { mediaErrors = await qcardRestoreScenarioMedia(newScenario, encCtx); }
             finally { qcardDlTrack.active = false; qcardDlTrack.onUpdate = null; }
-        }
-    }
-    // 受信元共有を親として記録。過去共有など親の来歴がない場合も推測せずunknownにする。
-    var importedParentShareId = qcardShareIdFromUri(data.uri);
-    newScenario.qcardLineage = { derived: true, parentShareId: importedParentShareId,
-        baselineHash: await qcardLineageScenarioHash(newScenario) };
-    for (var qi = 0; qi < (newScenario.data || []).length; qi++) {
-        var qc = newScenario.data[qi];
-        if (qc) {
-            var incomingLineage = qc.qcardLineage || null;
-            var incomingParent = incomingLineage && incomingLineage.derived
-                ? qcardShareIdFromUri('fig://' + String(incomingLineage.parentShareId || '')) : null;
-            qc.qcardLineage = { derived: true,
-                parentShareId: incomingLineage && incomingLineage.derived ? incomingParent : importedParentShareId,
-                baselineHash: await qcardLineageCardHash(qc) };
         }
     }
     qcardProgress.set('保存しています…');
@@ -12375,29 +12214,19 @@ function getCurrentGridData() {
         var domUri = item.dataset.uri    || '';
         var domId  = item.dataset.cardId || '';
 
-        // ID/URIを持たず、内容・メディア・非表示設定もない要素は
-        // グリッドの表示用プレースホルダー。保存データには含めない。
-        var hasCardPayload = !!(domId || domUri || curTitle.trim() || curContent.trim() ||
-            item.dataset.mediaId || item.dataset.mediaIdBack || item.dataset.audioUrl ||
-            item.dataset.itvId || item.classList.contains('has-media') ||
-            item.classList.contains('is-hidden'));
-        if (!hasCardPayload) return;
+        // [FIX] まずid、次にuriで既存データを逆引き。
+        // 見つからない場合のみ「位置」にフォールバック（後方互換のため残す）。
+        var prev = (domId && byId[domId]) || (domUri && byUri[domUri]) ||
+                   (active && active.data[index]) || null;
 
-        // カード固有ID/URIでのみ逆引きする。表示枠のindexから別カードを
-        // 誤って引き継がないよう、位置フォールバックは使わない。
-        var prev = (domId && byId[domId]) || (domUri && byUri[domUri]) || null;
-        var entryId = domId || (prev && prev.id) || cardUid();
-        var entryUri = domUri || (prev && prev.uri) || cardUri();
-        // メディア等をきっかけに実体化した枠も、次回保存でID/URIが変わらないようDOMへ固定。
-        item.dataset.cardId = entryId;
-        item.dataset.uri = entryUri;
-        var changed = (curTitle !== (prev ? (prev.title || '') : '') ||
-                       curContent !== (prev ? (prev.content || '') : ''));
+        var prevTitle   = prev ? (prev.title   || '') : '';
+        var prevContent = prev ? (prev.content || '') : '';
+        var changed = (curTitle !== prevTitle || curContent !== prevContent);
 
         var entry = {
             // ── 必須 ──
-            id:           entryId,
-            uri:          entryUri, // 永続URI: 生成後はDOMにも保持
+            id:           domId  || (prev && prev.id)  || cardUid(),
+            uri:          domUri || (prev && prev.uri) || cardUri(), // 永続URI: 既存を必ず継承
             title:        curTitle,
             content:      curContent,
             // ── タイムスタンプ ──
@@ -12434,8 +12263,6 @@ function getCurrentGridData() {
         entry.hidden    = item.classList.contains('is-hidden') ? true : false;
         // [NEW] Card Link v0.1：既存のlinksを維持（このタイミングでは編集しない）
         entry.links     = (prev && Array.isArray(prev.links)) ? prev.links : [];
-        // 来歴の基準ハッシュはDOM同期時にも維持する（内容変更の判定に使用）。
-        if (prev && prev.qcardLineage) entry.qcardLineage = prev.qcardLineage;
         // [FIX v3.10.3] シナリオ共通裏面はカードではなくscenario側で保持する。
         // ここではカード同期処理が誤って scenario データを再構築する際にも触れない。
         result.push(entry);
@@ -12880,44 +12707,6 @@ function renderGrid(data, total) {
     }
 }
 
-function addCard() {
-    var active = getActive();
-    if (!active) return;
-    if (typeof searchFilterActive !== 'undefined' && searchFilterActive) {
-        showToast('検索を解除してからカードを追加してください');
-        return;
-    }
-
-    // 現在編集中の内容だけを同期。未使用の表示枠は保存対象にしない。
-    saveCurrentGridData();
-    if (!Array.isArray(active.data)) active.data = [];
-    var cols = Math.max(1, getActiveCols());
-    if (active.data.length >= 19 * cols) {
-        showToast('これ以上カードを追加できません（行数の上限です）');
-        return;
-    }
-    var card = newCardMeta('', '');
-    active.data.push(card);
-
-    // 行数は実カード数に合わせて必要な場合だけ増やす。
-    var requiredRows = Math.max(1, Math.ceil(active.data.length / cols));
-    active.rows = Math.max(getActiveRows(), requiredRows);
-    active.updatedAt = nowMs();
-    saveScenarios();
-
-    var rowsEl = document.getElementById('rowsInput');
-    if (rowsEl) rowsEl.value = active.rows;
-    var rowsMob = document.getElementById('rowsInputMob');
-    if (rowsMob) rowsMob.value = active.rows;
-    updateGrid();
-
-    // スワイプ表示では、追加した1枚へ移動する。
-    if (mobView === 'swipe' && typeof mSetIdx === 'function') {
-        var newIdx = active.data.length - 1;
-        setTimeout(function(){ mSetIdx(newIdx); }, 80);
-    }
-}
-
 function addRow() {
     var active = getActive();
     if (!active) return;
@@ -13069,7 +12858,6 @@ function createItem(index, d) {
                 (appMode === 'view' || appMode === 'interview' || c.value.trim() || t.value.trim() || item.classList.contains('has-media'));
             if (appMode === 'reading' && popupMode !== 'click') return;
             if (canOpenByCondition) {
-                ensureCardMetaForItem(item);
                 isLocked = true;
                 showOverlay(t.value, c.value, item);
             }
@@ -13078,9 +12866,6 @@ function createItem(index, d) {
 
     [titleInput, contentTextarea].forEach(function(el) {
         el.addEventListener('input', function() {
-            if (!item.dataset.cardId && (titleInput.value.trim() || contentTextarea.value.trim())) {
-                ensureCardMetaForItem(item);
-            }
             saveCurrentGridDataWithIndicator();
             if (currentQuery) applySearch(currentQuery);
             // [NEW] 入力状況に応じて空カード状態を更新（画像追加UIの見せ方切替のため）
@@ -13161,10 +12946,6 @@ function createItem(index, d) {
     var mediaLayer = document.createElement('div');
     mediaLayer.className = 'card-media-layer';
     var mediaImg = document.createElement('img');
-    // [FIX] 画像自体のネイティブドラッグ（画像コピー）を無効化。
-    // 親の .grid-item は draggable=true のため、画像上から操作しても
-    // ドラッグ元はカードとして扱われ、カードの並び替えを優先する。
-    mediaImg.draggable = false;
     mediaLayer.appendChild(mediaImg);
 
     var mediaRemoveBtn = document.createElement('div');
@@ -13282,21 +13063,6 @@ function createItem(index, d) {
     // [FIX] item-status-slot は item 直下ではなく meta（番号の並び）の中に入れ、
     // 通常カードでは「#1」の右隣に自然に並ぶようにする（絶対配置の重なりを避けるため）
     meta.appendChild(statusSlot);
-
-    // Qcard Trash：カード内の小さな操作からもゴミ箱へ移動可能（特にタッチ端末用）。
-    var trashAction = document.createElement('button');
-    trashAction.type = 'button';
-    trashAction.className = 'qcard-card-trash-action';
-    trashAction.title = 'ゴミ箱へ移動';
-    trashAction.setAttribute('aria-label', 'ゴミ箱へ移動');
-    trashAction.textContent = '♲';
-    trashAction.draggable = false;
-    trashAction.addEventListener('mousedown', function(e){ e.stopPropagation(); });
-    trashAction.addEventListener('click', function(e){
-        e.preventDefault(); e.stopPropagation();
-        qcardTrashCard(item);
-    });
-    item.appendChild(trashAction);
 
     item.appendChild(handle);
     item.appendChild(meta);
@@ -13416,7 +13182,7 @@ function applySearch(q) {
     var matched = 0;
 
     items.forEach(function(item, idx) {
-        var cardMeta = (typeof getCardMeta === 'function' && getCardMeta(item)) || {};
+        var cardMeta = (active && active.data && active.data[idx]) || {};
         // 表示中のカードは編集途中の値を優先して見るため、DOM側の現在値を使う
         var titleVal   = item.querySelector('.title-input').value;
         var contentVal = item.querySelector('.content-textarea').value;
@@ -13504,16 +13270,6 @@ function showOverlay(title, text, cardItem) {
     exitEditMode();
     overlay.classList.remove('overlay-collapsed'); // [NEW] カードを開き直すたびに折りたたみ状態はリセットする
     if (cardItem !== undefined) editCardItem = cardItem;
-    // ポップアップに表示しているカードの識別子をDOM自身に保持する。
-    // 共有処理はこの値を使い、背後のカードや共通の editCardItem に依存しない。
-    if (cardItem) {
-        var overlayCardMeta = getCardMeta(cardItem);
-        overlay.dataset.cardUri = (overlayCardMeta && overlayCardMeta.uri) || (cardItem.dataset && cardItem.dataset.uri) || '';
-        overlay.dataset.scenarioId = activeScenarioId || '';
-    } else {
-        overlay.dataset.cardUri = '';
-        overlay.dataset.scenarioId = '';
-    }
     overlayMediaShowingBack = false; // [NEW] カードを開くたびに必ず表から見せる
     overlayTitle.innerText = title;
     overlayTitle.style.display = title.trim() ? 'block' : 'none';
@@ -14024,37 +13780,20 @@ window.updateGrid = function() {
 // gridItem から対応する card データを取得
 // [FIX v2] DOM配列のindexではなく、永続URIを主キーとして解決する。
 // 検索フィルタ／並び替え／再描画後も editCardItem と active.data の対応が崩れない。
-function ensureCardMetaForItem(cardItem) {
-    var active = getActive();
-    if (!active || !cardItem) return null;
-    var existing = getCardMeta(cardItem);
-    if (existing) return existing;
-    var card = newCardMeta('', '');
-    if (!Array.isArray(active.data)) active.data = [];
-    active.data.push(card);
-    cardItem.dataset.cardId = card.id;
-    cardItem.dataset.uri = card.uri;
-    active.updatedAt = nowMs();
-    saveScenarios();
-    return card;
-}
-
 function getCardMeta(cardItem) {
     var active = getActive();
     if (!active || !cardItem) return null;
-    var data = Array.isArray(active.data) ? active.data : [];
-    var id = cardItem.dataset ? cardItem.dataset.cardId : null;
     var uri = cardItem.dataset ? cardItem.dataset.uri : null;
-    if (id) {
-        var byId = data.find(function(card) { return card && card.id === id; });
-        if (byId) return byId;
-    }
     if (uri) {
-        var byUri = data.find(function(card) { return card && card.uri === uri; });
+        var byUri = (active.data || []).find(function(card) {
+            return card && card.uri === uri;
+        });
         if (byUri) return byUri;
     }
-    // 表示枠のindexから別カードを誤取得しない。未登録枠はnullを返す。
-    return null;
+    // URIがない旧DOMへのフォールバック（通常は発生しない）
+    var items = Array.from(grid.querySelectorAll('.grid-item'));
+    var idx = items.indexOf(cardItem);
+    return (idx >= 0 && active.data[idx]) ? active.data[idx] : null;
 }
 
 // gridItem の card データを更新して保存
@@ -14066,8 +13805,9 @@ function updateItemStatusSlot(cardItem) {
     slot.innerHTML = '';
 
     var active = getActive();
-    var meta   = (typeof getCardMeta === 'function') ? getCardMeta(cardItem) : null;
-    var status = meta ? meta.studyStatus : '';
+    var items  = Array.from(grid.querySelectorAll('.grid-item'));
+    var idx    = items.indexOf(cardItem);
+    var status = (active && active.data[idx]) ? active.data[idx].studyStatus : '';
 
     if (appMode === 'study' && status) {
         // ① 学習モード中：学習ステータスアイコンのみ
@@ -14111,11 +13851,12 @@ function updateItemStatusSlot(cardItem) {
 
 function setCardMeta(cardItem, patch) {
     var active = getActive();
-    if (!active || !cardItem) return;
-    var meta = getCardMeta(cardItem) || ensureCardMetaForItem(cardItem);
-    if (!meta) return;
-    Object.assign(meta, patch);
-    meta.updatedAt = nowMs();
+    if (!active) return;
+    var items = Array.from(grid.querySelectorAll('.grid-item'));
+    var idx   = items.indexOf(cardItem);
+    if (idx < 0 || !active.data[idx]) return;
+    Object.assign(active.data[idx], patch);
+    active.data[idx].updatedAt = nowMs();
     active.updatedAt = nowMs();
     saveScenarios();
 }
@@ -14979,9 +14720,6 @@ function showToast(msg) {
 // ===== DRAG =====
 function handleDragStart(e) {
     if (appMode === 'view') { e.preventDefault(); return false; }
-    // 空の表示枠を明示的にドラッグした場合は、正式な空カードとして登録する。
-    ensureCardMetaForItem(this);
-    saveCurrentGridData();
     this.classList.add('dragging');
     dragSrcEl = this;
     e.dataTransfer.effectAllowed = 'move';
@@ -15059,35 +14797,23 @@ function handleDrop(e) {
 
     if (dragSrcEl !== this) {
         var data = getCurrentGridData();
-        var sourceId = dragSrcEl.dataset.cardId || '';
-        var targetId = this.dataset.cardId || '';
-        var from = data.findIndex(function(card) { return card && card.id === sourceId; });
-        var to = targetId ? data.findIndex(function(card) { return card && card.id === targetId; }) : -1;
+        var from = parseInt(dragSrcEl.dataset.index, 10);
+        var to   = parseInt(this.dataset.index, 10);
 
-        if (from >= 0) {
-            if (zone === 'swap' && to >= 0) {
-                // 両方とも正式カードなら従来どおり入れ替える。
-                var tmp = data[from]; data[from] = data[to]; data[to] = tmp;
-            } else {
-                // 空の表示枠へのドロップも、実カード配列内の挿入位置へ変換する。
-                var insertAt;
-                if (to >= 0) {
-                    insertAt = (zone === 'insert-after' || zone === 'swap') ? to + 1 : to;
-                } else {
-                    var visibleItems = Array.from(grid.querySelectorAll('.grid-item'));
-                    var targetPos = visibleItems.indexOf(this);
-                    insertAt = visibleItems.slice(0, targetPos).filter(function(el) {
-                        return !!el.dataset.cardId;
-                    }).length;
-                }
-                var moved = data.splice(from, 1)[0];
-                if (from < insertAt) insertAt--;
-                insertAt = Math.max(0, Math.min(insertAt, data.length));
-                data.splice(insertAt, 0, moved);
-            }
-            renderGrid(data);
-            saveCurrentGridDataWithIndicator();
+        if (zone === 'swap') {
+            // 既存の挙動：2枚を入れ替える
+            var tmp = data[from]; data[from] = data[to]; data[to] = tmp;
+        } else {
+            // [NEW] 挿入：dragSrcElを抜き出し、目的の位置（前/後）に差し込み、間のカードを1つずつシフトする
+            var moved = data.splice(from, 1)[0];
+            var insertAt = (zone === 'insert-before') ? to : to + 1;
+            // 抜き出しによってインデックスがズレた分を補正
+            if (from < insertAt) insertAt--;
+            data.splice(insertAt, 0, moved);
         }
+
+        renderGrid(data);
+        saveCurrentGridDataWithIndicator();
     }
     return false;
 }
@@ -15131,17 +14857,25 @@ function bindControls() {
             var newTotal = rows * cols;
             var currentData = getCurrentGridData();
 
-            if (newTotal < currentData.length && !confirm(t('confirm_row_reduce'))) {
-                this.value = active ? active.rows : 3;
-                return;
+            // 削減する場合、切り捨てられる範囲にデータがあるか確認
+            if (newTotal < currentData.length) {
+                var willLose = currentData.slice(newTotal).some(function(d) {
+                    return (d.title && d.title.trim()) || (d.content && d.content.trim());
+                });
+                if (willLose) {
+                    if (!confirm(t('confirm_row_reduce'))) {
+                        // キャンセル：元の行数に戻す
+                        this.value = active ? active.rows : 3;
+                        return;
+                    }
+                    // 確認後：データも切り捨て
+                    if (active) { active.data = currentData.slice(0, newTotal); }
+                }
             }
-            // DOM上の編集内容を先に反映し、必要な場合だけ末尾カードを切り詰める。
-            if (active) {
-                active.data = currentData.slice(0, newTotal);
-                active.rows = rows;
-                saveScenarios();
-            }
+
             this.value = rows;
+            if (active) { active.rows = rows; saveScenarios(); }
+            saveCurrentGridData();
             updateGrid();
         });
     }
@@ -15153,15 +14887,21 @@ function bindControls() {
         var newTotal = rows * cols;
         var currentData = getCurrentGridData();
 
-        if (newTotal < currentData.length && !confirm(t('confirm_col_reduce'))) {
-            this.value = active ? active.cols : 3;
-            return;
+        if (newTotal < currentData.length) {
+            var willLose = currentData.slice(newTotal).some(function(d) {
+                return (d.title && d.title.trim()) || (d.content && d.content.trim());
+            });
+            if (willLose) {
+                if (!confirm(t('confirm_col_reduce'))) {
+                    this.value = active ? active.cols : 3;
+                    return;
+                }
+                if (active) { active.data = currentData.slice(0, newTotal); }
+            }
         }
-        if (active) {
-            active.data = currentData.slice(0, newTotal);
-            active.cols = cols;
-        }
+
         this.value = cols;
+        if (active) { active.cols = cols; }
         saveScenarios();
         updateGrid();
     });
@@ -15540,147 +15280,54 @@ function closeDataModal() {
 //    判定基準は「タイトルまたは本文に文字があるか」のみ。
 // ================================================================
 
-var pendingCardSortUndo = null;
-
-function finalizeSortCardsUndo() {
-    if (pendingCardSortUndo && pendingCardSortUndo.timer) {
-        clearTimeout(pendingCardSortUndo.timer);
-    }
-    pendingCardSortUndo = null;
-    var toast = document.getElementById('sort-undo-toast');
-    if (toast) {
-        toast.classList.remove('show');
-        toast.hidden = true;
-    }
-}
-
-function undoSortCards() {
-    if (!pendingCardSortUndo) return;
-    var pending = pendingCardSortUndo;
-    if (pending.timer) clearTimeout(pending.timer);
-
-    var targetScenario = scenarios.find(function(sc) {
-        return sc.id === pending.scenarioId;
-    });
-    if (!targetScenario) {
-        finalizeSortCardsUndo();
-        showToast('元に戻せませんでした（シナリオが見つかりません）');
-        return;
-    }
-
-    // 元のカードオブジェクトだけを元の順番へ戻す。
-    // カード内容の編集・追加は巻き戻さず、整列後に追加されたカードは末尾に残す。
-    var current = targetScenario.data || [];
-    var restored = [];
-    pending.originalOrder.forEach(function(originalCard) {
-        var idx = current.indexOf(originalCard);
-        if (idx >= 0) restored.push(current[idx]);
-    });
-    current.forEach(function(card) {
-        if (restored.indexOf(card) < 0) restored.push(card);
-    });
-
-    targetScenario.data = restored;
-    targetScenario.updatedAt = nowMs();
-    saveScenarios();
-
-    if (activeScenarioId === pending.scenarioId) updateGrid();
-    finalizeSortCardsUndo();
-    showToast('カードの並び順を元に戻しました');
-}
-
-async function sortCardsByContent() {
+function sortCardsByContent() {
     var active = getActive();
     if (!active) return;
 
-    // 直前の整列Undoが残っている場合は確定させる。
-    finalizeSortCardsUndo();
-
-    // 未保存の編集内容を確定
+    // 未保存の編集内容を必ず確定させる
     saveCurrentGridData();
+
     var data = active.data || [];
     if (data.length === 0) return;
 
-    // Undo用に並び替え前のカード参照順を保存する。
-    // オブジェクト参照を使うことで、Undo時にカード本文等の後続編集を巻き戻さない。
-    var originalOrder = data.slice();
+    // [FIX] 判定基準を「タイトル or 本文」のみに限定する（画像の有無は含めない）
+    var isFilled = function(card) {
+        var tTitle   = (card.title   || '').trim();
+        var tContent = (card.content || '').trim();
+        return !!(tTitle || tContent);
+    };
 
-    // 文字・タグ・出典・URL・メモ・リンクを持つカードは入力済み。
-    // 画像/音声はIndexedDBの実データも確認し、削除済みのIDだけで誤判定しない。
-    async function isFilled(card) {
-        if (!card) return false;
-        var textFilled = !!(
-            String(card.title || '').trim() || String(card.content || '').trim() ||
-            (Array.isArray(card.tags) && card.tags.length) ||
-            String(card.source || '').trim() || String(card.sourceUrl || '').trim() ||
-            String(card.note || '').trim() ||
-            (Array.isArray(card.links) && card.links.length)
-        );
-        if (textFilled) return true;
+    // 各カードを id/uri を含めた完全なコピーとして分類する
+    // （参照ではなく新しい配列を明示的に作ることで、途中の状態変化の影響を受けないようにする）
+    var filledList = [];
+    var emptyList  = [];
+    data.forEach(function(card) {
+        if (isFilled(card)) filledList.push(card);
+        else                emptyList.push(card);
+    });
 
-        var mediaIds = [card.mediaId, card.mediaIdBack].filter(Boolean);
-        for (var mi = 0; mi < mediaIds.length; mi++) {
-            try {
-                var mediaRec = await mediaDB.get(mediaIds[mi]);
-                if (mediaRec && mediaRec.blob) return true;
-            } catch (_) {}
-        }
-        if (card.mediaUrl || card.mediaUrlBack) return true;
-
-        var audioKey = card.itvId || '';
-        if (audioKey) {
-            try {
-                var upRec = await uploadDB.get(audioKey);
-                if (upRec && upRec.blob) return true;
-            } catch (_) {}
-            try {
-                var recs = await itvDB.getByCardId(audioKey);
-                if (recs && recs.length) return true;
-            } catch (_) {}
-        }
-        return !!(card.audioUrl || (card.audioUrls &&
-            (card.audioUrls.recorded || card.audioUrls.uploaded)));
-    }
-
-    var filledList = [], emptyList = [];
-    for (var i = 0; i < data.length; i++) {
-        if (await isFilled(data[i])) filledList.push(data[i]);
-        else emptyList.push(data[i]);
-    }
     var sorted = filledList.concat(emptyList);
+
+    // 並び替え前後でカード枚数が変わっていないことを確認（安全弁）
     if (sorted.length !== data.length) {
         console.error('[sortCardsByContent] カード数不一致のため中止:', data.length, '→', sorted.length);
         showToast('整理に失敗しました（データ不整合）');
         return;
     }
 
-    var changed = sorted.some(function(card, index) {
-        return card !== originalOrder[index];
-    });
-    active.data = sorted;
+    active.data      = sorted;
     active.updatedAt = nowMs();
     saveScenarios();
+
+    // [FIX] renderGrid だけでなく updateGrid を呼び、
+    // カード比率・モバイル同期・録音マークなど周辺状態も含めて完全に再構築する
     updateGrid();
 
-    if (changed) {
-        var scenarioId = active.id;
-        var toast = document.getElementById('sort-undo-toast');
-        pendingCardSortUndo = {
-            scenarioId: scenarioId,
-            originalOrder: originalOrder,
-            timer: setTimeout(finalizeSortCardsUndo, 15000)
-        };
-        if (toast) {
-            toast.hidden = false;
-            toast.classList.add('show');
-        }
-    } else {
-        showToast('カードはすでに整列されています');
-    }
-
+    // [FIX] 一部環境でモーダルを閉じるタイミングと再描画が競合する可能性があるため、
+    // 再描画が確実に完了してからモーダルを閉じる
     requestAnimationFrame(function() {
-        var modal = document.getElementById('data-modal');
-        if (modal && modal.style.display === 'block') closeDataModal();
+        closeDataModal();
+        showToast('入力済みカードを前に移動しました');
     });
 }
 
@@ -15688,11 +15335,6 @@ function confirmSortCards() {
     if (confirm('入力済みのカードを前に移動します。\n（空のカードは後ろに移動します）\n\nよろしいですか？')) {
         sortCardsByContent();
     }
-}
-
-function confirmSortCardsFromHeader() {
-    closeTopOverflow();
-    confirmSortCards();
 }
 
 
@@ -18063,167 +17705,6 @@ function toggleEditMode() {
     enterEditMode();
 }
 
-// カード一括ブランク化：カードのID/URI・作成日時・来歴の基礎情報は保持し、
-// ユーザーが入力した内容とローカル添付データをまとめて消去する。
-var lastClearedCardUndo = null;
-var lastClearedCardUndoTimer = null;
-
-async function clearCurrentCard() {
-    if (!editCardItem || appMode === 'view') return;
-    if (typeof searchFilterActive !== 'undefined' && searchFilterActive) {
-        showToast('カードを空にする前に検索を解除してください');
-        return;
-    }
-    var active = getActive();
-    if (!active) return;
-    saveCurrentGridData();
-    var meta = getCardMeta(editCardItem) || ensureCardMetaForItem(editCardItem);
-    if (!meta) return;
-
-    var cardSnapshot;
-    try { cardSnapshot = JSON.parse(JSON.stringify(meta)); }
-    catch (_) { showToast('カードの保存状態を取得できませんでした'); return; }
-
-    var mediaIds = [meta.mediaId, meta.mediaIdBack].filter(function(v, i, a) { return !!v && a.indexOf(v) === i; });
-    var audioKey = meta.itvId || editCardItem.dataset.itvId || '';
-    var mediaRecords = [], uploadRecord = null, recordingRecords = [];
-    try {
-        for (var i = 0; i < mediaIds.length; i++) mediaRecords.push(await mediaDB.get(mediaIds[i]));
-        if (audioKey) {
-            uploadRecord = await uploadDB.get(audioKey);
-            recordingRecords = await itvDB.getByCardId(audioKey);
-        }
-    } catch (e) {
-        console.warn('カード添付データの退避に失敗:', e);
-        showToast('添付データを安全に退避できないため、消去を中止しました');
-        return;
-    }
-
-    if (lastClearedCardUndoTimer) clearTimeout(lastClearedCardUndoTimer);
-    lastClearedCardUndo = {
-        scenarioId: active.id,
-        cardId: meta.id,
-        cardSnapshot: cardSnapshot,
-        mediaRecords: mediaRecords.filter(Boolean),
-        uploadRecord: uploadRecord,
-        recordingRecords: recordingRecords || []
-    };
-
-    try {
-        await Promise.all(mediaIds.map(function(id) { return mediaDB.remove(id); }));
-        if (audioKey) {
-            await uploadDB.remove(audioKey);
-            for (var ri = 0; ri < recordingRecords.length; ri++) await itvDB.remove(recordingRecords[ri].id);
-        }
-    } catch (e) {
-        console.warn('添付データ削除失敗:', e);
-        // 消去前の状態へ戻す
-        await Promise.all(lastClearedCardUndo.mediaRecords.map(function(rec) { return mediaDB.save(rec); }));
-        if (lastClearedCardUndo.uploadRecord) await uploadDB.save(lastClearedCardUndo.uploadRecord);
-        for (var rr = 0; rr < lastClearedCardUndo.recordingRecords.length; rr++) await itvDB.save(lastClearedCardUndo.recordingRecords[rr]);
-        lastClearedCardUndo = null;
-        showToast('添付データの消去に失敗しました。カードは変更していません');
-        return;
-    }
-
-    // 入力内容・メタ情報を消去。ID/URI/作成日時/作者・来歴情報は保持する。
-    meta.title = '';
-    meta.content = '';
-    meta.tags = [];
-    meta.source = '';
-    meta.sourceUrl = '';
-    meta.note = '';
-    meta.links = [];
-    meta.hidden = false;
-    meta.studyStatus = '';
-    meta.studyCount = 0;
-    ['mediaId','mediaIdBack','mediaUrl','mediaUrlBack','audioUrl','audioUrls','itvId'].forEach(function(k) { delete meta[k]; });
-    meta.audioSource = 'speech';
-    meta.updatedAt = nowMs();
-    active.updatedAt = nowMs();
-
-    var titleInput = editCardItem.querySelector('.title-input');
-    var contentInput = editCardItem.querySelector('.content-textarea');
-    if (titleInput) titleInput.value = '';
-    if (contentInput) contentInput.value = '';
-    ['mediaId','mediaIdBack','mediaUrl','mediaUrlBack','audioUrl','audioUrls','itvId'].forEach(function(k) { delete editCardItem.dataset[k]; });
-    editCardItem.classList.remove('has-media','media-ready','has-media-back','is-hidden');
-    editCardItem.classList.add('is-blank-card');
-    var mediaImg = editCardItem.querySelector('.card-media-layer img');
-    if (mediaImg) {
-        if (mediaImg.dataset.mediaObjectUrl) { try { URL.revokeObjectURL(mediaImg.dataset.mediaObjectUrl); } catch (_) {} delete mediaImg.dataset.mediaObjectUrl; }
-        mediaImg.removeAttribute('src');
-    }
-    overlayTitle.innerText = '';
-    overlayTitle.style.display = 'block';
-    overlayText.innerHTML = '';
-    var editArea = document.getElementById('overlay-edit');
-    if (editArea) editArea.value = '';
-    ['meta-source-input','meta-url-input','meta-note-input'].forEach(function(id) {
-        var el = document.getElementById(id); if (el) el.value = '';
-    });
-    ['meta-hidden-toggle','mob-meta-hidden-toggle'].forEach(function(id) {
-        var el = document.getElementById(id); if (el) el.checked = false;
-    });
-    metaRenderTagChips([]);
-    overlayMetaSync(editCardItem);
-    overlaySyncAudioSourceUI(editCardItem);
-    overlayShowMediaForCard(editCardItem);
-    updateItemStatusSlot(editCardItem);
-    saveScenarios();
-
-    overlay.classList.add('undo-available');
-    lastClearedCardUndoTimer = setTimeout(function() {
-        lastClearedCardUndo = null;
-        overlay.classList.remove('undo-available');
-    }, 10000);
-    showToast('カードを空にしました。10秒以内なら ↶ で元に戻せます');
-}
-
-async function undoClearCurrentCard() {
-    var snap = lastClearedCardUndo;
-    if (!snap) return;
-    var scenario = scenarios.find(function(s) { return s && s.id === snap.scenarioId; });
-    if (!scenario || !Array.isArray(scenario.data)) {
-        showToast('元に戻せるカードが見つかりません');
-        return;
-    }
-    try {
-        for (var i = 0; i < snap.mediaRecords.length; i++) await mediaDB.save(snap.mediaRecords[i]);
-        if (snap.uploadRecord) await uploadDB.save(snap.uploadRecord);
-        for (var j = 0; j < snap.recordingRecords.length; j++) await itvDB.save(snap.recordingRecords[j]);
-    } catch (e) {
-        console.warn('カード復元失敗:', e);
-        showToast('添付データを復元できませんでした');
-        return;
-    }
-    var idx = scenario.data.findIndex(function(c) { return c && c.id === snap.cardId; });
-    if (idx < 0) {
-        showToast('元に戻す対象のカードが見つかりません');
-        return;
-    }
-    scenario.data[idx] = JSON.parse(JSON.stringify(snap.cardSnapshot));
-    scenario.updatedAt = nowMs();
-    saveScenarios();
-    lastClearedCardUndo = null;
-    if (lastClearedCardUndoTimer) clearTimeout(lastClearedCardUndoTimer);
-    overlay.classList.remove('undo-available');
-    isLocked = true;
-    updateGrid();
-    requestAnimationFrame(function() {
-        var restored = Array.from(grid.querySelectorAll('.grid-item')).find(function(el) { return el.dataset.cardId === snap.cardId; });
-        if (restored) {
-            editCardItem = restored;
-            showOverlay((restored.querySelector('.title-input') || {}).value || '',
-                        (restored.querySelector('.content-textarea') || {}).value || '', restored);
-            isLocked = true;
-            backdrop.style.display = 'block';
-            grid.classList.add('dimmed');
-        }
-        showToast('カードを元に戻しました');
-    });
-}
-
 function overlayClearField(field) {
     if (!editCardItem) return;
     if (field === 'title') {
@@ -20190,11 +19671,9 @@ function rdSaveRate(v) {
             if (!input) return;
             input.value = value;
             input.dispatchEvent(new Event('input', { bubbles: true }));
-            // 表示枠indexではなく、カード固有ID/URIでデータを更新する。
-            if (typeof getCardMeta === 'function') {
-                var meta = getCardMeta(el);
-                if (meta) meta[dataField] = value;
-            }
+            // getActive().data も更新
+            var active = (typeof getActive === 'function') ? getActive() : null;
+            if (active && active.data[idx]) active.data[idx][dataField] = value;
         }
 
         if (titleEl) {
@@ -21272,7 +20751,7 @@ function mobUndoDeleteScenario() {
 
 // [NEW] カード追加FAB：既存の「行を追加」をそのまま呼ぶ（スワイプ表示中は新しい行の先頭へ自動ジャンプする挙動も既存のまま活きる）
 function mobFabAddCard() {
-    addCard();
+    addRow();
 }
 
 // renderScenarioTabs にモバイルのトリガー表示／シート一覧も同期させる
@@ -23321,281 +22800,5 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
 })();
 
 </script>
-
-<style id="qcard-sort-undo-polish-v7">
-/* Qcard sort-undo v7: one-line overlay, no layout movement */
-#grid-size-anchor { position: relative !important; }
-#sort-undo-toast {
-    position: absolute !important;
-    left: calc(100% + 10px) !important;
-    right: auto !important;
-    top: 50% !important;
-    bottom: auto !important;
-    transform: translateY(-50%) !important;
-    display: none !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    width: max-content !important;
-    max-width: none !important;
-    white-space: nowrap !important;
-    padding: 6px 7px 6px 12px !important;
-    border: 1px solid rgba(145, 130, 235, 0.28) !important;
-    border-radius: 999px !important;
-    background: var(--surface, #171923) !important;
-    color: var(--text-muted, #a7a9b5) !important;
-    box-shadow: 0 5px 18px rgba(0,0,0,.18) !important;
-    overflow: hidden !important;
-    padding-bottom: 9px !important;
-    font-family: 'Noto Sans JP', sans-serif !important;
-    font-size: 11px !important;
-    line-height: 1 !important;
-    animation: qcardUndoFadeIn .16s ease-out !important;
-    z-index: 950 !important;
-}
-#sort-undo-toast.show { display: inline-flex !important; }
-#sort-undo-toast[hidden] { display: none !important; }
-#sort-undo-toast > span {
-    display: inline-flex !important;
-    align-items: center !important;
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    letter-spacing: .025em !important;
-}
-#sort-undo-toast > span::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    margin-right: 7px;
-    border-radius: 50%;
-    background: var(--accent, #9a8cff);
-    box-shadow: 0 0 7px rgba(154,140,255,.45);
-}
-#sort-undo-toast button {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    margin: 0 !important;
-    padding: 6px 11px !important;
-    border: 1px solid transparent !important;
-    border-radius: 999px !important;
-    background: var(--accent, #8878e8) !important;
-    color: #fff !important;
-    font-family: inherit !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    letter-spacing: .015em !important;
-    cursor: pointer !important;
-    box-shadow: 0 1px 5px rgba(0,0,0,.12) !important;
-    transition: filter .15s ease, transform .15s ease !important;
-}
-#sort-undo-toast button:hover { filter: brightness(1.08) !important; transform: translateY(-1px); }
-#sort-undo-toast button:active { transform: translateY(0) scale(.97); }
-/* Visual countdown: a quiet progress line replaces a numeric seconds label. */
-#sort-undo-toast .undo-time-track {
-    position: absolute !important;
-    left: 11px !important;
-    right: 11px !important;
-    bottom: 0 !important;
-    display: block !important;
-    height: 2px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    border-radius: 0 0 999px 999px !important;
-    background: rgba(154,140,255,.16) !important;
-}
-#sort-undo-toast .undo-time-fill {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: inherit !important;
-    background: linear-gradient(90deg, var(--accent, #8878e8), #b8aaff) !important;
-    transform-origin: left center !important;
-    animation: qcardUndoCountdown 15s linear forwards !important;
-}
-#sort-undo-toast:not(.show) .undo-time-fill { animation: none !important; }
-@keyframes qcardUndoCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@keyframes qcardUndoFadeIn { from { opacity: 0; } to { opacity: 1; } }
-/* Mobile: grid-size-bar is hidden, so use a compact fixed toast instead of anchoring below it. */
-@media (max-width: 640px) {
-    #sort-undo-toast {
-        position: fixed !important;
-        left: 50% !important;
-        right: auto !important;
-        top: auto !important;
-        bottom: max(14px, env(safe-area-inset-bottom)) !important;
-        transform: translateX(-50%) !important;
-        gap: 7px !important;
-        padding: 5px 6px 8px 10px !important;
-        max-width: calc(100vw - 20px) !important;
-        width: max-content !important;
-        font-size: 10px !important;
-    }
-    #sort-undo-toast > span { font-size: 10px !important; }
-    #sort-undo-toast button { padding: 6px 9px !important; font-size: 10px !important; }
-}
-</style>
-
-<style id="qcard-trash-ui-v1">
-#qcard-trash-target{margin-left:6px;flex:0 0 auto;min-width:34px;font-size:17px;line-height:1;opacity:.78;transition:background .16s,border-color .16s,color .16s,transform .16s}
-#qcard-trash-target:hover{opacity:1;color:var(--accent);border-color:var(--border2)}
-#qcard-trash-target.qtrash-drag-over{opacity:1;color:var(--accent);border-color:var(--accent);background:var(--accent-glow);transform:scale(1.08);box-shadow:0 0 0 3px var(--accent-glow)}
-.grid-item{position:relative}
-body:not(.edit-mode-active) .qcard-card-trash-action{display:none!important}
-.qcard-card-trash-action{position:absolute;right:7px;top:7px;z-index:24;width:27px;height:27px;padding:0;border:1px solid var(--border);border-radius:50%;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text-muted);font:500 15px/1 'Noto Sans JP',sans-serif;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s,border-color .15s;backdrop-filter:blur(5px)}
-.grid-item:hover .qcard-card-trash-action,.qcard-card-trash-action:focus-visible{opacity:.88}
-.qcard-card-trash-action:hover{opacity:1;background:var(--surface2);color:var(--accent);border-color:var(--accent)}
-@media(max-width:640px){.qcard-card-trash-action{opacity:.72;width:25px;height:25px;right:5px;top:5px}}
-#qcard-trash-backdrop{display:none;position:fixed;inset:0;z-index:1800;background:rgba(4,7,13,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
-#qcard-trash-backdrop.open{display:flex}
-#qcard-trash-panel{width:min(620px,100%);max-height:min(78vh,760px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border2);border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.42);overflow:hidden}
-.qtrash-head{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid var(--border)}
-.qtrash-title{font-size:14px;font-weight:650;color:var(--text);letter-spacing:.02em}
-.qtrash-subtitle{font-size:11px;color:var(--text-muted);margin-top:4px}
-.qtrash-close{border:0;background:transparent;color:var(--text-muted);font-size:20px;padding:4px 8px;cursor:pointer}
-#qcard-trash-list{overflow:auto;padding:8px 14px;min-height:110px}
-.qtrash-empty{padding:38px 12px;text-align:center;color:var(--text-muted);font-size:12px;line-height:1.8}
-.qtrash-row{display:flex;align-items:center;gap:12px;padding:12px 5px;border-bottom:1px solid var(--border)}
-.qtrash-row:last-child{border-bottom:0}
-.qtrash-info{min-width:0;flex:1}
-.qtrash-name{font-size:12px;color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qtrash-meta{font-size:10px;color:var(--text-muted);margin-top:4px}
-.qtrash-actions{display:flex;gap:6px;flex-shrink:0}
-.qtrash-actions button,.qtrash-foot button{border:1px solid var(--border2);border-radius:6px;background:var(--surface2);color:var(--text);padding:6px 9px;font:500 10px 'Noto Sans JP',sans-serif;cursor:pointer}
-.qtrash-actions button:hover,.qtrash-foot button:hover{border-color:var(--accent);color:var(--accent)}
-.qtrash-actions .qtrash-purge{color:var(--text-muted)}
-.qtrash-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;border-top:1px solid var(--border)}
-.qtrash-foot-note{font-size:10px;color:var(--text-muted)}
-.qtrash-foot .qtrash-purge-all{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--border))}
-#qcard-trash-undo{display:none;position:fixed;z-index:1900;left:50%;bottom:24px;transform:translateX(-50%);align-items:center;gap:12px;white-space:nowrap;padding:8px 10px 10px 14px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);color:var(--text-muted);box-shadow:0 8px 28px rgba(0,0,0,.28);font:11px 'Noto Sans JP',sans-serif;overflow:hidden}
-#qcard-trash-undo.show{display:flex;animation:qtrashIn .16s ease-out}
-#qcard-trash-undo button{border:0;border-radius:999px;padding:6px 11px;background:var(--accent);color:white;font:600 11px 'Noto Sans JP',sans-serif;cursor:pointer}
-#qcard-trash-undo .qtrash-track{position:absolute;bottom:0;left:12px;right:12px;height:2px;background:var(--accent-glow)}
-#qcard-trash-undo .qtrash-fill{height:100%;width:100%;background:var(--accent);transform-origin:left;animation:qtrashCountdown 15s linear forwards}
-@keyframes qtrashCountdown{to{transform:scaleX(0)}}@keyframes qtrashIn{from{opacity:0}to{opacity:1}}
-@media(max-width:640px){#qcard-trash-undo{bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100vw - 24px);font-size:10px;gap:8px}}
-</style>
-<div id="qcard-trash-backdrop" onclick="if(event.target===this)qcardCloseTrash()" aria-hidden="true">
- <section id="qcard-trash-panel" role="dialog" aria-modal="true" aria-labelledby="qcard-trash-title">
-  <header class="qtrash-head"><div><div class="qtrash-title" id="qcard-trash-title">ゴミ箱</div><div class="qtrash-subtitle">移動したカードは、完全削除するまでここに保管されます。</div></div><button class="qtrash-close" type="button" onclick="qcardCloseTrash()" aria-label="閉じる">×</button></header>
-  <div id="qcard-trash-list"></div>
-  <footer class="qtrash-foot"><span class="qtrash-foot-note">保管期限はありません</span><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button type="button" onclick="qcardMoveBlankCardsToTrash()">未記入カードを移動</button><button type="button" class="qtrash-purge-all" onclick="qcardPurgeAllTrash()">ゴミ箱を空にする</button></div></footer>
- </section>
-</div>
-<div id="qcard-trash-undo" role="status" aria-live="polite"><span>ゴミ箱へ移動しました</span><button type="button" onclick="qcardUndoTrash()">元に戻す ↶</button><div class="qtrash-track"><div class="qtrash-fill"></div></div></div>
-<script id="qcard-trash-logic-v1">
-var qcardPendingTrashUndo = null;
-function qcardGetTrash(sc){ if(!Array.isArray(sc.trash)) sc.trash=[]; return sc.trash; }
-function qcardTrashCloseUndo(){ if(qcardPendingTrashUndo&&qcardPendingTrashUndo.timer)clearTimeout(qcardPendingTrashUndo.timer);qcardPendingTrashUndo=null;var el=document.getElementById('qcard-trash-undo');if(el)el.classList.remove('show'); }
-function qcardShowTrashUndo(entry){ qcardTrashCloseUndo();var el=document.getElementById('qcard-trash-undo');if(!el)return;qcardPendingTrashUndo=entry;el.classList.add('show');var fill=el.querySelector('.qtrash-fill');if(fill){fill.style.animation='none';void fill.offsetWidth;fill.style.animation='qtrashCountdown 15s linear forwards';}entry.timer=setTimeout(function(){qcardPendingTrashUndo=null;el.classList.remove('show');},15000); }
-function qcardTrashCard(item){
- if(!item||appMode!=='edit'){showToast('編集モードで操作してください');return;}
- if(typeof searchFilterActive!=='undefined'&&searchFilterActive){showToast('検索を解除してからゴミ箱へ移動してください');return;}
- var sc=getActive();if(!sc)return;ensureCardMetaForItem(item);saveCurrentGridData();
- var id=item.dataset.cardId||'',idx=(sc.data||[]).findIndex(function(c){return c&&c.id===id;});
- if(idx<0){showToast('カードを特定できませんでした');return;}
- var card=sc.data[idx];if(!card)return;
- var entry={card:card,originalIndex:idx,scenarioId:sc.id,deletedAt:nowMs()};
- qcardGetTrash(sc).push(entry);sc.data.splice(idx,1);sc.updatedAt=nowMs();saveScenarios();
- if(editCardItem===item){try{hideOverlay();}catch(_){}}
- updateGrid();qcardShowTrashUndo(entry);
-}
-function qcardUndoTrash(){
- var pending=qcardPendingTrashUndo;if(!pending)return;var entries=Array.isArray(pending.entries)?pending.entries:[pending];
- var sc=scenarios.find(function(x){return x.id===pending.scenarioId;});
- if(!sc){qcardTrashCloseUndo();showToast('元に戻せませんでした');return;}
- var bin=qcardGetTrash(sc);entries.sort(function(a,b){return a.originalIndex-b.originalIndex;});
- entries.forEach(function(entry){var at=bin.indexOf(entry);if(at>=0)bin.splice(at,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);});
- sc.updatedAt=nowMs();saveScenarios();qcardTrashCloseUndo();if(activeScenarioId===sc.id)updateGrid();
-}
-async function qcardMoveBlankCardsToTrash(){
- var sc=getActive();if(!sc)return;
- if(typeof searchFilterActive!=='undefined'&&searchFilterActive){showToast('検索を解除してから実行してください');return;}
- saveCurrentGridData();var data=Array.isArray(sc.data)?sc.data:[];var candidates=[];
- async function hasContent(card){
-  if(!card)return false;
-  if(String(card.title||'').trim()||String(card.content||'').trim()||(Array.isArray(card.tags)&&card.tags.length)||String(card.source||'').trim()||String(card.sourceUrl||'').trim()||String(card.note||'').trim()||(Array.isArray(card.links)&&card.links.length)||card.hidden)return true;
-  var mids=[card.mediaId,card.mediaIdBack].filter(Boolean);
-  for(var i=0;i<mids.length;i++){try{var rec=await mediaDB.get(mids[i]);if(rec&&rec.blob)return true;}catch(_){}}
-  if(card.mediaUrl||card.mediaUrlBack)return true;
-  if(card.itvId){try{var up=await uploadDB.get(card.itvId);if(up&&up.blob)return true;}catch(_){}try{var recs=await itvDB.getByCardId(card.itvId);if(recs&&recs.length)return true;}catch(_){}}
-  return !!(card.audioUrl||(card.audioUrls&&(card.audioUrls.recorded||card.audioUrls.uploaded)));
- }
- for(var i=0;i<data.length;i++){if(!(await hasContent(data[i])))candidates.push({card:data[i],originalIndex:i,scenarioId:sc.id,deletedAt:nowMs()});}
- if(!candidates.length){showToast('未記入カードはありません');return;}
- if(!confirm('未記入カード '+candidates.length+' 枚をゴミ箱へ移動します。\nカード枠は残りませんが、ゴミ箱から復元できます。'))return;
- var set=new Set(candidates.map(function(e){return e.originalIndex;}));
- sc.trash=qcardGetTrash(sc).concat(candidates);sc.data=data.filter(function(card,index){return !set.has(index);});sc.updatedAt=nowMs();saveScenarios();updateGrid();
- qcardShowTrashUndo({scenarioId:sc.id,entries:candidates});qcardRenderTrash();
-}
-function qcardOpenTrash(){var bd=document.getElementById('qcard-trash-backdrop');if(!bd)return;qcardRenderTrash();bd.classList.add('open');bd.setAttribute('aria-hidden','false');}
-function qcardCloseTrash(){var bd=document.getElementById('qcard-trash-backdrop');if(bd){bd.classList.remove('open');bd.setAttribute('aria-hidden','true');}}
-function qcardRenderTrash(){
- var list=document.getElementById('qcard-trash-list');if(!list)return;list.innerHTML='';
- var entries=[];scenarios.forEach(function(sc){qcardGetTrash(sc).forEach(function(e){entries.push({scenario:sc,entry:e});});});
- entries.sort(function(a,b){return (b.entry.deletedAt||0)-(a.entry.deletedAt||0);});
- if(!entries.length){list.innerHTML='<div class="qtrash-empty">ゴミ箱は空です。<br>カードをここへ移動すると、この場所に保管されます。</div>';return;}
- entries.forEach(function(row){var e=row.entry,sc=row.scenario;var wrap=document.createElement('div');wrap.className='qtrash-row';var info=document.createElement('div');info.className='qtrash-info';var name=document.createElement('div');name.className='qtrash-name';name.textContent=(e.card&&e.card.title)||((e.card&&e.card.content)||'').slice(0,48)||'タイトルのないカード';var meta=document.createElement('div');meta.className='qtrash-meta';meta.textContent=(sc.name||'シナリオ')+' ・ '+new Date(e.deletedAt||Date.now()).toLocaleString();info.append(name,meta);var actions=document.createElement('div');actions.className='qtrash-actions';var restore=document.createElement('button');restore.type='button';restore.textContent='復元';restore.onclick=function(){qcardRestoreTrashEntry(sc.id,e);};var purge=document.createElement('button');purge.type='button';purge.className='qtrash-purge';purge.textContent='完全削除';purge.onclick=function(){qcardPurgeTrashEntry(sc.id,e);};actions.append(restore,purge);wrap.append(info,actions);list.appendChild(wrap);});
-}
-function qcardRestoreTrashEntry(sid,entry){var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i<0)return;bin.splice(i,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);sc.updatedAt=nowMs();saveScenarios();if(activeScenarioId===sid)updateGrid();qcardRenderTrash();showToast('カードを復元しました');}
-async function qcardPurgeLocalAttachments(card){
- var mediaIds=[card.mediaId,card.mediaIdBack].filter(function(v,i,a){return !!v&&a.indexOf(v)===i;});
- var audioKey=card.itvId||'';var mediaToRemove=[],uploadRecord=null,recordingRecords=[];
- function referencedElsewhere(field,value){
-  if(!value)return false;
-  return scenarios.some(function(sc){
-   var live=(sc.data||[]).some(function(c){return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
-   var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
-   return live||trashed;
-  });
- }
- try{
-  for(var i=0;i<mediaIds.length;i++){if(!referencedElsewhere('mediaId',mediaIds[i]))mediaToRemove.push(await mediaDB.get(mediaIds[i]));}
-  if(audioKey&&!referencedElsewhere('itvId',audioKey)){uploadRecord=await uploadDB.get(audioKey);recordingRecords=await itvDB.getByCardId(audioKey);}
- }catch(e){throw new Error('添付ファイルを確認できませんでした。削除を中止しました。');}
- mediaToRemove=mediaToRemove.filter(Boolean);
- try{
-  for(var mi=0;mi<mediaIds.length;mi++){if(!referencedElsewhere('mediaId',mediaIds[mi]))await mediaDB.remove(mediaIds[mi]);}
-  if(audioKey&&!referencedElsewhere('itvId',audioKey)){await uploadDB.remove(audioKey);for(var ri=0;ri<recordingRecords.length;ri++)await itvDB.remove(recordingRecords[ri].id);}
- }catch(e){
-  try{for(var r=0;r<mediaToRemove.length;r++)await mediaDB.save(mediaToRemove[r]);if(uploadRecord)await uploadDB.save(uploadRecord);for(var rr=0;rr<recordingRecords.length;rr++)await itvDB.save(recordingRecords[rr]);}catch(restoreError){console.error('ゴミ箱削除の添付データ復旧に失敗:',restoreError);}
-  throw new Error('添付ファイルの削除に失敗しました。カードはゴミ箱に残しています。');
- }
-}
-async function qcardPurgeTrashEntry(sid,entry){
- if(!confirm('このカードをゴミ箱から完全に削除します。\nこの操作は元に戻せません。'))return;
- var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;
- try{await qcardPurgeLocalAttachments(entry.card||{});}catch(e){showToast(e.message||'削除できませんでした');return;}
- var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i>=0)bin.splice(i,1);saveScenarios();qcardRenderTrash();showToast('カードを完全に削除しました');
-}
-async function qcardPurgeAllTrash(){
- var total=scenarios.reduce(function(n,sc){return n+qcardGetTrash(sc).length;},0);if(!total){qcardRenderTrash();return;}
- if(!confirm('ゴミ箱内の '+total+' 件を完全に削除します。\nこの操作は元に戻せません。'))return;
- var failed=0;
- for(var si=0;si<scenarios.length;si++){
-  var sc=scenarios[si],entries=qcardGetTrash(sc).slice();
-  for(var ei=0;ei<entries.length;ei++){
-   try{await qcardPurgeLocalAttachments(entries[ei].card||{});var at=qcardGetTrash(sc).indexOf(entries[ei]);if(at>=0)qcardGetTrash(sc).splice(at,1);}
-   catch(e){failed++;console.warn('ゴミ箱一括削除を保留:',e);}
-  }
- }
- saveScenarios();qcardRenderTrash();showToast(failed?'削除できないカード '+failed+' 件はゴミ箱に残しました':'ゴミ箱を空にしました');
-}
-(function(){
- var target=document.getElementById('qcard-trash-target');if(!target)return;
- target.addEventListener('dragenter',function(e){if(dragSrcEl){e.preventDefault();target.classList.add('qtrash-drag-over');}});
- target.addEventListener('dragover',function(e){if(dragSrcEl){e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('qtrash-drag-over');}});
- target.addEventListener('dragleave',function(e){if(!target.contains(e.relatedTarget))target.classList.remove('qtrash-drag-over');});
- target.addEventListener('drop',function(e){if(!dragSrcEl)return;e.preventDefault();e.stopPropagation();var source=dragSrcEl;target.classList.remove('qtrash-drag-over');dragSrcEl=null;qcardTrashCard(source);});
- document.addEventListener('dragend',function(){target.classList.remove('qtrash-drag-over');});
-})();
-</script>
-
 </body>
 </html>
