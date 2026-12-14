@@ -8261,6 +8261,175 @@ async function qcardVerifyShareAttestation(uri) {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// Qcard Storage Upload Guard
+// Turnstile → upload authorize → reserve → Storage upload → complete
+// 共有データ・暗号化形式・Storageパスは従来仕様を維持する。
+// ═══════════════════════════════════════════════════════════════
+var QCARD_TURNSTILE_SITE_KEY = '0x4AAAAAAGuSL-iPwqAtbu7V';
+var qcardTurnstileLoadPromise = null;
+var qcardUploadSessionPromises = Object.create(null);
+var qcardUploadFatalByShare = Object.create(null);
+
+function qcardLoadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (qcardTurnstileLoadPromise) return qcardTurnstileLoadPromise;
+    qcardTurnstileLoadPromise = new Promise(function(resolve, reject) {
+        var existing = document.querySelector('script[data-qcard-turnstile]');
+        var script = existing || document.createElement('script');
+        var settled = false;
+        var timer = setTimeout(function() {
+            if (!settled) { settled = true; reject(new Error('Turnstileの読み込みがタイムアウトしました')); }
+        }, 20000);
+        script.onload = function() {
+            if (settled) return;
+            if (window.turnstile) { settled = true; clearTimeout(timer); resolve(); }
+            else { settled = true; clearTimeout(timer); reject(new Error('Turnstileを初期化できませんでした')); }
+        };
+        script.onerror = function() {
+            if (!settled) { settled = true; clearTimeout(timer); reject(new Error('Turnstileを読み込めませんでした')); }
+        };
+        if (!existing) {
+            script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+            script.async = true;
+            script.defer = true;
+            script.setAttribute('data-qcard-turnstile', '1');
+            document.head.appendChild(script);
+        } else if (window.turnstile) {
+            settled = true; clearTimeout(timer); resolve();
+        }
+    }).catch(function(error) {
+        qcardTurnstileLoadPromise = null;
+        throw error;
+    });
+    return qcardTurnstileLoadPromise;
+}
+
+async function qcardGetTurnstileToken() {
+    await qcardLoadTurnstile();
+    return await new Promise(function(resolve, reject) {
+        var host = document.createElement('div');
+        host.setAttribute('aria-hidden', 'true');
+        host.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;';
+        document.body.appendChild(host);
+        var widgetId = null, settled = false;
+        var timer = setTimeout(function() { finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。')); }, 120000);
+        function finish(error, token) {
+            if (settled) return;
+            settled = true; clearTimeout(timer);
+            try { if (widgetId !== null) window.turnstile.remove(widgetId); } catch (_) {}
+            if (host.parentNode) host.parentNode.removeChild(host);
+            if (error) reject(error); else resolve(token);
+        }
+        try {
+            widgetId = window.turnstile.render(host, {
+                sitekey: QCARD_TURNSTILE_SITE_KEY,
+                size: 'invisible',
+                action: 'qcard_upload',
+                callback: function(token) { finish(null, token); },
+                'error-callback': function() { finish(new Error('本人確認に失敗しました。ページを再読み込みしてお試しください。')); },
+                'expired-callback': function() { finish(new Error('本人確認の有効期限が切れました。もう一度共有してください。')); },
+                'timeout-callback': function() { finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。')); }
+            });
+            window.turnstile.execute(widgetId);
+        } catch (error) { finish(error); }
+    });
+}
+
+async function qcardUploadPostFunction(name, body) {
+    var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
+    var response = await fetch(base + '/functions/v1/' + name, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+        body: JSON.stringify(body)
+    });
+    var result = null;
+    try { result = await response.json(); } catch (_) {}
+    if (!response.ok || !result || result.ok !== true) {
+        var detail = result && (result.error || result.message) ? (result.error || result.message) : ('HTTP ' + response.status);
+        throw new Error(name + ': ' + detail);
+    }
+    return result;
+}
+
+async function qcardGetUploadSession(shareId) {
+    var cachedPromise = qcardUploadSessionPromises[shareId];
+    if (cachedPromise) {
+        var cachedSession = await cachedPromise;
+        // 大きなシナリオ共有で10分を超えた場合は、新しいTurnstile確認でセッションを更新する。
+        if (!cachedSession.expiresAt || Date.parse(cachedSession.expiresAt) > Date.now() + 30000) return cachedSession;
+        if (qcardUploadSessionPromises[shareId] === cachedPromise) delete qcardUploadSessionPromises[shareId];
+        return await qcardGetUploadSession(shareId);
+    }
+    var sessionPromise = (async function() {
+        var turnstileToken = await qcardGetTurnstileToken();
+        var result = await qcardUploadPostFunction('qcard-upload-authorize', {
+            turnstileToken: turnstileToken,
+            shareId: shareId
+        });
+        if (!result.uploadSessionToken) throw new Error('アップロードセッションを取得できませんでした');
+        return { token: result.uploadSessionToken, expiresAt: result.expiresAt || null };
+    })();
+    qcardUploadSessionPromises[shareId] = sessionPromise;
+    try { return await sessionPromise; }
+    catch (error) {
+        if (qcardUploadSessionPromises[shareId] === sessionPromise) delete qcardUploadSessionPromises[shareId];
+        throw error;
+    }
+}
+
+function qcardMarkUploadFailure(shareId, error) {
+    qcardUploadFatalByShare[shareId] = error instanceof Error ? error : new Error(String(error || 'アップロードに失敗しました'));
+}
+function qcardAssertUploadOk(shareId) {
+    var error = qcardUploadFatalByShare[shareId];
+    if (error) {
+        delete qcardUploadFatalByShare[shareId];
+        delete qcardUploadSessionPromises[shareId];
+        throw new Error('画像・音声の安全なアップロードを完了できなかったため、共有を中止しました。' + (error.message || ''));
+    }
+    delete qcardUploadSessionPromises[shareId];
+    delete qcardUploadFatalByShare[shareId];
+}
+
+async function qcardUploadStorageFile(bucketId, objectPath, blob, contentType) {
+    var shareId = String(objectPath || '').slice(0, 26);
+    try {
+        if (!/^[0-9A-Z]{26}$/.test(shareId) || !/^[0-9A-Z]{26}[0-9A-Za-z._-]{0,150}$/.test(String(objectPath || ''))) {
+            throw new Error('アップロード先のファイル名が正しくありません');
+        }
+        if (!blob || typeof blob.size !== 'number' || blob.size < 1) throw new Error('アップロードするファイルが空です');
+        if (bucketId !== 'qcard-media' && bucketId !== 'qcard-audio') throw new Error('アップロード先が正しくありません');
+        var mime = String(contentType || blob.type || 'application/octet-stream').toLowerCase();
+        var session = await qcardGetUploadSession(shareId);
+        var reservation = await qcardUploadPostFunction('qcard-upload-file', {
+            sessionToken: session.token,
+            shareId: shareId,
+            bucketId: bucketId,
+            objectPath: objectPath,
+            fileSize: blob.size,
+            contentType: mime
+        });
+        if (!reservation.fileId || reservation.path !== objectPath) throw new Error('ファイル予約の応答が正しくありません');
+        var sb = getSB();
+        var uploaded = await sb.storage.from(bucketId).upload(objectPath, blob, {
+            contentType: mime,
+            upsert: false
+        });
+        if (uploaded.error) throw new Error('Storage upload: ' + (uploaded.error.message || 'アップロードに失敗しました'));
+        await qcardUploadPostFunction('qcard-upload-complete', {
+            sessionToken: session.token,
+            shareId: shareId,
+            fileId: reservation.fileId
+        });
+        return uploaded;
+    } catch (error) {
+        qcardMarkUploadFailure(shareId, error);
+        console.warn('[Qcard Upload Guard] upload failed:', error && error.message ? error.message : error);
+        return { data: null, error: { message: error && error.message ? error.message : '安全なアップロードに失敗しました' } };
+    }
+}
+
 // ── Phase B: 画像を Supabase Storage にアップロード ─────────────
 
 /**
@@ -8281,10 +8450,7 @@ async function uploadMediaToStorage(cardId, ulid, encKey) {
         if (ext === 'jpeg') ext = 'jpg';
         var path = ulid + '.' + ext;
         console.log('[Media] uploading to path:', path);
-        var res  = await sb.storage.from('qcard-media').upload(path, await qcardShareWrapBlob(record.blob, encKey), {
-            contentType: record.mimeType || 'image/jpeg',
-            upsert: false
-        });
+        var res  = await qcardUploadStorageFile('qcard-media', path, await qcardShareWrapBlob(record.blob, encKey), record.mimeType || 'image/jpeg');
         console.log('[Media] upload result:', JSON.stringify(res));
         if (res.error) {
             console.warn('画像アップロード失敗:', res.error.message);
@@ -8320,10 +8486,7 @@ async function uploadAudioToStorage(cardId, ulid) {
             if (upRec && upRec.blob) {
                 var ext  = (upRec.mimeType || 'audio/mpeg').split('/')[1] || 'mp3';
                 var path = ulid + '_upload.' + ext;
-                var res  = await sb.storage.from('qcard-audio').upload(path, upRec.blob, {
-                    contentType: upRec.mimeType || 'audio/mpeg',
-                    upsert: false
-                });
+                var res  = await qcardUploadStorageFile('qcard-audio', path, upRec.blob, upRec.mimeType || 'audio/mpeg');
                 if (!res.error) {
                     var pub = sb.storage.from('qcard-audio').getPublicUrl(path);
                     return pub.data.publicUrl || null;
@@ -8344,10 +8507,7 @@ async function uploadAudioToStorage(cardId, ulid) {
             if (recs && recs.length > 0) {
                 var rec  = recs[recs.length - 1];
                 var path2 = ulid + '_rec.webm';
-                var res2  = await sb.storage.from('qcard-audio').upload(path2, rec.blob, {
-                    contentType: 'audio/webm',
-                    upsert: false
-                });
+                var res2  = await qcardUploadStorageFile('qcard-audio', path2, rec.blob, 'audio/webm');
                 if (!res2.error) {
                     var pub2 = sb.storage.from('qcard-audio').getPublicUrl(path2);
                     return pub2.data.publicUrl || null;
@@ -9464,9 +9624,7 @@ async function shareCardCore(card, cardItem, opts) {
                     if (upRec2 && upRec2.blob) {
                         var upExt2 = await getUploadExt(cid2);
                         var upPath2 = ulid + '_upload' + upExt2;
-                        var upRes2 = await sb.storage.from('qcard-audio').upload(upPath2, await qcardShareWrapBlob(upRec2.blob, encKey), {
-                            contentType: upRec2.mimeType || 'audio/mpeg', upsert: false
-                        });
+                        var upRes2 = await qcardUploadStorageFile('qcard-audio', upPath2, await qcardShareWrapBlob(upRec2.blob, encKey), upRec2.mimeType || 'audio/mpeg');
                         if (!upRes2.error) {
                             audioMimes.uploaded = upRec2.mimeType || 'audio/mpeg';
                             qcardShareStat(encKey, 'audio', upRec2.blob.size, 'qcard-audio', upPath2);
@@ -9480,9 +9638,7 @@ async function shareCardCore(card, cardItem, opts) {
                     if (recs2 && recs2.length) {
                         var rec2 = recs2.slice().sort(function(a,b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })[0];
                         var recPath2 = ulid + '_rec.webm';
-                        var recRes2 = await sb.storage.from('qcard-audio').upload(recPath2, await qcardShareWrapBlob(rec2.blob, encKey), {
-                            contentType: rec2.mimeType || 'audio/webm', upsert: false
-                        });
+                        var recRes2 = await qcardUploadStorageFile('qcard-audio', recPath2, await qcardShareWrapBlob(rec2.blob, encKey), rec2.mimeType || 'audio/webm');
                         if (!recRes2.error) {
                             audioMimes.recorded = rec2.mimeType || 'audio/webm';
                             qcardShareStat(encKey, 'audio', rec2.blob.size, 'qcard-audio', recPath2);
@@ -9503,6 +9659,9 @@ async function shareCardCore(card, cardItem, opts) {
             } catch(e) { console.warn('音声共有エラー:', e); }
         }
     }
+
+    // 保護対象アップロードが1件でも失敗していれば、カード共有自体を保存しない。
+    qcardAssertUploadOk(ulid);
 
     // expires_at: 24時間後
     var expiresAt = new Date(Date.now() + SHARE_TTL_SEC * 1000).toISOString();
@@ -10613,10 +10772,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
             if (deckBackRecord && deckBackRecord.blob) {
                 var deckBackExt = await getMediaExt(deckBackMediaId);
                 var deckBackPath = shareUlid + '_deckback' + deckBackExt;
-                var deckBackRes = await sb.storage.from('qcard-media').upload(deckBackPath, await qcardShareWrapBlob(deckBackRecord.blob, encKey), {
-                    contentType: deckBackRecord.mimeType || 'image/jpeg',
-                    upsert: false
-                });
+                var deckBackRes = await qcardUploadStorageFile('qcard-media', deckBackPath, await qcardShareWrapBlob(deckBackRecord.blob, encKey), deckBackRecord.mimeType || 'image/jpeg');
                 if (!deckBackRes.error) {
                     qcardShareStat(encKey, 'image', deckBackRecord.blob.size, 'qcard-media', deckBackPath);
                     var deckBackSigned = await sb.storage.from('qcard-media').createSignedUrl(deckBackPath, SHARE_TTL_SEC);
@@ -10648,10 +10804,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 if (mediaRecord && mediaRecord.blob) {
                     var mExt  = await getMediaExt(mediaId);
                     var mPath = cardUlid + mExt;
-                    var mRes  = await sb.storage.from('qcard-media').upload(mPath, await qcardShareWrapBlob(mediaRecord.blob, encKey), {
-                        contentType: mediaRecord.mimeType || 'image/jpeg',
-                        upsert: false
-                    });
+                    var mRes  = await qcardUploadStorageFile('qcard-media', mPath, await qcardShareWrapBlob(mediaRecord.blob, encKey), mediaRecord.mimeType || 'image/jpeg');
                     if (!mRes.error) {
                         qcardShareStat(encKey, 'image', mediaRecord.blob.size, 'qcard-media', mPath);
                         var mSigned = await sb.storage.from('qcard-media').createSignedUrl(mPath, SHARE_TTL_SEC);
@@ -10671,10 +10824,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 if (mediaRecordBack && mediaRecordBack.blob) {
                     var mExtBack  = await getMediaExt(mediaIdBack);
                     var mPathBack = cardUlid + '_back' + mExtBack;
-                    var mResBack  = await sb.storage.from('qcard-media').upload(mPathBack, await qcardShareWrapBlob(mediaRecordBack.blob, encKey), {
-                        contentType: mediaRecordBack.mimeType || 'image/jpeg',
-                        upsert: false
-                    });
+                    var mResBack  = await qcardUploadStorageFile('qcard-media', mPathBack, await qcardShareWrapBlob(mediaRecordBack.blob, encKey), mediaRecordBack.mimeType || 'image/jpeg');
                     if (!mResBack.error) {
                         qcardShareStat(encKey, 'image', mediaRecordBack.blob.size, 'qcard-media', mPathBack);
                         var mSignedBack = await sb.storage.from('qcard-media').createSignedUrl(mPathBack, SHARE_TTL_SEC);
@@ -10702,10 +10852,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                     if (upRec && upRec.blob) {
                         var aExt  = await getUploadExt(itvId);
                         var aPath = cardUlid + '_upload' + aExt;
-                        var aRes  = await sb.storage.from('qcard-audio').upload(aPath, await qcardShareWrapBlob(upRec.blob, encKey), {
-                            contentType: upRec.mimeType || 'audio/mpeg',
-                            upsert: false
-                        });
+                        var aRes  = await qcardUploadStorageFile('qcard-audio', aPath, await qcardShareWrapBlob(upRec.blob, encKey), upRec.mimeType || 'audio/mpeg');
                         if (!aRes.error) {
                             qcardShareStat(encKey, 'audio', upRec.blob.size, 'qcard-audio', aPath);
                             var aSigned = await sb.storage.from('qcard-audio').createSignedUrl(aPath, SHARE_TTL_SEC);
@@ -10723,10 +10870,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                             return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
                         })[0];
                         var rPath = cardUlid + '_rec.webm';
-                        var rRes  = await sb.storage.from('qcard-audio').upload(rPath, await qcardShareWrapBlob(rec.blob, encKey), {
-                            contentType: rec.mimeType || 'audio/webm',
-                            upsert: false
-                        });
+                        var rRes  = await qcardUploadStorageFile('qcard-audio', rPath, await qcardShareWrapBlob(rec.blob, encKey), rec.mimeType || 'audio/webm');
                         if (!rRes.error) {
                             qcardShareStat(encKey, 'audio', rec.blob.size, 'qcard-audio', rPath);
                             var rSigned = await sb.storage.from('qcard-audio').createSignedUrl(rPath, SHARE_TTL_SEC);
@@ -10763,6 +10907,9 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     var upWorkers = [];
     for (var wi = 0; wi < Math.min(4, cards.length); wi++) upWorkers.push(upWorker());
     await Promise.all(upWorkers);
+
+    // 画像・音声の保護アップロードが1件でも失敗した場合は、シナリオ共有を保存しない。
+    qcardAssertUploadOk(shareUlid);
 
     console.log('[Scenario Share] media uploads:', mediaCount);
     console.log('[Scenario Share] audio uploads:', audioCount);
