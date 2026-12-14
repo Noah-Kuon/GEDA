@@ -8270,6 +8270,8 @@ var QCARD_TURNSTILE_SITE_KEY = '0x4AAAAAAGuSL-iPwqAtbu7V';
 var qcardTurnstileLoadPromise = null;
 var qcardUploadSessionPromises = Object.create(null);
 var qcardUploadFatalByShare = Object.create(null);
+// Turnstileトークンは1回限りのため、異なる共有IDの認証も直列化する。
+var qcardUploadAuthorizeQueue = Promise.resolve();
 
 function qcardLoadTurnstile() {
     if (window.turnstile) return Promise.resolve();
@@ -8308,34 +8310,43 @@ function qcardLoadTurnstile() {
 async function qcardGetTurnstileToken() {
     await qcardLoadTurnstile();
     return await new Promise(function(resolve, reject) {
+        // Managed Turnstileは通常サイズで描画する。
+        // execute()は呼ばず、render時のManaged判定→callbackでトークンを受け取る。
+        var panel = document.createElement('div');
+        panel.setAttribute('role', 'status');
+        panel.setAttribute('aria-live', 'polite');
+        panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;background:#fff;color:#222;padding:14px 16px;border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.22);width: min(340px, calc(100vw - 32px));font:14px/1.5 sans-serif;text-align:center;';
+        var label = document.createElement('div');
+        label.textContent = '安全確認を行っています…';
+        label.style.cssText = 'margin-bottom:10px;font-weight:600;';
         var host = document.createElement('div');
-        host.setAttribute('aria-hidden', 'true');
-        host.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;';
-        document.body.appendChild(host);
+        host.style.cssText = 'display:flex;justify-content:center;min-height:65px;';
+        panel.appendChild(label);
+        panel.appendChild(host);
+        document.body.appendChild(panel);
         var widgetId = null, settled = false;
         var timer = setTimeout(function() { finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。')); }, 120000);
         function finish(error, token) {
             if (settled) return;
-            settled = true; clearTimeout(timer);
+            settled = true;
+            clearTimeout(timer);
             try { if (widgetId !== null) window.turnstile.remove(widgetId); } catch (_) {}
-            if (host.parentNode) host.parentNode.removeChild(host);
+            if (panel.parentNode) panel.parentNode.removeChild(panel);
             if (error) reject(error); else resolve(token);
         }
         try {
             widgetId = window.turnstile.render(host, {
                 sitekey: QCARD_TURNSTILE_SITE_KEY,
-                size: 'invisible',
+                size: 'normal',
                 action: 'qcard_upload',
                 callback: function(token) { finish(null, token); },
-                'error-callback': function() { finish(new Error('本人確認に失敗しました。ページを再読み込みしてお試しください。')); },
+                'error-callback': function() { finish(new Error('本人確認に失敗しました。もう一度共有してください。')); },
                 'expired-callback': function() { finish(new Error('本人確認の有効期限が切れました。もう一度共有してください。')); },
                 'timeout-callback': function() { finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。')); }
             });
-            window.turnstile.execute(widgetId);
         } catch (error) { finish(error); }
     });
 }
-
 async function qcardUploadPostFunction(name, body) {
     var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
     var response = await fetch(base + '/functions/v1/' + name, {
@@ -8361,7 +8372,7 @@ async function qcardGetUploadSession(shareId) {
         if (qcardUploadSessionPromises[shareId] === cachedPromise) delete qcardUploadSessionPromises[shareId];
         return await qcardGetUploadSession(shareId);
     }
-    var sessionPromise = (async function() {
+    var sessionPromise = qcardUploadAuthorizeQueue.then(async function() {
         var turnstileToken = await qcardGetTurnstileToken();
         var result = await qcardUploadPostFunction('qcard-upload-authorize', {
             turnstileToken: turnstileToken,
@@ -8369,7 +8380,8 @@ async function qcardGetUploadSession(shareId) {
         });
         if (!result.uploadSessionToken) throw new Error('アップロードセッションを取得できませんでした');
         return { token: result.uploadSessionToken, expiresAt: result.expiresAt || null };
-    })();
+    });
+    qcardUploadAuthorizeQueue = sessionPromise.catch(function() {});
     qcardUploadSessionPromises[shareId] = sessionPromise;
     try { return await sessionPromise; }
     catch (error) {
@@ -9561,13 +9573,12 @@ async function shareCardCore(card, cardItem, opts) {
     encKey.textOnly = !!(opts && opts.textOnly);   // 文字だけで共有：画像・音声はアップロードしない
     var mediaMime = null, mediaMimeBack = null, audioMimes = { recorded: null, uploaded: null };
 
-    // 毎回リセット（再アップロードして新しい署名付きURLを発行）
-    card.mediaUrl = null;
-    card.audioUrl = null;
-    card.mediaUrlBack = null;
+    // 共有用URLはローカル変数で管理し、元カードのメタデータを変更しない。
+    // 特に「文字だけ共有」で元カードの画像・音声参照を消さない。
+    var mediaUrl = null;
+    var mediaUrlBack = null;
 
     // Phase B: 画像アップロード → 署名付きURL発行
-    var mediaUrl = null;
     if (cardItem) {
         var cid = cardItem.dataset.mediaId || null;
         if (cid && !encKey.textOnly) {
@@ -9602,7 +9613,7 @@ async function shareCardCore(card, cardItem, opts) {
                 var signedMediaBack = await sb.storage
                     .from('qcard-media')
                     .createSignedUrl(ulidBack + await getMediaExt(cidBack), SHARE_TTL_SEC);
-                card.mediaUrlBack = (signedMediaBack.data && signedMediaBack.data.signedUrl)
+                mediaUrlBack = (signedMediaBack.data && signedMediaBack.data.signedUrl)
                     ? signedMediaBack.data.signedUrl
                     : mediaPathBack;
             }
@@ -9651,9 +9662,6 @@ async function shareCardCore(card, cardItem, opts) {
                     audioSource = (src === 'recorded' && audioUrls.recorded) || (src === 'uploaded' && audioUrls.uploaded)
                         ? src : (audioUrls.recorded ? 'recorded' : 'uploaded');
                     audioUrl = audioUrls[audioSource] || null;
-                    card.audioSource = audioSource;
-                    card.audioUrls = audioUrls;
-                    card.audioUrl = audioUrl;
                     showToast('✅ 音声アップロード完了');
                 }
             } catch(e) { console.warn('音声共有エラー:', e); }
@@ -9687,7 +9695,7 @@ async function shareCardCore(card, cardItem, opts) {
             hidden:      !!card.hidden,
             links:       Array.isArray(card.links) ? card.links : [],
             mediaUrl:    mediaUrl,
-            mediaUrlBack: card.mediaUrlBack || null,
+            mediaUrlBack: mediaUrlBack,
             audioUrl:    audioUrl,
             audioSource: audioSource,
             audioUrls:   audioUrls,
@@ -9983,42 +9991,29 @@ async function qcardCreateCardShare() {
         return scenarioResult;
     }
 
-    // DOMのeditCardItemは、画像の非同期処理や再描画で失われることがある。
-    // 共有対象はURI＋シナリオIDを正本として再解決し、DOMが無くても共有できるようにする。
-    var item = qcardResolveShareCardItem();
-    var card = item ? getCardMeta(item) : null;
+    // モーダルを開いた時点で固定したURI＋シナリオIDから、保存済みカードを正本として取得する。
+    // DOMの再描画・editCardItemの変化によって別カードの内容を拾わない。
+    var uri = window._qcardCardShareUri || null;
+    var scenarioId = window._qcardCardShareScenarioId || null;
+    var scenario = Array.isArray(scenarios) ? scenarios.find(function(x) { return x && x.id === scenarioId; }) : null;
+    var card = scenario && Array.isArray(scenario.data)
+        ? scenario.data.find(function(c) { return c && c.uri === uri; }) : null;
+    if (!card || !card.uri) throw new Error('共有するカードがありません。対象カードを開き直してください');
 
-    if (!card || !card.uri) {
-        var uri = window._qcardCardShareUri || null;
-        var scenarioId = window._qcardCardShareScenarioId || activeScenarioId || null;
-        var scenario = Array.isArray(scenarios) ? scenarios.find(function(s) { return s && s.id === scenarioId; }) : null;
-        if (!scenario && typeof getActive === 'function') scenario = getActive();
-        if (scenario && Array.isArray(scenario.data) && uri) {
-            card = scenario.data.find(function(c) { return c && c.uri === uri; }) || null;
-            if (card) {
-                // shareCard() は画像・音声のローカルIDをDOM datasetから読むため、
-                // DOMが無い場合はカードデータから最小限のproxyを作る。
-                item = { dataset: {
-                    uri: card.uri,
-                    mediaId: card.mediaId || '',
-                    mediaIdBack: card.mediaIdBack || '',
-                    itvId: card.itvId || '',
-                    audioSource: card.audioSource || 'speech'
-                } };
-            }
-        }
-    }
-
-    if (!card || !card.uri) throw new Error('共有するカードがありません');
-    if (!item) throw new Error('共有対象カードの表示情報を取得できません');
-
-    // 最新のDOMが取得できていれば、画像・音声のdatasetを優先する。
-    // 取得できない場合でも上のproxyでカードデータを使って共有を継続する。
+    // DOMのdatasetにしか残っていない旧形式IDも補完しつつ、共有対象URIと同じカードのIDだけを使う。
+    var liveItem = qcardResolveShareCardItem();
+    var ds = liveItem && liveItem.dataset ? liveItem.dataset : {};
+    var item = { dataset: {
+        uri: card.uri,
+        mediaId: card.mediaId || ds.mediaId || '',
+        mediaIdBack: card.mediaIdBack || ds.mediaIdBack || '',
+        itvId: card.itvId || ds.itvId || '',
+        audioSource: card.audioSource || ds.audioSource || 'speech'
+    } };
     var result = await shareCard(card, item);
     if (!result || !result.friendlyUrl) throw new Error('共有URLの発行に失敗しました');
     return result;
 }
-
 window.createCardShareUrl = async function() {
     var status = document.getElementById('qcard-cs-status');
     if (status) status.textContent = '共有URLを作成中…';
@@ -10127,14 +10122,20 @@ function qcardEmbedUnpackCard(a) {
 
 // 共有対象カードの解決（qcardCreateCardShare と同じ優先順位）
 function qcardEmbedResolveCard() {
-    var item = qcardResolveShareCardItem();
-    var card = item ? getCardMeta(item) : null;
-    if (!card || !card.uri) {
-        var uri = window._qcardCardShareUri || null;
-        var sid = window._qcardCardShareScenarioId || null;
-        var sc = (sid && Array.isArray(scenarios)) ? scenarios.find(function(s){ return s && s.id === sid; }) : null;
-        if (sc && Array.isArray(sc.data) && uri) card = sc.data.find(function(c){ return c && c.uri === uri; }) || null;
-    }
+    var uri = window._qcardCardShareUri || null;
+    var sid = window._qcardCardShareScenarioId || null;
+    var sc = (sid && Array.isArray(scenarios)) ? scenarios.find(function(s) { return s && s.id === sid; }) : null;
+    var card = sc && Array.isArray(sc.data)
+        ? sc.data.find(function(c) { return c && c.uri === uri; }) : null;
+    var liveItem = qcardResolveShareCardItem();
+    var ds = liveItem && liveItem.dataset ? liveItem.dataset : {};
+    var item = card ? { dataset: {
+        uri: card.uri,
+        mediaId: card.mediaId || ds.mediaId || '',
+        mediaIdBack: card.mediaIdBack || ds.mediaIdBack || '',
+        itvId: card.itvId || ds.itvId || '',
+        audioSource: card.audioSource || ds.audioSource || 'speech'
+    } } : liveItem;
     return { card: card, item: item };
 }
 // 画像・音声（バイナリ）の有無。
@@ -10358,7 +10359,10 @@ window.createCardShareQR = async function() {
         console.warn('[Card QR Embed] サーバー方式へフォールバック:', e);
     }
     try {
-        var result = window._qcardLastCardShareUrl ? {friendlyUrl:window._qcardLastCardShareUrl} : await qcardCreateCardShare();
+        // 前回の共有URLを流用すると、別カードを選択した際に古いカードのQRになる。
+        // QR作成時は必ず現在の共有対象から新しいURLを発行する。
+        var result = await qcardCreateCardShare();
+        window._qcardLastCardShareUrl = result.friendlyUrl;
         await window.loadQRCode();
         var box=document.getElementById('qcard-qr-code'), urlEl=document.getElementById('qcard-qr-url'), modal=document.getElementById('qcard-qr-modal');
         if(!box||!modal) throw new Error('QR表示UIがありません');
