@@ -5973,11 +5973,24 @@ min-height: 0;
              常時disabledだった「クラウド同期」プレースホルダーをここに移設。
              機能はそのまま。誤って押しやすい場所から、意図的に開く場所へ移した。 -->
         <div id="dm-other" class="dm-panel">
-            <div class="dm-section-label">クラウド同期</div>
-            <div class="dm-action" style="opacity:0.5;cursor:default;pointer-events:none;">
-                <span class="dm-icon">☁️</span>
-                <div><div class="dm-label">クラウド同期</div><div class="dm-desc">Pro版で実装予定</div></div>
+            <div class="dm-section-label">バックアップ・復元</div>
+            <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.65;margin:0 0 8px;">
+                Qcardのデータを端末内で暗号化し、ファイルとして保存します。Qcardのサーバーには送信されません。
             </div>
+            <label style="display:block;font-size:0.65rem;color:var(--text-muted);margin:8px 0 4px;">バックアップ用パスワード</label>
+            <input id="qcard-backup-password" type="password" autocomplete="new-password" placeholder="12文字以上" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);padding:8px;font-size:0.75rem;">
+            <label style="display:block;font-size:0.65rem;color:var(--text-muted);margin:8px 0 4px;">パスワード（確認）</label>
+            <input id="qcard-backup-password-confirm" type="password" autocomplete="new-password" placeholder="同じパスワードを入力" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);padding:8px;font-size:0.75rem;">
+            <button class="dm-action" style="margin-top:8px;" onclick="qcardCreateEncryptedBackup()">
+                <span class="dm-icon">🔐</span>
+                <div><div class="dm-label">暗号化バックアップを作成</div><div class="dm-desc">カード・シナリオ・端末内メディア・設定を保存</div></div>
+            </button>
+            <button class="dm-action" onclick="document.getElementById('qcard-backup-file').click()">
+                <span class="dm-icon">↥</span>
+                <div><div class="dm-label">バックアップから復元</div><div class="dm-desc">暗号化された .qcb ファイルを読み込む</div></div>
+            </button>
+            <input id="qcard-backup-file" type="file" accept=".qcb,application/octet-stream" style="display:none" onchange="qcardRestoreEncryptedBackup(event)">
+            <div style="font-size:0.6rem;color:var(--warning);line-height:1.6;margin-top:6px;">重要：パスワードを忘れると復元できません。バックアップファイルとパスワードは別々の安全な場所に保管してください。復元すると現在のQcardデータを置き換えます。</div>
             <hr class="dm-divider">
             <div class="dm-section-label">危険な操作</div>
             <button class="dm-action" style="border-color:rgba(226,101,122,0.35);" onclick="closeDataModal(); clearAll();">
@@ -5988,6 +6001,196 @@ min-height: 0;
 
     </div><!-- /スクロール領域 -->
 </div><!-- /data-modal -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// Qcard encrypted local backup v1
+// バックアップはブラウザ内で暗号化し、Qcardサーバーへは送信しない。
+// ═══════════════════════════════════════════════════════════════
+var QCARD_BACKUP_FORMAT = 'QCARD-ENCRYPTED-BACKUP';
+var QCARD_BACKUP_VERSION = 1;
+var QCARD_BACKUP_DB_SCHEMAS = {
+    qcard_media: { version: 1, stores: { media: { keyPath: 'cardId' } } },
+    qcard_upload_audio: { version: 1, stores: { audio: { keyPath: 'cardId' } } },
+    qcard_interview: { version: 1, stores: { recordings: { keyPath: 'id', indexes: [{name:'cardId', keyPath:'cardId', unique:false}] } } },
+    qcard_logo_db: { version: 1, stores: { logo: { keyPath: null } } }
+};
+
+function qcardBackupBytesToBase64(bytes) {
+    var out = '', chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) out += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunk, bytes.length)));
+    return btoa(out);
+}
+function qcardBackupBase64ToBytes(value) {
+    var bin = atob(value), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+}
+async function qcardBackupSerialize(value) {
+    if (value instanceof Blob) return { __qcardBackupType:'Blob', mimeType:value.type || '', data:qcardBackupBytesToBase64(new Uint8Array(await value.arrayBuffer())) };
+    if (value instanceof ArrayBuffer) return { __qcardBackupType:'ArrayBuffer', data:qcardBackupBytesToBase64(new Uint8Array(value)) };
+    if (ArrayBuffer.isView(value)) return { __qcardBackupType:'TypedArray', ctor:value.constructor.name, data:qcardBackupBytesToBase64(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)) };
+    if (Array.isArray(value)) { var arr=[]; for(var i=0;i<value.length;i++) arr.push(await qcardBackupSerialize(value[i])); return arr; }
+    if (value && typeof value === 'object') { var obj={}; for(var k of Object.keys(value)) obj[k]=await qcardBackupSerialize(value[k]); return obj; }
+    return value;
+}
+function qcardBackupDeserialize(value) {
+    if (Array.isArray(value)) return value.map(qcardBackupDeserialize);
+    if (value && typeof value === 'object') {
+        if (value.__qcardBackupType === 'Blob') return new Blob([qcardBackupBase64ToBytes(value.data)], {type:value.mimeType || 'application/octet-stream'});
+        if (value.__qcardBackupType === 'ArrayBuffer') return qcardBackupBase64ToBytes(value.data).buffer;
+        if (value.__qcardBackupType === 'TypedArray') {
+            var bytes=qcardBackupBase64ToBytes(value.data), C=window[value.ctor];
+            if (typeof C !== 'function' || !C.BYTES_PER_ELEMENT) throw new Error('バックアップ内のバイナリ形式に対応していません');
+            var copy=bytes.slice(); return new C(copy.buffer);
+        }
+        var out={}; for(var k of Object.keys(value)) out[k]=qcardBackupDeserialize(value[k]); return out;
+    }
+    return value;
+}
+function qcardBackupOpenDb(name, schema) {
+    return new Promise(function(resolve,reject){
+        var req=indexedDB.open(name, schema.version);
+        req.onupgradeneeded=function(){
+            var db=req.result;
+            Object.keys(schema.stores).forEach(function(storeName){
+                if(db.objectStoreNames.contains(storeName)) return;
+                var def=schema.stores[storeName], store=db.createObjectStore(storeName, def.keyPath===null?undefined:{keyPath:def.keyPath});
+                (def.indexes||[]).forEach(function(ix){store.createIndex(ix.name,ix.keyPath,{unique:!!ix.unique});});
+            });
+        };
+        req.onsuccess=function(){resolve(req.result);};
+        req.onerror=function(){reject(req.error || new Error(name+' を開けません'));};
+        req.onblocked=function(){reject(new Error(name+' が他の処理で使用中です。タブを閉じて再試行してください'));};
+    });
+}
+function qcardBackupReadStore(db, storeName) {
+    return new Promise(function(resolve,reject){
+        if(!db.objectStoreNames.contains(storeName)){resolve([]);return;}
+        var tx=db.transaction(storeName,'readonly'), store=tx.objectStore(storeName), valuesReq=store.getAll(), keysReq=store.getAllKeys();
+        tx.oncomplete=function(){
+            var values=valuesReq.result||[], keys=keysReq.result||[], rows=[];
+            for(var i=0;i<values.length;i++) rows.push({key:keys[i],value:values[i]});
+            resolve(rows);
+        };
+        tx.onerror=function(){reject(tx.error||new Error('保存領域を読み取れません'));};
+    });
+}
+async function qcardBackupCollect() {
+    if (typeof saveCurrentGridData === 'function') saveCurrentGridData();
+    var local={};
+    for(var i=0;i<localStorage.length;i++){
+        var key=localStorage.key(i);
+        // Supabase Authセッションと開発用接続先設定は別端末へ移さない。
+        if(!key || key.indexOf('sb-')===0 || key.indexOf('qcard_dev_')===0) continue;
+        local[key]=localStorage.getItem(key);
+    }
+    var databases={};
+    var names=Object.keys(QCARD_BACKUP_DB_SCHEMAS);
+    for(var n=0;n<names.length;n++){
+        var name=names[n], schema=QCARD_BACKUP_DB_SCHEMAS[name], db=await qcardBackupOpenDb(name,schema), stores={};
+        try {
+            for(var j=0;j<db.objectStoreNames.length;j++){
+                var storeName=db.objectStoreNames[j];
+                stores[storeName]=await qcardBackupReadStore(db,storeName);
+            }
+        } finally { db.close(); }
+        databases[name]={version:schema.version,stores:stores};
+    }
+    return {format:QCARD_BACKUP_FORMAT,version:QCARD_BACKUP_VERSION,createdAt:new Date().toISOString(),appVersion:(document.querySelector('.version-badge')||{}).textContent||'',localStorage:local,databases:databases};
+}
+async function qcardBackupDeriveKey(password,salt) {
+    var material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function qcardCreateEncryptedBackup() {
+    var password=document.getElementById('qcard-backup-password').value;
+    var confirmPassword=document.getElementById('qcard-backup-password-confirm').value;
+    if(password.length<12){showToast('パスワードは12文字以上にしてください');return;}
+    if(password!==confirmPassword){showToast('確認用パスワードが一致しません');return;}
+    if(!crypto || !crypto.subtle || !window.isSecureContext){showToast('安全な暗号化を利用できるHTTPS環境が必要です');return;}
+    var btn=document.querySelector('#dm-other button[onclick="qcardCreateEncryptedBackup()"]');
+    if(btn){btn.disabled=true;btn.style.opacity='.55';}
+    try {
+        var payload=await qcardBackupCollect(), plain=new TextEncoder().encode(JSON.stringify(await qcardBackupSerialize(payload)));
+        var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), key=await qcardBackupDeriveKey(password,salt);
+        var cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv,additionalData:new TextEncoder().encode(QCARD_BACKUP_FORMAT+'|'+QCARD_BACKUP_VERSION)},key,plain);
+        var envelope={format:QCARD_BACKUP_FORMAT,version:QCARD_BACKUP_VERSION,kdf:'PBKDF2-SHA256',iterations:310000,cipher:'AES-256-GCM',salt:qcardBackupBytesToBase64(salt),iv:qcardBackupBytesToBase64(iv),data:qcardBackupBytesToBase64(new Uint8Array(cipher))};
+        var blob=new Blob([JSON.stringify(envelope)],{type:'application/octet-stream'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+        a.href=url;a.download='qcard-backup-'+new Date().toISOString().slice(0,10)+'.qcb';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);
+        document.getElementById('qcard-backup-password').value='';document.getElementById('qcard-backup-password-confirm').value='';
+        showToast('暗号化バックアップを作成しました');
+    } catch(e){console.error('[Qcard Backup] create failed',e);showToast('バックアップを作成できませんでした：'+(e.message||'不明なエラー'));}
+    finally {if(btn){btn.disabled=false;btn.style.opacity='';}}
+}
+async function qcardBackupApplyDatabase(name, dbData) {
+    var schema=QCARD_BACKUP_DB_SCHEMAS[name];if(!schema)throw new Error('未対応の保存領域です: '+name);
+    var db=await qcardBackupOpenDb(name,schema);
+    try {
+        for(var i=0;i<db.objectStoreNames.length;i++){
+            var storeName=db.objectStoreNames[i];
+            await new Promise(function(resolve,reject){
+                var tx=db.transaction(storeName,'readwrite'), store=tx.objectStore(storeName);store.clear();
+                (dbData.stores[storeName]||[]).forEach(function(row){
+                    if(store.keyPath===null) store.put(row.value,row.key);
+                    else store.put(row.value);
+                });
+                tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error||new Error('保存領域の復元に失敗しました'));};tx.onabort=function(){reject(tx.error||new Error('復元処理が中断されました'));};
+            });
+        }
+    } finally {db.close();}
+}
+async function qcardRestoreEncryptedBackup(event) {
+    var file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;
+    if(file.size>512*1024*1024){showToast('バックアップファイルが大きすぎます（上限512MB）');return;}
+    var password=document.getElementById('qcard-backup-password').value;
+    if(!password){showToast('バックアップ用パスワードを入力してください');return;}
+    if(!crypto || !crypto.subtle || !window.isSecureContext){showToast('安全な暗号化を利用できるHTTPS環境が必要です');return;}
+    if(!confirm('バックアップから復元します。現在のQcardデータはバックアップの内容に置き換わります。\n復元前に、現在のデータもバックアップしておくことをおすすめします。\n\n続行しますか？'))return;
+    try {
+        var envelope=JSON.parse(await file.text());
+        if(envelope.format!==QCARD_BACKUP_FORMAT || envelope.version!==QCARD_BACKUP_VERSION || envelope.kdf!=='PBKDF2-SHA256' || envelope.cipher!=='AES-256-GCM')throw new Error('このバックアップ形式には対応していません');
+        var salt=qcardBackupBase64ToBytes(envelope.salt),iv=qcardBackupBase64ToBytes(envelope.iv),cipher=qcardBackupBase64ToBytes(envelope.data);
+        if(salt.length!==16 || iv.length!==12 || cipher.length<17)throw new Error('バックアップファイルが破損しています');
+        var key=await qcardBackupDeriveKey(password,salt), plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv,additionalData:new TextEncoder().encode(QCARD_BACKUP_FORMAT+'|'+QCARD_BACKUP_VERSION)},key,cipher);
+        var payload=qcardBackupDeserialize(JSON.parse(new TextDecoder().decode(plain)));
+        if(payload.format!==QCARD_BACKUP_FORMAT || payload.version!==QCARD_BACKUP_VERSION || !payload.localStorage || typeof payload.localStorage!=='object' || !payload.databases || typeof payload.databases!=='object')throw new Error('バックアップの内容を確認できません');
+        Object.keys(payload.localStorage).forEach(function(k){if(typeof payload.localStorage[k]!=='string' || k.indexOf('sb-')===0 || k.indexOf('qcard_dev_')===0)throw new Error('バックアップ内の設定データが不正です');});
+        var dbNames=Object.keys(payload.databases);
+        for(var i=0;i<dbNames.length;i++){
+            if(!QCARD_BACKUP_DB_SCHEMAS[dbNames[i]])throw new Error('未対応の保存領域が含まれています');
+            var dbBlock=payload.databases[dbNames[i]];
+            if(!dbBlock || !dbBlock.stores || typeof dbBlock.stores!=='object')throw new Error('保存領域のデータ形式が不正です');
+            Object.keys(dbBlock.stores).forEach(function(storeName){
+                if(!QCARD_BACKUP_DB_SCHEMAS[dbNames[i]].stores[storeName] || !Array.isArray(dbBlock.stores[storeName]))throw new Error('保存領域の構造が不正です');
+                dbBlock.stores[storeName].forEach(function(row){if(!row || !Object.prototype.hasOwnProperty.call(row,'value') || !Object.prototype.hasOwnProperty.call(row,'key'))throw new Error('保存データが不正です');});
+            });
+        }
+        // 暗号認証・構造確認がすべて完了してから復元を開始。
+        var oldLocal={};for(var j=0;j<localStorage.length;j++){var lk=localStorage.key(j);if(lk && lk.indexOf('sb-')!==0 && lk.indexOf('qcard_dev_')!==0)oldLocal[lk]=localStorage.getItem(lk);}
+        var oldDbs={};
+        for(var d=0;d<dbNames.length;d++){
+            var dn=dbNames[d], db=await qcardBackupOpenDb(dn,QCARD_BACKUP_DB_SCHEMAS[dn]), st={};
+            try{for(var si=0;si<db.objectStoreNames.length;si++)st[db.objectStoreNames[si]]=await qcardBackupReadStore(db,db.objectStoreNames[si]);}finally{db.close();}
+            oldDbs[dn]={stores:st};
+        }
+        try {
+            Object.keys(oldLocal).forEach(function(k){localStorage.removeItem(k);});
+            Object.keys(payload.localStorage).forEach(function(k){localStorage.setItem(k,payload.localStorage[k]);});
+            for(var a=0;a<dbNames.length;a++)await qcardBackupApplyDatabase(dbNames[a],payload.databases[dbNames[a]]);
+        } catch(applyError) {
+            try {
+                Object.keys(payload.localStorage).forEach(function(k){localStorage.removeItem(k);});
+                Object.keys(oldLocal).forEach(function(k){localStorage.setItem(k,oldLocal[k]);});
+                for(var rb=0;rb<dbNames.length;rb++)await qcardBackupApplyDatabase(dbNames[rb],oldDbs[dbNames[rb]]);
+            } catch(rollbackError){console.error('[Qcard Backup] rollback failed',rollbackError);}
+            throw applyError;
+        }
+        document.getElementById('qcard-backup-password').value='';document.getElementById('qcard-backup-password-confirm').value='';
+        alert('復元が完了しました。Qcardを再読み込みします。');location.reload();
+    } catch(e){console.error('[Qcard Backup] restore failed',e);showToast('復元できませんでした。パスワードまたはファイルを確認してください');}
+}
+</script>
 
 <!-- PLUGIN LAYER（プラグインが描画するフルスクリーン領域） -->
 <div id="plugin-layer" style="display:none;position:fixed;inset:0;z-index:600;background:var(--bg);flex-direction:column;">
