@@ -6002,6 +6002,33 @@ min-height: 0;
     </div><!-- /スクロール領域 -->
 </div><!-- /data-modal -->
 
+<!-- BACKUP RESTORE CONFIRMATION -->
+<div id="qcard-backup-restore-confirm" role="presentation" onclick="if(event.target===this)qcardCancelRestoreBackup()" style="display:none;position:fixed;inset:0;z-index:2200;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,18,0.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);">
+    <section role="dialog" aria-modal="true" aria-labelledby="qcard-backup-confirm-title" aria-describedby="qcard-backup-confirm-desc" style="width:100%;max-width:390px;background:var(--surface);border:1px solid var(--border2);border-radius:6px;box-shadow:0 28px 90px rgba(0,0,0,0.5);overflow:hidden;">
+        <div style="height:2px;background:linear-gradient(90deg,var(--danger),rgba(226,101,122,0.18));"></div>
+        <div style="padding:21px 22px 19px;">
+            <div style="display:flex;align-items:center;gap:11px;margin-bottom:15px;">
+                <div style="width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid rgba(226,101,122,0.35);border-radius:4px;background:rgba(226,101,122,0.09);color:var(--danger);font-size:17px;">↥</div>
+                <div style="min-width:0;">
+                    <div id="qcard-backup-confirm-title" style="font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:800;letter-spacing:0.055em;color:var(--text);">バックアップから復元</div>
+                    <div style="font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.12em;color:var(--text-dim);margin-top:3px;">RESTORE · OVERWRITE</div>
+                </div>
+            </div>
+            <div id="qcard-backup-confirm-desc" style="font-size:0.7rem;line-height:1.85;color:var(--text-muted);">
+                復元を実行すると、この端末のQcardに保存されているデータが、バックアップファイルの内容に置き換わります。
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px 12px;border:1px solid rgba(226,101,122,0.25);border-radius:4px;background:rgba(226,101,122,0.055);">
+                <span style="color:var(--danger);font-size:13px;line-height:1.5;flex:0 0 auto;">!</span>
+                <div style="font-size:0.65rem;line-height:1.75;color:var(--text);">現在のデータは上書きされます。必要なデータがある場合は、先にバックアップを作成してください。</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:20px;">
+                <button type="button" onclick="qcardCancelRestoreBackup()" style="flex:1;min-height:37px;border:1px solid var(--border2);border-radius:3px;background:var(--surface2);color:var(--text-muted);font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.04em;cursor:pointer;">キャンセル</button>
+                <button type="button" onclick="qcardConfirmRestoreBackup()" style="flex:1.15;min-height:37px;border:1px solid rgba(226,101,122,0.55);border-radius:3px;background:rgba(226,101,122,0.13);color:var(--danger);font-family:'DM Mono',monospace;font-size:0.65rem;font-weight:700;letter-spacing:0.035em;cursor:pointer;">復元に進む <span aria-hidden="true">→</span></button>
+            </div>
+        </div>
+    </section>
+</div>
+
 <script>
 // ═══════════════════════════════════════════════════════════════
 // Qcard encrypted local backup v1
@@ -6140,13 +6167,28 @@ async function qcardBackupApplyDatabase(name, dbData) {
         }
     } finally {db.close();}
 }
-async function qcardRestoreEncryptedBackup(event) {
+var qcardPendingRestoreFile = null;
+function qcardRestoreEncryptedBackup(event) {
     var file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;
     if(file.size>512*1024*1024){showToast('バックアップファイルが大きすぎます（上限512MB）');return;}
+    qcardPendingRestoreFile=file;
+    var modal=document.getElementById('qcard-backup-restore-confirm');
+    if(modal) modal.style.display='flex';
+}
+function qcardCancelRestoreBackup() {
+    qcardPendingRestoreFile=null;
+    var modal=document.getElementById('qcard-backup-restore-confirm');
+    if(modal) modal.style.display='none';
+}
+async function qcardConfirmRestoreBackup() {
+    var file=qcardPendingRestoreFile;
+    if(!file)return;
+    qcardPendingRestoreFile=null;
+    var modal=document.getElementById('qcard-backup-restore-confirm');
+    if(modal) modal.style.display='none';
     var password=document.getElementById('qcard-backup-password').value;
     if(!password){showToast('バックアップ用パスワードを入力してください');return;}
     if(!crypto || !crypto.subtle || !window.isSecureContext){showToast('安全な暗号化を利用できるHTTPS環境が必要です');return;}
-    if(!confirm('バックアップから復元します。現在のQcardデータはバックアップの内容に置き換わります。\n復元前に、現在のデータもバックアップしておくことをおすすめします。\n\n続行しますか？'))return;
     try {
         var envelope=JSON.parse(await file.text());
         if(envelope.format!==QCARD_BACKUP_FORMAT || envelope.version!==QCARD_BACKUP_VERSION || envelope.kdf!=='PBKDF2-SHA256' || envelope.cipher!=='AES-256-GCM')throw new Error('このバックアップ形式には対応していません');
