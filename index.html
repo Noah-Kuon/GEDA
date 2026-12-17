@@ -2730,6 +2730,13 @@ gtag('config', 'G-N4YT1WL75G', {
         .qsh-x { min-width: 36px; height: 36px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
         .qsh-note { padding: 0 16px 8px; font-size: .72rem; line-height: 1.55; color: var(--text-muted); }
         .qsh-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px 8px; font-size: .72rem; color: var(--text-dim); }
+
+        .qsh-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:8px 12px 10px; }
+        .qsh-summary-card { min-width:0; padding:10px 12px; border:1px solid var(--border2); border-radius:8px; background:var(--surface2); }
+        .qsh-summary-label { font-size:.68rem; color:var(--text-muted); }
+        .qsh-summary-value { margin-top:3px; font-family:'DM Mono',monospace; font-size:1.25rem; font-weight:700; overflow-wrap:anywhere; }
+        .qsh-summary-note { grid-column:1/-1; font-size:.68rem; line-height:1.5; color:var(--text-dim); padding:0 2px; }
+
         .qsh-list { overflow: auto; padding: 0 12px 8px; flex: 1; }
         .qsh-empty { padding: 28px 8px; text-align: center; font-size: .85rem; color: var(--text-muted); }
         .qsh-item { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); }
@@ -5882,11 +5889,11 @@ min-height: 0;
                 </button>
             </div>
             <hr class="dm-divider">
-            <div class="dm-section-label">共有の履歴</div>
+            <div class="dm-section-label">MY SPACE</div>
             <div class="dm-action-row">
                 <button class="dm-action" onclick="openShareHistory()">
-                    <span class="dm-icon">📋</span>
-                    <div><div class="dm-label">共有履歴</div><div class="dm-desc">閲覧数・推定閲覧者数・Qcard保存数の確認／共有の即時削除</div></div>
+                    <span class="dm-icon">◫</span>
+                    <div><div class="dm-label">MY SPACE</div><div class="dm-desc">シナリオ・カードの作成数と、共有作品の反応を確認</div></div>
                 </button>
             </div>
             <hr class="dm-divider">
@@ -9255,12 +9262,12 @@ var qcardShModal = null;
 function qcardShBuild() {
     if (qcardShModal) return qcardShModal;
     var el = document.createElement('div');
-    el.id = 'qcard-sh-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '共有履歴');
+    el.id = 'qcard-sh-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'MY SPACE');
     el.innerHTML =
         '<div class="qsh-panel">' +
-          '<div class="qsh-head"><div class="qsh-title">共有履歴</div><button type="button" class="qsh-x" data-act="close" aria-label="閉じる">✕</button></div>' +
-          '<div class="qsh-note">この一覧は、この端末のブラウザにだけ保存されています。履歴を消すと、この端末から共有を削除できなくなります（期限が来れば自動で削除されます）。' +
-            '共有リンク（復号キー付き）も保存されるため、公共のパソコンや共有の端末では使わないでください。</div>' +
+          '<div class="qsh-head"><div class="qsh-title">MY SPACE</div><button type="button" class="qsh-x" data-act="close" aria-label="閉じる">✕</button></div>' +
+          '<div class="qsh-note">作成数はこの端末に保存された現在のデータを集計します。共有履歴と作成者情報もこの端末に保存されています。共有リンク（復号キー付き）を含むため、公共のパソコンや共有端末では使わないでください。</div>' +
+          '<div class="qsh-summary" id="qsh-summary"></div>' +
           '<div class="qsh-bar"><button type="button" class="qsh-btn" data-act="refresh">更新</button><span class="qsh-status"></span></div>' +
           '<div class="qsh-list"></div>' +
           '<div class="qsh-foot"><button type="button" class="qsh-link" data-act="clear">この端末の履歴をすべて消去</button></div>' +
@@ -9284,9 +9291,51 @@ function qcardShBuild() {
 function qcardShClose() { if (qcardShModal) qcardShModal.classList.remove('open'); }
 function qcardShSetStatus(t) { if (qcardShModal) qcardShModal.querySelector('.qsh-status').textContent = t || ''; }
 
+
+function qcardMySpaceRenderSummary(list) {
+    var box = qcardShModal && qcardShModal.querySelector('#qsh-summary');
+    if (!box) return;
+    var scenarioCount = (typeof scenarios !== 'undefined' && Array.isArray(scenarios)) ? scenarios.length : 0;
+    var populatedCards = 0;
+    if (typeof scenarios !== 'undefined' && Array.isArray(scenarios)) {
+        scenarios.forEach(function(sc) {
+            if (sc && Array.isArray(sc.data)) populatedCards += qcardCountPopulatedCards(sc.data);
+        });
+    }
+    var sharedCount = list.length;
+    var views = 0, saves = 0, knownStats = 0;
+    list.forEach(function(it) {
+        if (!it || !it.stats) return;
+        knownStats++;
+        views += Number(it.stats.viewCount) || 0;
+        saves += Number(it.stats.qcardSaveCount) || 0;
+    });
+    box.innerHTML = '';
+    function metric(label, value) {
+        var card = document.createElement('div');
+        card.className = 'qsh-summary-card';
+        var l = document.createElement('div'); l.className = 'qsh-summary-label'; l.textContent = label;
+        var v = document.createElement('div'); v.className = 'qsh-summary-value'; v.textContent = Number(value).toLocaleString('ja-JP');
+        card.appendChild(l); card.appendChild(v); box.appendChild(card);
+    }
+    metric('シナリオ', scenarioCount);
+    metric('記入済みカード', populatedCards);
+    metric('共有作品', sharedCount);
+    metric('共有閲覧数', views);
+    metric('Qcard保存数', saves);
+    metric('統計取得済み共有', knownStats);
+    var note = document.createElement('div');
+    note.className = 'qsh-summary-note';
+    note.textContent = knownStats
+        ? '共有閲覧数・Qcard保存数は統計を取得できた ' + knownStats + ' 件分の合計です。推定閲覧者数は共有ごとに表示します（共有間で同じ人が重複する可能性があるため、全体合計にはしていません）。Qcard保存数は保存イベント数であり、保存した実人数ではありません。'
+        : '共有統計はMY SPACEを開いたとき、または「更新」を押したときに取得します。共有履歴はこの端末に保存されたものが対象です。';
+    box.appendChild(note);
+}
+
 function qcardShRender() {
     var box = qcardShModal.querySelector('.qsh-list'); box.innerHTML = '';
     var list = qcardShareHistory.list(), now = Date.now();
+    qcardMySpaceRenderSummary(list);
     if (!list.length) {
         var em = document.createElement('div'); em.className = 'qsh-empty'; em.textContent = 'この端末で作成した共有はまだありません。'; box.appendChild(em); return;
     }
