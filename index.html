@@ -24295,14 +24295,15 @@ async function qcardPurgeAllTrash(){
 </script>
 
 <script>
-/* QCARD USAGE ANALYTICS — local collection phase
- * Stores only anonymous ID, calendar-day activity and aggregate counts.
- * No card/scenario content and no network transmission in this phase.
+/* QCARD USAGE ANALYTICS — local collection + aggregate sync
+ * Sends only anonymous ID, calendar-day activity and aggregate counts.
+ * Never sends card/scenario content or media.
  */
 (function(){
   'use strict';
   var STORE_KEY = 'qcard_usage_analytics_v1';
   var MAX_DAYS = 400;
+  var syncInFlight = false;
   function read(){
     try { var v=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
       if(v && v.version===1 && v.days && typeof v.days==='object') return v;
@@ -24336,23 +24337,60 @@ async function qcardPurgeAllTrash(){
       var data=read(), c=counts(), stamp=now.toISOString();
       if(!data.firstObservedAt) data.firstObservedAt=stamp;
       data.lastObservedAt=stamp;
-      if(!data.days[day]) data.days[day]={active:true, sessions:0, saves:0, reasons:{}, counts:c, lastSeenAt:stamp};
+      if(!data.days[day]) data.days[day]={active:true, sessions:0, saves:0, returns:0, reasons:{}, counts:c, lastSeenAt:stamp};
       var d=data.days[day]; d.active=true; d.lastSeenAt=stamp; d.counts=c;
       if(reason==='open') d.sessions=(d.sessions||0)+1;
       if(reason==='save') d.saves=(d.saves||0)+1;
+      if(reason==='return') d.returns=(d.returns||0)+1;
       d.reasons=d.reasons||{}; d.reasons[reason]=(d.reasons[reason]||0)+1;
       var keys=Object.keys(data.days).sort();
       while(keys.length>MAX_DAYS){delete data.days[keys.shift()];}
       localStorage.setItem(STORE_KEY,JSON.stringify(data));
     } catch(e) { /* analytics must never interrupt Qcard */ }
   }
-  // Public read-only summary for a later, separately secured sync layer.
   window.qcardGetLocalUsageSummary=function(){
     var d=read(), c=counts();
     return {version:1, identityId:identity(), firstObservedAt:d.firstObservedAt, lastObservedAt:d.lastObservedAt,
       counts:c, days:d.days};
   };
-  // Initial open + returning to a visible tab count as activity; saves refresh aggregate counts.
+  async function sync(){
+    if(syncInFlight || navigator.onLine===false) return;
+    var summary=window.qcardGetLocalUsageSummary();
+    if(!summary.identityId || !summary.days || !Object.keys(summary.days).length) return;
+    var base=String(SUPABASE_URL||'').replace(/\/+$/,'');
+    var key=String(SUPABASE_ANON||'').trim();
+    if(!base || !key) return;
+    var days=Object.keys(summary.days).sort().slice(-MAX_DAYS).map(function(date){
+      var d=summary.days[date]||{}, c=d.counts||{};
+      return {
+        activity_date:date,
+        sessions:Number(d.sessions)||0,
+        saves:Number(d.saves)||0,
+        returns:Number(d.returns)||0,
+        scenario_count:Number(c.scenario_count)||0,
+        card_slot_count:Number(c.card_slot_count)||0,
+        populated_card_count:Number(c.populated_card_count)||0,
+        first_observed_at:summary.firstObservedAt,
+        last_seen_at:d.lastSeenAt||summary.lastObservedAt
+      };
+    });
+    syncInFlight=true;
+    try {
+      var response=await fetch(base+'/functions/v1/record-usage-analytics',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':key},
+        body:JSON.stringify({identity_id:summary.identityId,days:days})
+      });
+      if(!response.ok){
+        var detail='HTTP '+response.status;
+        try{var payload=await response.json();if(payload&&payload.error)detail=payload.error;}catch(_){}
+        console.warn('[Qcard analytics] sync deferred:',detail);
+      }
+    } catch(e) {
+      console.warn('[Qcard analytics] sync deferred:',e&&e.message?e.message:'network error');
+    } finally { syncInFlight=false; }
+  }
+  // Record activity locally first; a failed/offline sync is retried on the next launch or reconnect.
   record('open');
   document.addEventListener('visibilitychange',function(){if(!document.hidden) record('return');});
   var originalSave=window.saveScenarios;
@@ -24366,6 +24404,9 @@ async function qcardPurgeAllTrash(){
     window.saveScenarios=wrapped;
   }
   window.addEventListener('focus',function(){record('return');});
+  // Send after the initial local record. No app workflow waits for analytics.
+  sync();
+  window.addEventListener('online',sync);
 })();
 </script>
 
