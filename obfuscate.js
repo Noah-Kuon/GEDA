@@ -1,3 +1,4 @@
+
 const fs = require('fs');
 const path = require('path');
 const cheerio = require('cheerio');
@@ -13,14 +14,20 @@ function processHtml() {
     process.exit(1);
   }
 
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
+  }
+
+  // Qcard本体のインラインJSを難読化
   const html = fs.readFileSync(inputPath, 'utf8');
   const $ = cheerio.load(html, { decodeEntities: false });
 
-  // <script> タグの中からインラインJS（src属性のないもの）だけを抽出して難読化
   $('script').each((_, el) => {
     const src = $(el).attr('src');
+
     if (!src) {
       const code = $(el).html();
+
       if (code && code.trim().length > 0) {
         try {
           const obfuscated = JavaScriptObfuscator.obfuscate(code, {
@@ -43,12 +50,20 @@ function processHtml() {
     }
   });
 
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-  }
-
   fs.writeFileSync(outputPath, $.html(), 'utf8');
   console.log('Successfully obfuscated index.html -> dist/index.html');
+
+  // 管理者ページをそのままdistへコピー
+  const adminInput = path.join(__dirname, 'qcard_admin_usage.html');
+  const adminOutput = path.join(outputDir, 'qcard_admin_usage.html');
+
+  if (!fs.existsSync(adminInput)) {
+    console.error('Error: qcard_admin_usage.html not found');
+    process.exit(1);
+  }
+
+  fs.copyFileSync(adminInput, adminOutput);
+  console.log('Copied qcard_admin_usage.html -> dist/qcard_admin_usage.html');
 }
 
 processHtml();
