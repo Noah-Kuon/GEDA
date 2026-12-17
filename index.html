@@ -24294,5 +24294,80 @@ async function qcardPurgeAllTrash(){
 })();
 </script>
 
+<script>
+/* QCARD USAGE ANALYTICS — local collection phase
+ * Stores only anonymous ID, calendar-day activity and aggregate counts.
+ * No card/scenario content and no network transmission in this phase.
+ */
+(function(){
+  'use strict';
+  var STORE_KEY = 'qcard_usage_analytics_v1';
+  var MAX_DAYS = 400;
+  function read(){
+    try { var v=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
+      if(v && v.version===1 && v.days && typeof v.days==='object') return v;
+    } catch(_) {}
+    return {version:1, days:{}, firstObservedAt:null, lastObservedAt:null};
+  }
+  function identity(){
+    try { return typeof qcardIdentityId==='function' ? qcardIdentityId() : null; }
+    catch(_) { return null; }
+  }
+  function counts(){
+    var list=Array.isArray(window.scenarios)?window.scenarios:[];
+    var scenarioCount=0, cardSlots=0, populatedCards=0;
+    list.forEach(function(sc){
+      if(!sc || typeof sc!=='object') return;
+      var cards=Array.isArray(sc.data)?sc.data:[];
+      cardSlots += cards.length;
+      var filled=0;
+      cards.forEach(function(c){
+        if(c && (String(c.title||'').trim() || String(c.content||'').trim())) filled++;
+      });
+      populatedCards += filled;
+      if(filled || String(sc.name||'').trim() || String(sc.title||'').trim() || String(sc.description||'').trim()) scenarioCount++;
+    });
+    return {scenario_count:scenarioCount, card_slot_count:cardSlots, populated_card_count:populatedCards};
+  }
+  function record(reason){
+    try {
+      var id=identity(); if(!id) return;
+      var now=new Date(), day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      var data=read(), c=counts(), stamp=now.toISOString();
+      if(!data.firstObservedAt) data.firstObservedAt=stamp;
+      data.lastObservedAt=stamp;
+      if(!data.days[day]) data.days[day]={active:true, sessions:0, saves:0, reasons:{}, counts:c, lastSeenAt:stamp};
+      var d=data.days[day]; d.active=true; d.lastSeenAt=stamp; d.counts=c;
+      if(reason==='open') d.sessions=(d.sessions||0)+1;
+      if(reason==='save') d.saves=(d.saves||0)+1;
+      d.reasons=d.reasons||{}; d.reasons[reason]=(d.reasons[reason]||0)+1;
+      var keys=Object.keys(data.days).sort();
+      while(keys.length>MAX_DAYS){delete data.days[keys.shift()];}
+      localStorage.setItem(STORE_KEY,JSON.stringify(data));
+    } catch(e) { /* analytics must never interrupt Qcard */ }
+  }
+  // Public read-only summary for a later, separately secured sync layer.
+  window.qcardGetLocalUsageSummary=function(){
+    var d=read(), c=counts();
+    return {version:1, identityId:identity(), firstObservedAt:d.firstObservedAt, lastObservedAt:d.lastObservedAt,
+      counts:c, days:d.days};
+  };
+  // Initial open + returning to a visible tab count as activity; saves refresh aggregate counts.
+  record('open');
+  document.addEventListener('visibilitychange',function(){if(!document.hidden) record('return');});
+  var originalSave=window.saveScenarios;
+  if(typeof originalSave==='function' && !originalSave.__qcardUsageWrapped){
+    var wrapped=function(){
+      var result=originalSave.apply(this,arguments);
+      record('save');
+      return result;
+    };
+    wrapped.__qcardUsageWrapped=true;
+    window.saveScenarios=wrapped;
+  }
+  window.addEventListener('focus',function(){record('return');});
+})();
+</script>
+
 </body>
 </html>
