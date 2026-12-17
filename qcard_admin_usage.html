@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Qcard Admin · Usage Analytics</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root { color-scheme: dark; --bg:#0b0d12; --panel:#141923; --line:#293243; --muted:#9aa6b8; --text:#edf2fa; --accent:#a78bfa; --good:#62d6a5; --bad:#ff8585; }
     * { box-sizing:border-box; }
@@ -32,6 +33,11 @@
     .metric { padding:17px; min-width:0; }
     .metric .label { color:var(--muted); font-size:12px; }
     .metric .value { font-size:27px; font-weight:700; margin-top:7px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .charts-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+    .chart-panel { min-width:0; padding:18px; background:rgba(20,25,35,.92); border:1px solid var(--line); border-radius:14px; }
+    .chart-title { font-size:13px; color:var(--muted); margin:0 0 12px; }
+    .chart-area { position:relative; height:250px; }
+    .chart-empty { color:var(--muted); font-size:13px; padding:22px 0; }
     .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:12px; }
     table { width:100%; border-collapse:collapse; min-width:760px; font-size:13px; }
     th,td { padding:11px 12px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
@@ -39,7 +45,7 @@
     th:first-child,td:first-child { text-align:left; }
     tr:last-child td { border-bottom:0; }
     .note { color:var(--muted); font-size:12px; margin-top:14px; }
-    @media(max-width:700px) { main{margin:28px auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}.panel{padding:18px} }
+    @media(max-width:700px) { main{margin:28px auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts-grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.panel{padding:18px}.chart-area{height:220px} }
   </style>
 </head>
 <body>
@@ -81,6 +87,24 @@
         <div class="metric"><div class="label">保存回数</div><div class="value" id="saves">—</div></div>
         <div class="metric"><div class="label">受信回数</div><div class="value" id="receives">—</div></div>
       </div>
+      <div class="charts-grid">
+        <section class="chart-panel">
+          <h3 class="chart-title">日別アクティブユーザー</h3>
+          <div class="chart-area"><canvas id="usersChart" aria-label="日別アクティブユーザーの推移"></canvas></div>
+        </section>
+        <section class="chart-panel">
+          <h3 class="chart-title">日別セッション数</h3>
+          <div class="chart-area"><canvas id="sessionsChart" aria-label="日別セッション数の推移"></canvas></div>
+        </section>
+        <section class="chart-panel">
+          <h3 class="chart-title">日別保存回数</h3>
+          <div class="chart-area"><canvas id="savesChart" aria-label="日別保存回数の推移"></canvas></div>
+        </section>
+        <section class="chart-panel">
+          <h3 class="chart-title">日別受信回数</h3>
+          <div class="chart-area"><canvas id="receivesChart" aria-label="日別受信回数の推移"></canvas></div>
+        </section>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr>
@@ -104,6 +128,85 @@
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => Number(n || 0).toLocaleString("ja-JP");
   const setStatus = (el, message, type = "") => { el.textContent = message; el.className = "status " + type; };
+  const charts = {};
+
+  function renderCharts(data) {
+    const canvasIds = ["usersChart", "sessionsChart", "savesChart", "receivesChart"];
+    if (typeof window.Chart === "undefined") {
+      for (const id of canvasIds) {
+        const canvas = $(id);
+        if (canvas) {
+          const note = document.createElement("div");
+          note.className = "chart-empty";
+          note.textContent = "グラフを読み込めませんでした。ページを再読み込みしてください。";
+          canvas.replaceWith(note);
+        }
+      }
+      return;
+    }
+
+    const byDate = new Map();
+    for (const row of data) {
+      const date = String(row.activity_date || "");
+      if (!date) continue;
+      if (!byDate.has(date)) byDate.set(date, { users: 0, sessions: 0, saves: 0, receives: 0 });
+      const item = byDate.get(date);
+      item.users = Math.max(item.users, Number(row.active_users || 0));
+      item.sessions += Number(row.sessions || 0);
+      item.saves += Number(row.saves || 0);
+      item.receives += Number(row.receives || 0);
+    }
+
+    const dates = [...byDate.keys()].sort();
+    const specs = [
+      { id: "usersChart", key: "users", label: "利用者数", color: "#a78bfa" },
+      { id: "sessionsChart", key: "sessions", label: "セッション", color: "#60a5fa" },
+      { id: "savesChart", key: "saves", label: "保存", color: "#62d6a5" },
+      { id: "receivesChart", key: "receives", label: "受信", color: "#f6b86b" }
+    ];
+
+    for (const spec of specs) {
+      if (charts[spec.id]) charts[spec.id].destroy();
+      const canvas = $(spec.id);
+      charts[spec.id] = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: dates,
+          datasets: [{
+            label: spec.label,
+            data: dates.map(date => byDate.get(date)[spec.key]),
+            borderColor: spec.color,
+            backgroundColor: spec.color + "22",
+            borderWidth: 2,
+            pointRadius: dates.length > 45 ? 0 : 3,
+            pointHoverRadius: 5,
+            tension: 0.28,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: context => `${spec.label}: ${fmt(context.parsed.y)}` } }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9aa6b8", maxTicksLimit: 8, maxRotation: 0 },
+              grid: { color: "#29324355" }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: "#9aa6b8", precision: 0 },
+              grid: { color: "#293243" }
+            }
+          }
+        }
+      });
+    }
+  }
 
   function showSession(session) {
     $("loginPanel").classList.toggle("hidden", !!session);
@@ -152,6 +255,7 @@
     $("sessions").textContent = fmt(totals.sessions);
     $("saves").textContent = fmt(totals.saves);
     $("receives").textContent = fmt(totals.receives);
+    renderCharts(data);
     const tbody = $("rows");
     tbody.replaceChildren();
     if (!data.length) {
