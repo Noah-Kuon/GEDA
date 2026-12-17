@@ -24315,7 +24315,7 @@ async function qcardPurgeAllTrash(){
     catch(_) { return null; }
   }
   function counts(){
-    var list=Array.isArray(window.scenarios)?window.scenarios:[];
+    var list=Array.isArray(scenarios)?scenarios:[];
     var scenarioCount=0, cardSlots=0, populatedCards=0;
     list.forEach(function(sc){
       if(!sc || typeof sc!=='object') return;
