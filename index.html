@@ -24315,18 +24315,18 @@ async function qcardPurgeAllTrash(){
     catch(_) { return null; }
   }
   function counts(){
-    var list=Array.isArray(scenarios)?scenarios:[];
-    var scenarioCount=0, cardSlots=0, populatedCards=0;
+    // Qcard本体の scenarios は window.scenarios ではなくグローバル変数。
+    var list=(typeof scenarios!=='undefined' && Array.isArray(scenarios))
+      ? scenarios
+      : (Array.isArray(window.scenarios)?window.scenarios:[]);
+    var scenarioCount=list.length, cardSlots=0, populatedCards=0;
     list.forEach(function(sc){
       if(!sc || typeof sc!=='object') return;
       var cards=Array.isArray(sc.data)?sc.data:[];
       cardSlots += cards.length;
-      var filled=0;
       cards.forEach(function(c){
-        if(c && (String(c.title||'').trim() || String(c.content||'').trim())) filled++;
+        if(c && (String(c.title||'').trim() || String(c.content||'').trim())) populatedCards++;
       });
-      populatedCards += filled;
-      if(filled || String(sc.name||'').trim() || String(sc.title||'').trim() || String(sc.description||'').trim()) scenarioCount++;
     });
     return {scenario_count:scenarioCount, card_slot_count:cardSlots, populated_card_count:populatedCards};
   }
