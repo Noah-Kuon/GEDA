@@ -10835,6 +10835,7 @@ window.confirmCardReceive = async function() {
     var status=document.getElementById('qcard-cr-status');
     var btn=document.querySelector('#qcard-card-receive-modal .qcard-cr-btn.primary');
     if(btn) btn.disabled=true; if(status) status.textContent='カードとメディアを保存中…';
+    if(window.qcardBeginUsageReceive) window.qcardBeginUsageReceive();
     try {
         if(data.expires_at && new Date(data.expires_at)<new Date()) throw new Error('この共有URLは期限切れです');
 
@@ -10929,6 +10930,8 @@ window.confirmCardReceive = async function() {
         renderScenarioTabs();
         updateGrid();
         closeCardReceivePreview();
+        // Count one completed card receive, independent of internal saveScenarios calls.
+        if(window.qcardRecordUsageEvent) window.qcardRecordUsageEvent('receive');
 
         // ローカル保存・画面更新が完了した後でのみ、共有元へ保存イベントを送信する。
         // 集計APIが失敗しても、受信済みカードの保存結果には影響させない。
@@ -10940,7 +10943,10 @@ window.confirmCardReceive = async function() {
         console.error('[Card Receive]',e);
         if(status) status.textContent='受信に失敗しました: '+(e.message||e);
         showToast('カードの受信に失敗しました');
-    } finally { if(btn) btn.disabled=false; }
+    } finally {
+        if(window.qcardEndUsageReceive) window.qcardEndUsageReceive();
+        if(btn) btn.disabled=false;
+    }
 };
 
 /**
@@ -24304,6 +24310,7 @@ async function qcardPurgeAllTrash(){
   var STORE_KEY = 'qcard_usage_analytics_v1';
   var MAX_DAYS = 400;
   var syncInFlight = false;
+  var receiveDepth = 0; // suppress internal saveScenarios calls during a single receive flow
   function read(){
     try { var v=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
       if(v && v.version===1 && v.days && typeof v.days==='object') return v;
@@ -24337,17 +24344,22 @@ async function qcardPurgeAllTrash(){
       var data=read(), c=counts(), stamp=now.toISOString();
       if(!data.firstObservedAt) data.firstObservedAt=stamp;
       data.lastObservedAt=stamp;
-      if(!data.days[day]) data.days[day]={active:true, sessions:0, saves:0, returns:0, reasons:{}, counts:c, lastSeenAt:stamp};
+      if(!data.days[day]) data.days[day]={active:true, sessions:0, saves:0, returns:0, receives:0, reasons:{}, counts:c, lastSeenAt:stamp};
       var d=data.days[day]; d.active=true; d.lastSeenAt=stamp; d.counts=c;
       if(reason==='open') d.sessions=(d.sessions||0)+1;
       if(reason==='save') d.saves=(d.saves||0)+1;
       if(reason==='return') d.returns=(d.returns||0)+1;
+      if(reason==='receive') d.receives=(d.receives||0)+1;
       d.reasons=d.reasons||{}; d.reasons[reason]=(d.reasons[reason]||0)+1;
       var keys=Object.keys(data.days).sort();
       while(keys.length>MAX_DAYS){delete data.days[keys.shift()];}
       localStorage.setItem(STORE_KEY,JSON.stringify(data));
     } catch(e) { /* analytics must never interrupt Qcard */ }
   }
+  // Public hooks used by the receive workflow; analytics failures never block Qcard.
+  window.qcardRecordUsageEvent=function(reason){ if(reason==='receive') record('receive'); };
+  window.qcardBeginUsageReceive=function(){ receiveDepth++; };
+  window.qcardEndUsageReceive=function(){ receiveDepth=Math.max(0,receiveDepth-1); };
   window.qcardGetLocalUsageSummary=function(){
     var d=read(), c=counts();
     return {version:1, identityId:identity(), firstObservedAt:d.firstObservedAt, lastObservedAt:d.lastObservedAt,
@@ -24367,6 +24379,7 @@ async function qcardPurgeAllTrash(){
         sessions:Number(d.sessions)||0,
         saves:Number(d.saves)||0,
         returns:Number(d.returns)||0,
+        receives:Number(d.receives)||0,
         scenario_count:Number(c.scenario_count)||0,
         card_slot_count:Number(c.card_slot_count)||0,
         populated_card_count:Number(c.populated_card_count)||0,
@@ -24397,7 +24410,7 @@ async function qcardPurgeAllTrash(){
   if(typeof originalSave==='function' && !originalSave.__qcardUsageWrapped){
     var wrapped=function(){
       var result=originalSave.apply(this,arguments);
-      record('save');
+      if(receiveDepth===0) record('save');
       return result;
     };
     wrapped.__qcardUsageWrapped=true;
