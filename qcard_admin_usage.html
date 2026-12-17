@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Qcard Admin · Usage Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0d12; --panel:#141923; --line:#293243; --muted:#9aa6b8; --text:#edf2fa; --accent:#a78bfa; --good:#62d6a5; --bad:#ff8585; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#24213b 0,transparent 55%),var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(980px,calc(100% - 32px)); margin:56px auto; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    h1 { font-size:22px; letter-spacing:.02em; margin:0; } h1 span { color:var(--accent); font-weight:500; }
+    .sub { color:var(--muted); font-size:13px; margin-top:5px; }
+    .panel,.metric { background:rgba(20,25,35,.92); border:1px solid var(--line); border-radius:16px; }
+    .panel { padding:24px; }
+    .login { max-width:420px; margin:70px auto; }
+    label { display:block; color:var(--muted); font-size:13px; margin:15px 0 6px; }
+    input { width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:10px; background:#0c111a; color:var(--text); font:inherit; }
+    button { border:0; border-radius:10px; padding:11px 16px; color:#151321; background:#c4b5fd; font-weight:650; cursor:pointer; }
+    button.secondary { color:var(--text); background:#273143; border:1px solid var(--line); }
+    button:disabled { opacity:.55; cursor:wait; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .status { min-height:22px; color:var(--muted); font-size:13px; margin-top:12px; }
+    .status.error { color:var(--bad); } .status.ok { color:var(--good); }
+    .hidden { display:none!important; }
+    .toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    select { background:#0c111a; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:9px 12px; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0; }
+    .metric { padding:17px; min-width:0; }
+    .metric .label { color:var(--muted); font-size:12px; }
+    .metric .value { font-size:27px; font-weight:700; margin-top:7px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; min-width:760px; font-size:13px; }
+    th,td { padding:11px 12px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+    th { color:var(--muted); font-weight:600; background:#111722; }
+    th:first-child,td:first-child { text-align:left; }
+    tr:last-child td { border-bottom:0; }
+    .note { color:var(--muted); font-size:12px; margin-top:14px; }
+    @media(max-width:700px) { main{margin:28px auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}.panel{padding:18px} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Qcard <span>ADMIN</span></h1><div class="sub">Usage analytics · 管理者専用</div></div>
+    <button id="logoutBtn" class="secondary hidden">ログアウト</button>
+  </header>
+
+  <section id="loginPanel" class="panel login">
+    <h2 style="font-size:18px;margin:0">管理者ログイン</h2>
+    <p class="sub">登録済みの管理者アカウントでログインしてください。</p>
+    <form id="loginForm">
+      <label for="email">メールアドレス</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">パスワード</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="actions"><button id="loginBtn" type="submit">ログイン</button></div>
+    </form>
+    <div id="loginStatus" class="status" role="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <div class="toolbar">
+        <strong>利用状況</strong>
+        <select id="daysSelect" aria-label="集計期間">
+          <option value="7">直近7日</option>
+          <option value="30" selected>直近30日</option>
+          <option value="90">直近90日</option>
+        </select>
+        <button id="refreshBtn" class="secondary">更新</button>
+        <span id="updated" class="sub"></span>
+      </div>
+      <div id="dataStatus" class="status" role="status"></div>
+      <div class="grid">
+        <div class="metric"><div class="label">アクティブユーザー（期間内日別合計ではなく日別値の表示対象）</div><div class="value" id="activeUsers">—</div></div>
+        <div class="metric"><div class="label">セッション数</div><div class="value" id="sessions">—</div></div>
+        <div class="metric"><div class="label">保存回数</div><div class="value" id="saves">—</div></div>
+        <div class="metric"><div class="label">受信回数</div><div class="value" id="receives">—</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>日付</th><th>プラン</th><th>利用者数</th><th>セッション</th><th>保存</th><th>再訪</th><th>受信</th><th>シナリオ</th><th>カード枠</th><th>記入済み</th>
+          </tr></thead>
+          <tbody id="rows"><tr><td colspan="10" style="text-align:center;color:#9aa6b8">データ未取得</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">匿名ID単位の日別集計です。個人のカード本文・シナリオ本文・メディアは表示しません。プラン区分は現在 unknown です。</p>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://uyqrppgsgbxotfvyqlsl.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8rTKWRh0rUFq28GtMq_zcg_xaYrtN4h";
+  const FUNCTION_NAME = "admin-usage-analytics";
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n || 0).toLocaleString("ja-JP");
+  const setStatus = (el, message, type = "") => { el.textContent = message; el.className = "status " + type; };
+
+  function showSession(session) {
+    $("loginPanel").classList.toggle("hidden", !!session);
+    $("dashboard").classList.toggle("hidden", !session);
+    $("logoutBtn").classList.toggle("hidden", !session);
+  }
+
+  async function loadAnalytics() {
+    const status = $("dataStatus");
+    const btn = $("refreshBtn");
+    btn.disabled = true;
+    setStatus(status, "集計データを取得しています…");
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw new Error("ログイン状態を確認できません。再ログインしてください。");
+      const days = Number($("daysSelect").value);
+      // Use the authenticated user's access token; never expose the service_role key in this page.
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/${FUNCTION_NAME}?days=${days}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`,
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        }
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(result?.error || `HTTP ${response.status}`);
+      render(result.data);
+      $("updated").textContent = `更新 ${new Date().toLocaleTimeString("ja-JP")}`;
+      setStatus(status, `${result.count}件の集計行を取得しました。`, "ok");
+    } catch (e) {
+      setStatus(status, e.message || "取得に失敗しました。", "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function render(data) {
+    const totals = data.reduce((a, r) => {
+      a.activeUsers = Math.max(a.activeUsers, Number(r.active_users || 0));
+      a.sessions += Number(r.sessions || 0);
+      a.saves += Number(r.saves || 0);
+      a.receives += Number(r.receives || 0);
+      return a;
+    }, { activeUsers: 0, sessions: 0, saves: 0, receives: 0 });
+    $("activeUsers").textContent = fmt(totals.activeUsers);
+    $("sessions").textContent = fmt(totals.sessions);
+    $("saves").textContent = fmt(totals.saves);
+    $("receives").textContent = fmt(totals.receives);
+    const tbody = $("rows");
+    tbody.replaceChildren();
+    if (!data.length) {
+      const tr = document.createElement("tr"), td = document.createElement("td");
+      td.colSpan = 10; td.textContent = "対象期間のデータはありません。"; td.style.textAlign = "center"; td.style.color = "#9aa6b8";
+      tr.appendChild(td); tbody.appendChild(tr); return;
+    }
+    for (const r of data) {
+      const tr = document.createElement("tr");
+      const vals = [r.activity_date, r.plan_tier, r.active_users, r.sessions, r.saves, r.returns, r.receives, r.reported_scenarios, r.reported_card_slots, r.reported_populated_cards];
+      vals.forEach((v, i) => {
+        const td = document.createElement("td");
+        td.textContent = i < 2 ? String(v ?? "") : fmt(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+  }
+
+  $("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = $("loginBtn"); btn.disabled = true;
+    setStatus($("loginStatus"), "ログインしています…");
+    try {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+      if (error) throw error;
+      $("password").value = "";
+      showSession(data.session);
+      await loadAnalytics();
+    } catch (e) {
+      setStatus($("loginStatus"), e.message || "ログインに失敗しました。", "error");
+    } finally { btn.disabled = false; }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await client.auth.signOut();
+    showSession(null);
+    setStatus($("loginStatus"), "ログアウトしました。");
+  });
+  $("refreshBtn").addEventListener("click", loadAnalytics);
+  $("daysSelect").addEventListener("change", loadAnalytics);
+
+  client.auth.onAuthStateChange((_event, session) => {
+    showSession(session);
+    if (session) loadAnalytics();
+  });
+
+  client.auth.getSession().then(({ data }) => {
+    showSession(data.session);
+    if (data.session) loadAnalytics();
+  });
+})();
+</script>
+</body>
+</html>
