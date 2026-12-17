@@ -24311,6 +24311,7 @@ async function qcardPurgeAllTrash(){
   var MAX_DAYS = 400;
   var syncInFlight = false;
   var receiveDepth = 0; // suppress internal saveScenarios calls during a single receive flow
+  var gridSyncDepth = 0; // suppress persistence calls used only to synchronize the visible grid
   function read(){
     try { var v=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
       if(v && v.version===1 && v.days && typeof v.days==='object') return v;
@@ -24406,11 +24407,24 @@ async function qcardPurgeAllTrash(){
   // Record activity locally first; a failed/offline sync is retried on the next launch or reconnect.
   record('open');
   document.addEventListener('visibilitychange',function(){if(!document.hidden) record('return');});
+  // saveCurrentGridData() は表示中のカードDOMをシナリオへ同期する内部ヘルパー。
+  // モーダル表示・リンク一覧再描画などから呼ばれるだけの場合は、ユーザーの保存操作として数えない。
+  // 明示的な編集保存経路 saveCurrentGridDataWithIndicator() はこの対象に含めない。
+  var originalGridSync=window.saveCurrentGridData;
+  if(typeof originalGridSync==='function' && !originalGridSync.__qcardUsageWrapped){
+    var wrappedGridSync=function(){
+      gridSyncDepth++;
+      try { return originalGridSync.apply(this,arguments); }
+      finally { gridSyncDepth=Math.max(0,gridSyncDepth-1); }
+    };
+    wrappedGridSync.__qcardUsageWrapped=true;
+    window.saveCurrentGridData=wrappedGridSync;
+  }
   var originalSave=window.saveScenarios;
   if(typeof originalSave==='function' && !originalSave.__qcardUsageWrapped){
     var wrapped=function(){
       var result=originalSave.apply(this,arguments);
-      if(receiveDepth===0) record('save');
+      if(receiveDepth===0 && gridSyncDepth===0) record('save');
       return result;
     };
     wrapped.__qcardUsageWrapped=true;
