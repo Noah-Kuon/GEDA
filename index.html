@@ -5087,6 +5087,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .grid-item :is(.title-input,.content-textarea):is(:focus,:focus-visible),
 .grid-item :is(input,textarea):focus-visible{outline:none!important;box-shadow:0 0 0 1px var(--q-focus-line)!important;background-color:var(--q-focus-tint);border-radius:4px}
 .mob-editable:focus,.mob-editable:focus-visible{outline:none!important;box-shadow:0 0 0 1px var(--q-focus-line)!important;background:var(--q-focus-tint)}
+/* Card action zones (PC): card-level actions top-right, image-level actions top-left, field-level clear stays in its field */
+@media(min-width:641px){
+  body .qcard-card-trash-action{right:26px;top:4px;width:22px;height:22px;font-size:13px}
+  body .qcard-card-trash-action{background:var(--surface2);border-color:var(--border2);color:var(--text-muted)}
+  body .qcard-card-trash-action:hover{background:rgba(226,101,122,.14);border-color:var(--danger);color:var(--danger)}
+  body .grid-item.has-media .qcard-card-trash-action{background:rgba(8,12,20,.72);border-color:rgba(255,255,255,.28);color:#fff}
+  body .grid-item.has-media .qcard-card-trash-action:hover{background:rgba(226,101,122,.55);border-color:#fff;color:#fff}
+  body .card-media-remove{top:6px;right:auto;left:32px;width:20px;height:20px;font-size:.62rem}
+  body .field-row.title-row .field-clear-btn{top:2px}
+}
 </style>
 <style id="qcard-unified-settings-v2">
 /* QCARD settings v2: one dialog for every viewport. Existing controls are moved into it, never copied. */
