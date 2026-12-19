@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geodesic Fig-Planet Dynamic SVG & GIF Studio</title>
+  <!-- 外部ライブラリは使わない（Qcardと同じオリジンで動くため、第三者のスクリプトを読み込まない）。
+       Tailwind は使用クラスだけを静的CSSにコンパイルして埋め込み、gif.js とそのワーカーは、このファイルに同梱している。 -->
+  <style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-3{bottom:.75rem}.bottom-5{bottom:1.25rem}.left-3{left:.75rem}.right-3{right:.75rem}.right-5{right:1.25rem}.top-0{top:0}.top-16{top:4rem}.top-3{top:.75rem}.z-10{z-index:10}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1/1}.h-1\.5{height:.375rem}.h-12{height:3rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[112px\]{height:112px}.h-auto{height:auto}.h-full{height:100%}.min-h-\[260px\]{min-height:260px}.min-h-screen{min-height:100vh}.w-0{width:0}.w-1\.5{width:.375rem}.w-12{width:3rem}.w-28{width:7rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[112px\]{width:112px}.w-\[132px\]{width:132px}.w-full{width:100%}.w-px{width:1px}.max-w-6xl{max-width:72rem}.max-w-\[280px\]{max-width:280px}.max-w-\[460px\]{max-width:460px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.translate-y-20{--tw-translate-y:5rem}.translate-y-20,.translate-y-\[-12px\]{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-\[-12px\]{--tw-translate-y:-12px}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-0{border-width:0}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-dashed{border-style:dashed}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.border-cyan-500\/30{border-color:rgba(6,182,212,.3)}.border-cyan-500\/60{border-color:rgba(6,182,212,.6)}.border-cyan-800\/40{border-color:rgba(21,94,117,.4)}.border-emerald-400\/30{border-color:rgba(52,211,153,.3)}.border-emerald-500\/20{border-color:rgba(16,185,129,.2)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-fuchsia-400\/30{border-color:rgba(232,121,249,.3)}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.border-purple-500\/30{border-color:rgba(168,85,247,.3)}.border-purple-500\/40{border-color:rgba(168,85,247,.4)}.border-purple-500\/60{border-color:rgba(168,85,247,.6)}.border-zinc-300{--tw-border-opacity:1;border-color:rgb(212 212 216/var(--tw-border-opacity,1))}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70/var(--tw-border-opacity,1))}.border-zinc-800{--tw-border-opacity:1;border-color:rgb(39 39 42/var(--tw-border-opacity,1))}.border-zinc-800\/80{border-color:rgba(39,39,42,.8)}.border-zinc-800\/90{border-color:rgba(39,39,42,.9)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-black\/30{background-color:rgba(0,0,0,.3)}.bg-cyan-500\/15{background-color:rgba(6,182,212,.15)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-cyan-950\/25{background-color:rgba(8,51,68,.25)}.bg-cyan-950\/30{background-color:rgba(8,51,68,.3)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-purple-500\/15{background-color:rgba(168,85,247,.15)}.bg-purple-500\/20{background-color:rgba(168,85,247,.2)}.bg-transparent{background-color:transparent}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-zinc-700\/60{background-color:rgba(63,63,70,.6)}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42/var(--tw-bg-opacity,1))}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27/var(--tw-bg-opacity,1))}.bg-zinc-900\/70{background-color:rgba(24,24,27,.7)}.bg-zinc-900\/90{background-color:rgba(24,24,27,.9)}.bg-zinc-950{--tw-bg-opacity:1;background-color:rgb(9 9 11/var(--tw-bg-opacity,1))}.bg-zinc-950\/60{background-color:rgba(9,9,11,.6)}.bg-zinc-950\/75{background-color:rgba(9,9,11,.75)}.bg-zinc-950\/80{background-color:rgba(9,9,11,.8)}.bg-zinc-950\/85{background-color:rgba(9,9,11,.85)}.bg-zinc-950\/90{background-color:rgba(9,9,11,.9)}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right,var(--tw-gradient-stops))}.from-cyan-600{--tw-gradient-from:#0891b2 var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,145,178,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgba(5,150,105,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-fuchsia-600\/80{--tw-gradient-from:rgba(192,38,211,.8) var(--tw-gradient-from-position);--tw-gradient-to:rgba(192,38,211,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-purple-500{--tw-gradient-from:#a855f7 var(--tw-gradient-from-position);--tw-gradient-to:rgba(168,85,247,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-purple-600{--tw-gradient-from:#9333ea var(--tw-gradient-from-position);--tw-gradient-to:rgba(147,51,234,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-teal-600{--tw-gradient-to:rgba(13,148,136,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#0d9488 var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-cyan-600{--tw-gradient-to:#0891b2 var(--tw-gradient-to-position)}.to-indigo-600\/80{--tw-gradient-to:rgba(79,70,229,.8) var(--tw-gradient-to-position)}.to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.p-0{padding:0}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pl-2\.5{padding-left:.625rem}.pt-1{padding-top:.25rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-300\/90{color:rgba(103,232,249,.9)}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-zinc-100{--tw-text-opacity:1;color:rgb(244 244 245/var(--tw-text-opacity,1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231/var(--tw-text-opacity,1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216/var(--tw-text-opacity,1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170/var(--tw-text-opacity,1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-zinc-500::-moz-placeholder{--tw-placeholder-opacity:1;color:rgb(113 113 122/var(--tw-placeholder-opacity,1))}.placeholder-zinc-500::placeholder{--tw-placeholder-opacity:1;color:rgb(113 113 122/var(--tw-placeholder-opacity,1))}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.shadow-black\/60{--tw-shadow-color:rgba(0,0,0,.6);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-600\/20{--tw-shadow-color:rgba(8,145,178,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/20{--tw-shadow-color:rgba(5,150,105,.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/25{--tw-shadow-color:rgba(5,150,105,.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-purple-500\/20{--tw-shadow-color:rgba(168,85,247,.2);--tw-shadow:var(--tw-shadow-colored)}.outline{outline-style:solid}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-md{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-colors{transition-duration:.15s}.duration-300{transition-duration:.3s}.selection\:bg-purple-500 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.selection\:bg-purple-500 ::selection{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-purple-500::-moz-selection{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.selection\:bg-purple-500::selection{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:border-cyan-500\/70:hover{border-color:rgba(6,182,212,.7)}.hover\:border-zinc-700:hover{--tw-border-opacity:1;border-color:rgb(63 63 70/var(--tw-border-opacity,1))}.hover\:bg-cyan-500:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.hover\:bg-cyan-950\/15:hover{background-color:rgba(8,51,68,.15)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70/var(--tw-bg-opacity,1))}.hover\:bg-zinc-800:hover{--tw-bg-opacity:1;background-color:rgb(39 39 42/var(--tw-bg-opacity,1))}.hover\:from-cyan-500:hover{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgba(6,182,212,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.hover\:from-emerald-500:hover{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgba(16,185,129,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.hover\:from-fuchsia-500:hover{--tw-gradient-from:#d946ef var(--tw-gradient-from-position);--tw-gradient-to:rgba(217,70,239,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.hover\:via-teal-500:hover{--tw-gradient-to:rgba(20,184,166,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#14b8a6 var(--tw-gradient-via-position),var(--tw-gradient-to)}.hover\:to-cyan-500:hover{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.hover\:to-indigo-500:hover{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.hover\:to-purple-500:hover{--tw-gradient-to:#a855f7 var(--tw-gradient-to-position)}.hover\:text-zinc-200:hover{--tw-text-opacity:1;color:rgb(228 228 231/var(--tw-text-opacity,1))}.focus\:border-purple-500:focus{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width:640px){.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-8{gap:2rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:1024px){.lg\:sticky{position:sticky}.lg\:top-20{top:5rem}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}
+  </style>
+  <script>
+// gif.js 0.2.0 - https://github.com/jnordberg/gif.js
+(function(f){if(typeof exports==="object"&&typeof module!=="undefined"){module.exports=f()}else if(typeof define==="function"&&define.amd){define([],f)}else{var g;if(typeof window!=="undefined"){g=window}else if(typeof global!=="undefined"){g=global}else if(typeof self!=="undefined"){g=self}else{g=this}g.GIF=f()}})(function(){var define,module,exports;return function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s}({1:[function(require,module,exports){function EventEmitter(){this._events=this._events||{};this._maxListeners=this._maxListeners||undefined}module.exports=EventEmitter;EventEmitter.EventEmitter=EventEmitter;EventEmitter.prototype._events=undefined;EventEmitter.prototype._maxListeners=undefined;EventEmitter.defaultMaxListeners=10;EventEmitter.prototype.setMaxListeners=function(n){if(!isNumber(n)||n<0||isNaN(n))throw TypeError("n must be a positive number");this._maxListeners=n;return this};EventEmitter.prototype.emit=function(type){var er,handler,len,args,i,listeners;if(!this._events)this._events={};if(type==="error"){if(!this._events.error||isObject(this._events.error)&&!this._events.error.length){er=arguments[1];if(er instanceof Error){throw er}else{var err=new Error('Uncaught, unspecified "error" event. ('+er+")");err.context=er;throw err}}}handler=this._events[type];if(isUndefined(handler))return false;if(isFunction(handler)){switch(arguments.length){case 1:handler.call(this);break;case 2:handler.call(this,arguments[1]);break;case 3:handler.call(this,arguments[1],arguments[2]);break;default:args=Array.prototype.slice.call(arguments,1);handler.apply(this,args)}}else if(isObject(handler)){args=Array.prototype.slice.call(arguments,1);listeners=handler.slice();len=listeners.length;for(i=0;i<len;i++)listeners[i].apply(this,args)}return true};EventEmitter.prototype.addListener=function(type,listener){var m;if(!isFunction(listener))throw TypeError("listener must be a function");if(!this._events)this._events={};if(this._events.newListener)this.emit("newListener",type,isFunction(listener.listener)?listener.listener:listener);if(!this._events[type])this._events[type]=listener;else if(isObject(this._events[type]))this._events[type].push(listener);else this._events[type]=[this._events[type],listener];if(isObject(this._events[type])&&!this._events[type].warned){if(!isUndefined(this._maxListeners)){m=this._maxListeners}else{m=EventEmitter.defaultMaxListeners}if(m&&m>0&&this._events[type].length>m){this._events[type].warned=true;console.error("(node) warning: possible EventEmitter memory "+"leak detected. %d listeners added. "+"Use emitter.setMaxListeners() to increase limit.",this._events[type].length);if(typeof console.trace==="function"){console.trace()}}}return this};EventEmitter.prototype.on=EventEmitter.prototype.addListener;EventEmitter.prototype.once=function(type,listener){if(!isFunction(listener))throw TypeError("listener must be a function");var fired=false;function g(){this.removeListener(type,g);if(!fired){fired=true;listener.apply(this,arguments)}}g.listener=listener;this.on(type,g);return this};EventEmitter.prototype.removeListener=function(type,listener){var list,position,length,i;if(!isFunction(listener))throw TypeError("listener must be a function");if(!this._events||!this._events[type])return this;list=this._events[type];length=list.length;position=-1;if(list===listener||isFunction(list.listener)&&list.listener===listener){delete this._events[type];if(this._events.removeListener)this.emit("removeListener",type,listener)}else if(isObject(list)){for(i=length;i-- >0;){if(list[i]===listener||list[i].listener&&list[i].listener===listener){position=i;break}}if(position<0)return this;if(list.length===1){list.length=0;delete this._events[type]}else{list.splice(position,1)}if(this._events.removeListener)this.emit("removeListener",type,listener)}return this};EventEmitter.prototype.removeAllListeners=function(type){var key,listeners;if(!this._events)return this;if(!this._events.removeListener){if(arguments.length===0)this._events={};else if(this._events[type])delete this._events[type];return this}if(arguments.length===0){for(key in this._events){if(key==="removeListener")continue;this.removeAllListeners(key)}this.removeAllListeners("removeListener");this._events={};return this}listeners=this._events[type];if(isFunction(listeners)){this.removeListener(type,listeners)}else if(listeners){while(listeners.length)this.removeListener(type,listeners[listeners.length-1])}delete this._events[type];return this};EventEmitter.prototype.listeners=function(type){var ret;if(!this._events||!this._events[type])ret=[];else if(isFunction(this._events[type]))ret=[this._events[type]];else ret=this._events[type].slice();return ret};EventEmitter.prototype.listenerCount=function(type){if(this._events){var evlistener=this._events[type];if(isFunction(evlistener))return 1;else if(evlistener)return evlistener.length}return 0};EventEmitter.listenerCount=function(emitter,type){return emitter.listenerCount(type)};function isFunction(arg){return typeof arg==="function"}function isNumber(arg){return typeof arg==="number"}function isObject(arg){return typeof arg==="object"&&arg!==null}function isUndefined(arg){return arg===void 0}},{}],2:[function(require,module,exports){var UA,browser,mode,platform,ua;ua=navigator.userAgent.toLowerCase();platform=navigator.platform.toLowerCase();UA=ua.match(/(opera|ie|firefox|chrome|version)[\s\/:]([\w\d\.]+)?.*?(safari|version[\s\/:]([\w\d\.]+)|$)/)||[null,"unknown",0];mode=UA[1]==="ie"&&document.documentMode;browser={name:UA[1]==="version"?UA[3]:UA[1],version:mode||parseFloat(UA[1]==="opera"&&UA[4]?UA[4]:UA[2]),platform:{name:ua.match(/ip(?:ad|od|hone)/)?"ios":(ua.match(/(?:webos|android)/)||platform.match(/mac|win|linux/)||["other"])[0]}};browser[browser.name]=true;browser[browser.name+parseInt(browser.version,10)]=true;browser.platform[browser.platform.name]=true;module.exports=browser},{}],3:[function(require,module,exports){var EventEmitter,GIF,browser,extend=function(child,parent){for(var key in parent){if(hasProp.call(parent,key))child[key]=parent[key]}function ctor(){this.constructor=child}ctor.prototype=parent.prototype;child.prototype=new ctor;child.__super__=parent.prototype;return child},hasProp={}.hasOwnProperty,indexOf=[].indexOf||function(item){for(var i=0,l=this.length;i<l;i++){if(i in this&&this[i]===item)return i}return-1},slice=[].slice;EventEmitter=require("events").EventEmitter;browser=require("./browser.coffee");GIF=function(superClass){var defaults,frameDefaults;extend(GIF,superClass);defaults={workerScript:"gif.worker.js",workers:2,repeat:0,background:"#fff",quality:10,width:null,height:null,transparent:null,debug:false,dither:false};frameDefaults={delay:500,copy:false};function GIF(options){var base,key,value;this.running=false;this.options={};this.frames=[];this.freeWorkers=[];this.activeWorkers=[];this.setOptions(options);for(key in defaults){value=defaults[key];if((base=this.options)[key]==null){base[key]=value}}}GIF.prototype.setOption=function(key,value){this.options[key]=value;if(this._canvas!=null&&(key==="width"||key==="height")){return this._canvas[key]=value}};GIF.prototype.setOptions=function(options){var key,results,value;results=[];for(key in options){if(!hasProp.call(options,key))continue;value=options[key];results.push(this.setOption(key,value))}return results};GIF.prototype.addFrame=function(image,options){var frame,key;if(options==null){options={}}frame={};frame.transparent=this.options.transparent;for(key in frameDefaults){frame[key]=options[key]||frameDefaults[key]}if(this.options.width==null){this.setOption("width",image.width)}if(this.options.height==null){this.setOption("height",image.height)}if(typeof ImageData!=="undefined"&&ImageData!==null&&image instanceof ImageData){frame.data=image.data}else if(typeof CanvasRenderingContext2D!=="undefined"&&CanvasRenderingContext2D!==null&&image instanceof CanvasRenderingContext2D||typeof WebGLRenderingContext!=="undefined"&&WebGLRenderingContext!==null&&image instanceof WebGLRenderingContext){if(options.copy){frame.data=this.getContextData(image)}else{frame.context=image}}else if(image.childNodes!=null){if(options.copy){frame.data=this.getImageData(image)}else{frame.image=image}}else{throw new Error("Invalid image")}return this.frames.push(frame)};GIF.prototype.render=function(){var i,j,numWorkers,ref;if(this.running){throw new Error("Already running")}if(this.options.width==null||this.options.height==null){throw new Error("Width and height must be set prior to rendering")}this.running=true;this.nextFrame=0;this.finishedFrames=0;this.imageParts=function(){var j,ref,results;results=[];for(i=j=0,ref=this.frames.length;0<=ref?j<ref:j>ref;i=0<=ref?++j:--j){results.push(null)}return results}.call(this);numWorkers=this.spawnWorkers();if(this.options.globalPalette===true){this.renderNextFrame()}else{for(i=j=0,ref=numWorkers;0<=ref?j<ref:j>ref;i=0<=ref?++j:--j){this.renderNextFrame()}}this.emit("start");return this.emit("progress",0)};GIF.prototype.abort=function(){var worker;while(true){worker=this.activeWorkers.shift();if(worker==null){break}this.log("killing active worker");worker.terminate()}this.running=false;return this.emit("abort")};GIF.prototype.spawnWorkers=function(){var j,numWorkers,ref,results;numWorkers=Math.min(this.options.workers,this.frames.length);(function(){results=[];for(var j=ref=this.freeWorkers.length;ref<=numWorkers?j<numWorkers:j>numWorkers;ref<=numWorkers?j++:j--){results.push(j)}return results}).apply(this).forEach(function(_this){return function(i){var worker;_this.log("spawning worker "+i);worker=new Worker(_this.options.workerScript);worker.onmessage=function(event){_this.activeWorkers.splice(_this.activeWorkers.indexOf(worker),1);_this.freeWorkers.push(worker);return _this.frameFinished(event.data)};return _this.freeWorkers.push(worker)}}(this));return numWorkers};GIF.prototype.frameFinished=function(frame){var i,j,ref;this.log("frame "+frame.index+" finished - "+this.activeWorkers.length+" active");this.finishedFrames++;this.emit("progress",this.finishedFrames/this.frames.length);this.imageParts[frame.index]=frame;if(this.options.globalPalette===true){this.options.globalPalette=frame.globalPalette;this.log("global palette analyzed");if(this.frames.length>2){for(i=j=1,ref=this.freeWorkers.length;1<=ref?j<ref:j>ref;i=1<=ref?++j:--j){this.renderNextFrame()}}}if(indexOf.call(this.imageParts,null)>=0){return this.renderNextFrame()}else{return this.finishRendering()}};GIF.prototype.finishRendering=function(){var data,frame,i,image,j,k,l,len,len1,len2,len3,offset,page,ref,ref1,ref2;len=0;ref=this.imageParts;for(j=0,len1=ref.length;j<len1;j++){frame=ref[j];len+=(frame.data.length-1)*frame.pageSize+frame.cursor}len+=frame.pageSize-frame.cursor;this.log("rendering finished - filesize "+Math.round(len/1e3)+"kb");data=new Uint8Array(len);offset=0;ref1=this.imageParts;for(k=0,len2=ref1.length;k<len2;k++){frame=ref1[k];ref2=frame.data;for(i=l=0,len3=ref2.length;l<len3;i=++l){page=ref2[i];data.set(page,offset);if(i===frame.data.length-1){offset+=frame.cursor}else{offset+=frame.pageSize}}}image=new Blob([data],{type:"image/gif"});return this.emit("finished",image,data)};GIF.prototype.renderNextFrame=function(){var frame,task,worker;if(this.freeWorkers.length===0){throw new Error("No free workers")}if(this.nextFrame>=this.frames.length){return}frame=this.frames[this.nextFrame++];worker=this.freeWorkers.shift();task=this.getTask(frame);this.log("starting frame "+(task.index+1)+" of "+this.frames.length);this.activeWorkers.push(worker);return worker.postMessage(task)};GIF.prototype.getContextData=function(ctx){return ctx.getImageData(0,0,this.options.width,this.options.height).data};GIF.prototype.getImageData=function(image){var ctx;if(this._canvas==null){this._canvas=document.createElement("canvas");this._canvas.width=this.options.width;this._canvas.height=this.options.height}ctx=this._canvas.getContext("2d");ctx.setFill=this.options.background;ctx.fillRect(0,0,this.options.width,this.options.height);ctx.drawImage(image,0,0);return this.getContextData(ctx)};GIF.prototype.getTask=function(frame){var index,task;index=this.frames.indexOf(frame);task={index:index,last:index===this.frames.length-1,delay:frame.delay,transparent:frame.transparent,width:this.options.width,height:this.options.height,quality:this.options.quality,dither:this.options.dither,globalPalette:this.options.globalPalette,repeat:this.options.repeat,canTransfer:browser.name==="chrome"};if(frame.data!=null){task.data=frame.data}else if(frame.context!=null){task.data=this.getContextData(frame.context)}else if(frame.image!=null){task.data=this.getImageData(frame.image)}else{throw new Error("Invalid frame")}return task};GIF.prototype.log=function(){var args;args=1<=arguments.length?slice.call(arguments,0):[];if(!this.options.debug){return}return console.log.apply(console,args)};return GIF}(EventEmitter);module.exports=GIF},{"./browser.coffee":2,events:1}]},{},[3])(3)});
+
+
+  </script>
+  <script type="text/plain" id="gif-worker-src">
+// gif.worker.js 0.2.0 - https://github.com/jnordberg/gif.js
+(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){var NeuQuant=require("./TypedNeuQuant.js");var LZWEncoder=require("./LZWEncoder.js");function ByteArray(){this.page=-1;this.pages=[];this.newPage()}ByteArray.pageSize=4096;ByteArray.charMap={};for(var i=0;i<256;i++)ByteArray.charMap[i]=String.fromCharCode(i);ByteArray.prototype.newPage=function(){this.pages[++this.page]=new Uint8Array(ByteArray.pageSize);this.cursor=0};ByteArray.prototype.getData=function(){var rv="";for(var p=0;p<this.pages.length;p++){for(var i=0;i<ByteArray.pageSize;i++){rv+=ByteArray.charMap[this.pages[p][i]]}}return rv};ByteArray.prototype.writeByte=function(val){if(this.cursor>=ByteArray.pageSize)this.newPage();this.pages[this.page][this.cursor++]=val};ByteArray.prototype.writeUTFBytes=function(string){for(var l=string.length,i=0;i<l;i++)this.writeByte(string.charCodeAt(i))};ByteArray.prototype.writeBytes=function(array,offset,length){for(var l=length||array.length,i=offset||0;i<l;i++)this.writeByte(array[i])};function GIFEncoder(width,height){this.width=~~width;this.height=~~height;this.transparent=null;this.transIndex=0;this.repeat=-1;this.delay=0;this.image=null;this.pixels=null;this.indexedPixels=null;this.colorDepth=null;this.colorTab=null;this.neuQuant=null;this.usedEntry=new Array;this.palSize=7;this.dispose=-1;this.firstFrame=true;this.sample=10;this.dither=false;this.globalPalette=false;this.out=new ByteArray}GIFEncoder.prototype.setDelay=function(milliseconds){this.delay=Math.round(milliseconds/10)};GIFEncoder.prototype.setFrameRate=function(fps){this.delay=Math.round(100/fps)};GIFEncoder.prototype.setDispose=function(disposalCode){if(disposalCode>=0)this.dispose=disposalCode};GIFEncoder.prototype.setRepeat=function(repeat){this.repeat=repeat};GIFEncoder.prototype.setTransparent=function(color){this.transparent=color};GIFEncoder.prototype.addFrame=function(imageData){this.image=imageData;this.colorTab=this.globalPalette&&this.globalPalette.slice?this.globalPalette:null;this.getImagePixels();this.analyzePixels();if(this.globalPalette===true)this.globalPalette=this.colorTab;if(this.firstFrame){this.writeLSD();this.writePalette();if(this.repeat>=0){this.writeNetscapeExt()}}this.writeGraphicCtrlExt();this.writeImageDesc();if(!this.firstFrame&&!this.globalPalette)this.writePalette();this.writePixels();this.firstFrame=false};GIFEncoder.prototype.finish=function(){this.out.writeByte(59)};GIFEncoder.prototype.setQuality=function(quality){if(quality<1)quality=1;this.sample=quality};GIFEncoder.prototype.setDither=function(dither){if(dither===true)dither="FloydSteinberg";this.dither=dither};GIFEncoder.prototype.setGlobalPalette=function(palette){this.globalPalette=palette};GIFEncoder.prototype.getGlobalPalette=function(){return this.globalPalette&&this.globalPalette.slice&&this.globalPalette.slice(0)||this.globalPalette};GIFEncoder.prototype.writeHeader=function(){this.out.writeUTFBytes("GIF89a")};GIFEncoder.prototype.analyzePixels=function(){if(!this.colorTab){this.neuQuant=new NeuQuant(this.pixels,this.sample);this.neuQuant.buildColormap();this.colorTab=this.neuQuant.getColormap()}if(this.dither){this.ditherPixels(this.dither.replace("-serpentine",""),this.dither.match(/-serpentine/)!==null)}else{this.indexPixels()}this.pixels=null;this.colorDepth=8;this.palSize=7;if(this.transparent!==null){this.transIndex=this.findClosest(this.transparent,true)}};GIFEncoder.prototype.indexPixels=function(imgq){var nPix=this.pixels.length/3;this.indexedPixels=new Uint8Array(nPix);var k=0;for(var j=0;j<nPix;j++){var index=this.findClosestRGB(this.pixels[k++]&255,this.pixels[k++]&255,this.pixels[k++]&255);this.usedEntry[index]=true;this.indexedPixels[j]=index}};GIFEncoder.prototype.ditherPixels=function(kernel,serpentine){var kernels={FalseFloydSteinberg:[[3/8,1,0],[3/8,0,1],[2/8,1,1]],FloydSteinberg:[[7/16,1,0],[3/16,-1,1],[5/16,0,1],[1/16,1,1]],Stucki:[[8/42,1,0],[4/42,2,0],[2/42,-2,1],[4/42,-1,1],[8/42,0,1],[4/42,1,1],[2/42,2,1],[1/42,-2,2],[2/42,-1,2],[4/42,0,2],[2/42,1,2],[1/42,2,2]],Atkinson:[[1/8,1,0],[1/8,2,0],[1/8,-1,1],[1/8,0,1],[1/8,1,1],[1/8,0,2]]};if(!kernel||!kernels[kernel]){throw"Unknown dithering kernel: "+kernel}var ds=kernels[kernel];var index=0,height=this.height,width=this.width,data=this.pixels;var direction=serpentine?-1:1;this.indexedPixels=new Uint8Array(this.pixels.length/3);for(var y=0;y<height;y++){if(serpentine)direction=direction*-1;for(var x=direction==1?0:width-1,xend=direction==1?width:0;x!==xend;x+=direction){index=y*width+x;var idx=index*3;var r1=data[idx];var g1=data[idx+1];var b1=data[idx+2];idx=this.findClosestRGB(r1,g1,b1);this.usedEntry[idx]=true;this.indexedPixels[index]=idx;idx*=3;var r2=this.colorTab[idx];var g2=this.colorTab[idx+1];var b2=this.colorTab[idx+2];var er=r1-r2;var eg=g1-g2;var eb=b1-b2;for(var i=direction==1?0:ds.length-1,end=direction==1?ds.length:0;i!==end;i+=direction){var x1=ds[i][1];var y1=ds[i][2];if(x1+x>=0&&x1+x<width&&y1+y>=0&&y1+y<height){var d=ds[i][0];idx=index+x1+y1*width;idx*=3;data[idx]=Math.max(0,Math.min(255,data[idx]+er*d));data[idx+1]=Math.max(0,Math.min(255,data[idx+1]+eg*d));data[idx+2]=Math.max(0,Math.min(255,data[idx+2]+eb*d))}}}}};GIFEncoder.prototype.findClosest=function(c,used){return this.findClosestRGB((c&16711680)>>16,(c&65280)>>8,c&255,used)};GIFEncoder.prototype.findClosestRGB=function(r,g,b,used){if(this.colorTab===null)return-1;if(this.neuQuant&&!used){return this.neuQuant.lookupRGB(r,g,b)}var c=b|g<<8|r<<16;var minpos=0;var dmin=256*256*256;var len=this.colorTab.length;for(var i=0,index=0;i<len;index++){var dr=r-(this.colorTab[i++]&255);var dg=g-(this.colorTab[i++]&255);var db=b-(this.colorTab[i++]&255);var d=dr*dr+dg*dg+db*db;if((!used||this.usedEntry[index])&&d<dmin){dmin=d;minpos=index}}return minpos};GIFEncoder.prototype.getImagePixels=function(){var w=this.width;var h=this.height;this.pixels=new Uint8Array(w*h*3);var data=this.image;var srcPos=0;var count=0;for(var i=0;i<h;i++){for(var j=0;j<w;j++){this.pixels[count++]=data[srcPos++];this.pixels[count++]=data[srcPos++];this.pixels[count++]=data[srcPos++];srcPos++}}};GIFEncoder.prototype.writeGraphicCtrlExt=function(){this.out.writeByte(33);this.out.writeByte(249);this.out.writeByte(4);var transp,disp;if(this.transparent===null){transp=0;disp=0}else{transp=1;disp=2}if(this.dispose>=0){disp=dispose&7}disp<<=2;this.out.writeByte(0|disp|0|transp);this.writeShort(this.delay);this.out.writeByte(this.transIndex);this.out.writeByte(0)};GIFEncoder.prototype.writeImageDesc=function(){this.out.writeByte(44);this.writeShort(0);this.writeShort(0);this.writeShort(this.width);this.writeShort(this.height);if(this.firstFrame||this.globalPalette){this.out.writeByte(0)}else{this.out.writeByte(128|0|0|0|this.palSize)}};GIFEncoder.prototype.writeLSD=function(){this.writeShort(this.width);this.writeShort(this.height);this.out.writeByte(128|112|0|this.palSize);this.out.writeByte(0);this.out.writeByte(0)};GIFEncoder.prototype.writeNetscapeExt=function(){this.out.writeByte(33);this.out.writeByte(255);this.out.writeByte(11);this.out.writeUTFBytes("NETSCAPE2.0");this.out.writeByte(3);this.out.writeByte(1);this.writeShort(this.repeat);this.out.writeByte(0)};GIFEncoder.prototype.writePalette=function(){this.out.writeBytes(this.colorTab);var n=3*256-this.colorTab.length;for(var i=0;i<n;i++)this.out.writeByte(0)};GIFEncoder.prototype.writeShort=function(pValue){this.out.writeByte(pValue&255);this.out.writeByte(pValue>>8&255)};GIFEncoder.prototype.writePixels=function(){var enc=new LZWEncoder(this.width,this.height,this.indexedPixels,this.colorDepth);enc.encode(this.out)};GIFEncoder.prototype.stream=function(){return this.out};module.exports=GIFEncoder},{"./LZWEncoder.js":2,"./TypedNeuQuant.js":3}],2:[function(require,module,exports){var EOF=-1;var BITS=12;var HSIZE=5003;var masks=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function LZWEncoder(width,height,pixels,colorDepth){var initCodeSize=Math.max(2,colorDepth);var accum=new Uint8Array(256);var htab=new Int32Array(HSIZE);var codetab=new Int32Array(HSIZE);var cur_accum,cur_bits=0;var a_count;var free_ent=0;var maxcode;var clear_flg=false;var g_init_bits,ClearCode,EOFCode;function char_out(c,outs){accum[a_count++]=c;if(a_count>=254)flush_char(outs)}function cl_block(outs){cl_hash(HSIZE);free_ent=ClearCode+2;clear_flg=true;output(ClearCode,outs)}function cl_hash(hsize){for(var i=0;i<hsize;++i)htab[i]=-1}function compress(init_bits,outs){var fcode,c,i,ent,disp,hsize_reg,hshift;g_init_bits=init_bits;clear_flg=false;n_bits=g_init_bits;maxcode=MAXCODE(n_bits);ClearCode=1<<init_bits-1;EOFCode=ClearCode+1;free_ent=ClearCode+2;a_count=0;ent=nextPixel();hshift=0;for(fcode=HSIZE;fcode<65536;fcode*=2)++hshift;hshift=8-hshift;hsize_reg=HSIZE;cl_hash(hsize_reg);output(ClearCode,outs);outer_loop:while((c=nextPixel())!=EOF){fcode=(c<<BITS)+ent;i=c<<hshift^ent;if(htab[i]===fcode){ent=codetab[i];continue}else if(htab[i]>=0){disp=hsize_reg-i;if(i===0)disp=1;do{if((i-=disp)<0)i+=hsize_reg;if(htab[i]===fcode){ent=codetab[i];continue outer_loop}}while(htab[i]>=0)}output(ent,outs);ent=c;if(free_ent<1<<BITS){codetab[i]=free_ent++;htab[i]=fcode}else{cl_block(outs)}}output(ent,outs);output(EOFCode,outs)}function encode(outs){outs.writeByte(initCodeSize);remaining=width*height;curPixel=0;compress(initCodeSize+1,outs);outs.writeByte(0)}function flush_char(outs){if(a_count>0){outs.writeByte(a_count);outs.writeBytes(accum,0,a_count);a_count=0}}function MAXCODE(n_bits){return(1<<n_bits)-1}function nextPixel(){if(remaining===0)return EOF;--remaining;var pix=pixels[curPixel++];return pix&255}function output(code,outs){cur_accum&=masks[cur_bits];if(cur_bits>0)cur_accum|=code<<cur_bits;else cur_accum=code;cur_bits+=n_bits;while(cur_bits>=8){char_out(cur_accum&255,outs);cur_accum>>=8;cur_bits-=8}if(free_ent>maxcode||clear_flg){if(clear_flg){maxcode=MAXCODE(n_bits=g_init_bits);clear_flg=false}else{++n_bits;if(n_bits==BITS)maxcode=1<<BITS;else maxcode=MAXCODE(n_bits)}}if(code==EOFCode){while(cur_bits>0){char_out(cur_accum&255,outs);cur_accum>>=8;cur_bits-=8}flush_char(outs)}}this.encode=encode}module.exports=LZWEncoder},{}],3:[function(require,module,exports){var ncycles=100;var netsize=256;var maxnetpos=netsize-1;var netbiasshift=4;var intbiasshift=16;var intbias=1<<intbiasshift;var gammashift=10;var gamma=1<<gammashift;var betashift=10;var beta=intbias>>betashift;var betagamma=intbias<<gammashift-betashift;var initrad=netsize>>3;var radiusbiasshift=6;var radiusbias=1<<radiusbiasshift;var initradius=initrad*radiusbias;var radiusdec=30;var alphabiasshift=10;var initalpha=1<<alphabiasshift;var alphadec;var radbiasshift=8;var radbias=1<<radbiasshift;var alpharadbshift=alphabiasshift+radbiasshift;var alpharadbias=1<<alpharadbshift;var prime1=499;var prime2=491;var prime3=487;var prime4=503;var minpicturebytes=3*prime4;function NeuQuant(pixels,samplefac){var network;var netindex;var bias;var freq;var radpower;function init(){network=[];netindex=new Int32Array(256);bias=new Int32Array(netsize);freq=new Int32Array(netsize);radpower=new Int32Array(netsize>>3);var i,v;for(i=0;i<netsize;i++){v=(i<<netbiasshift+8)/netsize;network[i]=new Float64Array([v,v,v,0]);freq[i]=intbias/netsize;bias[i]=0}}function unbiasnet(){for(var i=0;i<netsize;i++){network[i][0]>>=netbiasshift;network[i][1]>>=netbiasshift;network[i][2]>>=netbiasshift;network[i][3]=i}}function altersingle(alpha,i,b,g,r){network[i][0]-=alpha*(network[i][0]-b)/initalpha;network[i][1]-=alpha*(network[i][1]-g)/initalpha;network[i][2]-=alpha*(network[i][2]-r)/initalpha}function alterneigh(radius,i,b,g,r){var lo=Math.abs(i-radius);var hi=Math.min(i+radius,netsize);var j=i+1;var k=i-1;var m=1;var p,a;while(j<hi||k>lo){a=radpower[m++];if(j<hi){p=network[j++];p[0]-=a*(p[0]-b)/alpharadbias;p[1]-=a*(p[1]-g)/alpharadbias;p[2]-=a*(p[2]-r)/alpharadbias}if(k>lo){p=network[k--];p[0]-=a*(p[0]-b)/alpharadbias;p[1]-=a*(p[1]-g)/alpharadbias;p[2]-=a*(p[2]-r)/alpharadbias}}}function contest(b,g,r){var bestd=~(1<<31);var bestbiasd=bestd;var bestpos=-1;var bestbiaspos=bestpos;var i,n,dist,biasdist,betafreq;for(i=0;i<netsize;i++){n=network[i];dist=Math.abs(n[0]-b)+Math.abs(n[1]-g)+Math.abs(n[2]-r);if(dist<bestd){bestd=dist;bestpos=i}biasdist=dist-(bias[i]>>intbiasshift-netbiasshift);if(biasdist<bestbiasd){bestbiasd=biasdist;bestbiaspos=i}betafreq=freq[i]>>betashift;freq[i]-=betafreq;bias[i]+=betafreq<<gammashift}freq[bestpos]+=beta;bias[bestpos]-=betagamma;return bestbiaspos}function inxbuild(){var i,j,p,q,smallpos,smallval,previouscol=0,startpos=0;for(i=0;i<netsize;i++){p=network[i];smallpos=i;smallval=p[1];for(j=i+1;j<netsize;j++){q=network[j];if(q[1]<smallval){smallpos=j;smallval=q[1]}}q=network[smallpos];if(i!=smallpos){j=q[0];q[0]=p[0];p[0]=j;j=q[1];q[1]=p[1];p[1]=j;j=q[2];q[2]=p[2];p[2]=j;j=q[3];q[3]=p[3];p[3]=j}if(smallval!=previouscol){netindex[previouscol]=startpos+i>>1;for(j=previouscol+1;j<smallval;j++)netindex[j]=i;previouscol=smallval;startpos=i}}netindex[previouscol]=startpos+maxnetpos>>1;for(j=previouscol+1;j<256;j++)netindex[j]=maxnetpos}function inxsearch(b,g,r){var a,p,dist;var bestd=1e3;var best=-1;var i=netindex[g];var j=i-1;while(i<netsize||j>=0){if(i<netsize){p=network[i];dist=p[1]-g;if(dist>=bestd)i=netsize;else{i++;if(dist<0)dist=-dist;a=p[0]-b;if(a<0)a=-a;dist+=a;if(dist<bestd){a=p[2]-r;if(a<0)a=-a;dist+=a;if(dist<bestd){bestd=dist;best=p[3]}}}}if(j>=0){p=network[j];dist=g-p[1];if(dist>=bestd)j=-1;else{j--;if(dist<0)dist=-dist;a=p[0]-b;if(a<0)a=-a;dist+=a;if(dist<bestd){a=p[2]-r;if(a<0)a=-a;dist+=a;if(dist<bestd){bestd=dist;best=p[3]}}}}}return best}function learn(){var i;var lengthcount=pixels.length;var alphadec=30+(samplefac-1)/3;var samplepixels=lengthcount/(3*samplefac);var delta=~~(samplepixels/ncycles);var alpha=initalpha;var radius=initradius;var rad=radius>>radiusbiasshift;if(rad<=1)rad=0;for(i=0;i<rad;i++)radpower[i]=alpha*((rad*rad-i*i)*radbias/(rad*rad));var step;if(lengthcount<minpicturebytes){samplefac=1;step=3}else if(lengthcount%prime1!==0){step=3*prime1}else if(lengthcount%prime2!==0){step=3*prime2}else if(lengthcount%prime3!==0){step=3*prime3}else{step=3*prime4}var b,g,r,j;var pix=0;i=0;while(i<samplepixels){b=(pixels[pix]&255)<<netbiasshift;g=(pixels[pix+1]&255)<<netbiasshift;r=(pixels[pix+2]&255)<<netbiasshift;j=contest(b,g,r);altersingle(alpha,j,b,g,r);if(rad!==0)alterneigh(rad,j,b,g,r);pix+=step;if(pix>=lengthcount)pix-=lengthcount;i++;if(delta===0)delta=1;if(i%delta===0){alpha-=alpha/alphadec;radius-=radius/radiusdec;rad=radius>>radiusbiasshift;if(rad<=1)rad=0;for(j=0;j<rad;j++)radpower[j]=alpha*((rad*rad-j*j)*radbias/(rad*rad))}}}function buildColormap(){init();learn();unbiasnet();inxbuild()}this.buildColormap=buildColormap;function getColormap(){var map=[];var index=[];for(var i=0;i<netsize;i++)index[network[i][3]]=i;var k=0;for(var l=0;l<netsize;l++){var j=index[l];map[k++]=network[j][0];map[k++]=network[j][1];map[k++]=network[j][2]}return map}this.getColormap=getColormap;this.lookupRGB=inxsearch}module.exports=NeuQuant},{}],4:[function(require,module,exports){var GIFEncoder,renderFrame;GIFEncoder=require("./GIFEncoder.js");renderFrame=function(frame){var encoder,page,stream,transfer;encoder=new GIFEncoder(frame.width,frame.height);if(frame.index===0){encoder.writeHeader()}else{encoder.firstFrame=false}encoder.setTransparent(frame.transparent);encoder.setRepeat(frame.repeat);encoder.setDelay(frame.delay);encoder.setQuality(frame.quality);encoder.setDither(frame.dither);encoder.setGlobalPalette(frame.globalPalette);encoder.addFrame(frame.data);if(frame.last){encoder.finish()}if(frame.globalPalette===true){frame.globalPalette=encoder.getGlobalPalette()}stream=encoder.stream();frame.data=stream.pages;frame.cursor=stream.cursor;frame.pageSize=stream.constructor.pageSize;if(frame.canTransfer){transfer=function(){var i,len,ref,results;ref=frame.data;results=[];for(i=0,len=ref.length;i<len;i++){page=ref[i];results.push(page.buffer)}return results}();return self.postMessage(frame,transfer)}else{return self.postMessage(frame)}};self.onmessage=function(event){return renderFrame(event.data)}},{"./GIFEncoder.js":1}]},{},[4]);
+
+
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    /* カスタムレンジスライダー */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #27272a;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #a855f7;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: #c084fc;
+    }
+    .checkerboard {
+      background-image: linear-gradient(45deg, #18181b 25%, transparent 25%),
+                        linear-gradient(-45deg, #18181b 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, #18181b 75%),
+                        linear-gradient(-45deg, transparent 75%, #18181b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .checkerboard-light {
+      background-color: #f8fafc;
+      background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+                        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+                        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .surface-solid-dark {
+      background-color: #09090b;
+      background-image: none;
+    }
+    .surface-solid-light {
+      background-color: #ffffff;
+      background-image: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-purple-500 selection:text-white">
+
+  <!-- ヘッダー -->
+  <header class="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-purple-500/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="8"></line>
+            <line x1="21" y1="17" x2="15.5" y2="14"></line>
+            <line x1="3" y1="17" x2="8.5" y2="14"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Geodesic Fig-Planet Dynamic SVG Studio</h1>
+          <p class="text-xs text-zinc-400">ジオデシック・イチジク惑星 × 極軸ワームホール 動的ベクターSVG＆GIF生成</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="/" class="text-xs px-3 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 transition" title="Qcardへ戻る">← Qcardへ戻る</a>
+        <span id="loopBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Seamless 360° Vector Ready
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+      <!-- 左カラム: キャンバスプレビュー & SVG/GIF出力結果（デスクトップではスクロール追従固定） -->
+      <div class="lg:col-span-7 lg:sticky lg:top-20 flex flex-col gap-6 z-10">
+        <!-- リアルタイムプレビューカード -->
+        <div id="mainPreviewCard" class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-zinc-200">リアルタイム・プレビュー</span>
+              <span id="resTag" class="text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 font-mono">400×400px</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="togglePlayBtn" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition flex items-center gap-1.5">
+                <span id="playIcon">⏸</span>
+                <span id="playText">一時停止</span>
+              </button>
+              <button id="resetBtn" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition">
+                初期値に戻す
+              </button>
+            </div>
+          </div>
+
+          <!-- 配置環境（ダーク / ライト / 透過）＆ テーマ適応挙動テストバー -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 p-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800/90 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-zinc-400 mr-1">配置背景:</span>
+              <button data-surface="dark" class="surface-btn active px-2.5 py-1 rounded-lg bg-zinc-800 text-white border border-purple-500/60 font-medium transition">🌙 ダーク</button>
+              <button data-surface="light" class="surface-btn px-2.5 py-1 rounded-lg bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200 font-medium transition">☀️ ライト</button>
+              <button data-surface="transparent" class="surface-btn px-2.5 py-1 rounded-lg bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200 font-medium transition">🏁 透過</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-zinc-400">テーマ検証:</span>
+              <select id="previewThemeOverride" class="rounded-lg bg-zinc-900 border border-zinc-700 px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-purple-500">
+                <option value="auto" selected>背景に自動連動</option>
+                <option value="forceDark">ダークモード配色で検証</option>
+                <option value="forceLight">ライトモード配色で検証</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- キャンバスコンテナ -->
+          <div id="canvasContainer" class="relative w-full aspect-square max-w-[460px] mx-auto rounded-2xl overflow-hidden border border-zinc-800 surface-solid-dark flex items-center justify-center shadow-inner transition-colors duration-300">
+            <canvas id="logoCanvas" class="w-full h-full block"></canvas>
+            <!-- 実寸アイコン比較プレビュー（32px / 48px） -->
+            <div id="miniPreviewBadge" class="absolute top-3 left-3 flex items-center gap-2.5 bg-zinc-950/85 backdrop-blur px-3 py-1.5 rounded-xl border border-zinc-800/90 pointer-events-none transition-colors duration-300" title="アプリUI配置時の実寸イメージ">
+              <div class="flex flex-col items-center">
+                <canvas id="miniCanvas32" width="32" height="32" class="w-8 h-8 rounded"></canvas>
+                <span class="text-[9px] text-zinc-400 font-mono mt-0.5">32px</span>
+              </div>
+              <div class="w-px h-7 bg-zinc-700/60"></div>
+              <div class="flex flex-col items-center">
+                <canvas id="miniCanvas48" width="48" height="48" class="w-12 h-12 rounded"></canvas>
+                <span class="text-[9px] text-zinc-400 font-mono mt-0.5">48px</span>
+              </div>
+            </div>
+            <!-- ループ位相プログレスバー -->
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-zinc-400 bg-zinc-950/80 backdrop-blur px-3 py-1.5 rounded-lg border border-zinc-800/80 pointer-events-none">
+              <span>シームレス360°循環位相 (0% → 100%)</span>
+              <div class="w-28 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                <div id="loopProgress" class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 w-0"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 事前軽量化・推定ファイルサイズインジケーター -->
+          <div class="mt-4 grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-zinc-950/85 border border-zinc-800/90">
+            <div class="flex flex-col">
+              <span class="text-[10px] text-zinc-400">推定SVGファイル容量</span>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="estSvgSizeVal" class="text-sm font-bold font-mono text-emerald-400">~24 KB</span>
+                <span id="estSvgSizeBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Qcard安全圏</span>
+              </div>
+            </div>
+            <div class="flex flex-col border-l border-zinc-800 pl-2.5">
+              <span class="text-[10px] text-zinc-400">稼働アニメーション数</span>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="estAnimCountVal" class="text-sm font-bold font-mono text-cyan-400">45 個</span>
+                <span class="text-[9px] text-zinc-500">(軽量上限内)</span>
+              </div>
+            </div>
+            <div class="flex flex-col border-l border-zinc-800 pl-2.5">
+              <span class="text-[10px] text-zinc-400">描画ポリゴン総数</span>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="estPolyCountVal" class="text-sm font-bold font-mono text-purple-300">45 面</span>
+                <span id="estModeTag" class="text-[9px] text-zinc-500">3D極軸ベクター</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SVG / GIF 生成＆Qcardロゴ適用アクションバー -->
+          <div class="mt-4 flex flex-col gap-2.5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button id="generateSvgBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-purple-500/20 transition flex items-center justify-center gap-2">
+                <span>✨ 動的SVGロゴを生成 (.svg)</span>
+              </button>
+              <button id="generateGifBtn" type="button" class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <span>🎞️ GIF生成 (.gif)</span>
+              </button>
+            </div>
+
+            <!-- Qcardへロゴを送信・適用するボタン -->
+            <button id="applyLogoToQcardBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/30 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>🪐 Qcardにロゴを適用</span>
+              <span id="lastAppliedBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/30 text-emerald-100">送信済</span>
+            </button>
+          </div>
+
+          <!-- 書き出したSVGファイルの読み込み・設定復元ドロップゾーン -->
+          <div id="svgImportDropZone" class="mt-3 p-3.5 rounded-xl border border-dashed border-zinc-700 hover:border-cyan-500/70 bg-zinc-950/60 hover:bg-cyan-950/15 transition cursor-pointer flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-lg">📂</span>
+              <div>
+                <p class="text-xs font-semibold text-zinc-200">書き出したSVGから惑星を復元（ドラッグ＆ドロップ / 選択）</p>
+                <p class="text-[10px] text-zinc-400">このアプリで保存した .svg ファイルを投入すると、惑星名・配色・全スライダー設定を再現します</p>
+              </div>
+            </div>
+            <label for="svgImportFileInput" class="shrink-0 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-medium text-cyan-300 cursor-pointer transition">
+              ファイルを選択
+            </label>
+            <input id="svgImportFileInput" type="file" accept=".svg,image/svg+xml" class="hidden">
+          </div>
+
+          <!-- GIFレンダリング進捗バー -->
+          <div id="renderStatusBox" class="hidden mt-3 p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span id="renderStatusText" class="text-zinc-300">準備中...</span>
+              <span id="renderPercent" class="font-mono text-purple-400">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div id="renderProgressBar" class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 w-0 transition-all duration-150"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 生成されたSVGプレビュー＆ダウンロードカード -->
+        <div id="svgResultCard" class="hidden bg-zinc-900/90 border border-cyan-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+                <span>✨ 動的ベクターSVGロゴが完成しました</span>
+              </h2>
+              <p id="svgMetaInfo" class="text-xs text-zinc-400 mt-0.5">軽量ベクター / 無限ループ</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="copySvgCodeBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">
+                SVGコードをコピー
+              </button>
+              <a id="downloadSvgLink" download="geodesic-fig-planet-logo.svg" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-cyan-600/20 transition flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>SVGを保存 (.svg)</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 生成SVGのダーク・ライト実物切り替え検証バー -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs">
+            <span class="text-zinc-400">実物SVGテーマ表示テスト:</span>
+            <div class="flex items-center gap-1.5">
+              <button data-svg-test="dark" type="button" class="svg-test-btn active px-2.5 py-1 rounded-lg bg-zinc-800 text-white border border-cyan-500/60 font-medium">🌙 ダーク背景</button>
+              <button data-svg-test="light" type="button" class="svg-test-btn px-2.5 py-1 rounded-lg bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200 font-medium">☀️ ライト背景</button>
+              <button data-svg-test="checker" type="button" class="svg-test-btn px-2.5 py-1 rounded-lg bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200 font-medium">🏁 透過背景</button>
+            </div>
+          </div>
+
+          <div id="generatedSvgContainer" data-theme="dark" class="flex justify-center items-center surface-solid-dark rounded-xl p-6 border border-zinc-800 min-h-[260px] transition-colors duration-300">
+          </div>
+        </div>
+
+        <!-- 生成されたGIFプレビュー＆ダウンロードカード -->
+        <div id="resultCard" class="hidden bg-zinc-900/90 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                <span>✨ イチジク惑星ブラックホールGIFが完成しました</span>
+              </h2>
+              <p id="gifMetaInfo" class="text-xs text-zinc-400 mt-0.5">400×400px / 36フレーム / 無限ループ</p>
+            </div>
+            <a id="downloadLink" download="geodesic-fig-planet-logo.gif" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+              </svg>
+              <span>GIFを保存 (.gif)</span>
+            </a>
+          </div>
+          <div class="flex justify-center bg-zinc-950 rounded-xl p-4 border border-zinc-800">
+            <img id="generatedGifImg" alt="Generated Geodesic Blackhole GIF" class="max-w-[280px] w-full h-auto rounded-lg shadow-md" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 右カラム: カスタマイズコントロールパネル -->
+      <div class="lg:col-span-5 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
+        <div class="space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-100 uppercase tracking-wider mb-1">ロゴ・デザイン設定</h2>
+            <p class="text-xs text-zinc-400">すべてのパラメータは開始点と終了点が完全一致するシームレスループを維持します。</p>
+          </div>
+
+          <!-- 惑星ネーム入力欄 -->
+          <div class="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="planetNameInput" class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                <span>🪐 惑星ネーム（ロゴタイトル・保存ファイル名）</span>
+              </label>
+              <span class="text-[10px] text-zinc-500">SVGメタデータに保存</span>
+            </div>
+            <input id="planetNameInput" type="text" maxlength="48" placeholder="例: Qcard Fig-01 / Aurora Sphere" value="Fig-Planet Prime" class="w-full rounded-lg bg-zinc-900 border border-zinc-700 focus:border-purple-500 px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition">
+          </div>
+        </div>
+
+        <!-- プリセットテーマ -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-semibold text-zinc-300">カラーテーマ＆カラーピッカー</label>
+            <div class="flex items-center gap-1.5">
+              <span id="customColorBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">カスタム配色中</span>
+              <button id="randomColorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-fuchsia-600/80 to-indigo-600/80 hover:from-fuchsia-500 hover:to-indigo-500 border border-fuchsia-400/30 text-[11px] font-semibold text-white shadow-sm transition flex items-center gap-1 cursor-pointer" title="外殻・中間・極コアの3色をランダムに生成">
+                <span>🎲</span>
+                <span>ランダム配色</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-theme="figPlanet" type="button" class="theme-btn active px-2.5 py-2 rounded-xl border border-purple-500 bg-purple-500/15 text-xs font-medium text-white transition text-center">
+              🍇 イチジク惑星
+            </button>
+            <button data-theme="singularity" type="button" class="theme-btn px-2.5 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 text-xs font-medium text-zinc-300 transition text-center">
+              🌌 特異点パープル
+            </button>
+            <button data-theme="eventHorizon" type="button" class="theme-btn px-2.5 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 text-xs font-medium text-zinc-300 transition text-center">
+              🔥 降着円盤アンバー
+            </button>
+          </div>
+          <!-- カスタムカラーピッカー（外殻・中間・中心コア） -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition">
+              <span class="text-[11px] text-zinc-400">外殻色</span>
+              <div class="flex items-center gap-1.5">
+                <span id="outerColorHex" class="text-[10px] font-mono text-zinc-300 uppercase">#7e22ce</span>
+                <input id="outerColorPicker" type="color" value="#7e22ce" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0">
+              </div>
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition">
+              <span class="text-[11px] text-zinc-400">中間色</span>
+              <div class="flex items-center gap-1.5">
+                <span id="midColorHex" class="text-[10px] font-mono text-zinc-300 uppercase">#db2777</span>
+                <input id="midColorPicker" type="color" value="#db2777" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0">
+              </div>
+            </label>
+            <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition">
+              <span class="text-[11px] text-zinc-400">極コア</span>
+              <div class="flex items-center gap-1.5">
+                <span id="innerColorHex" class="text-[10px] font-mono text-zinc-300 uppercase">#fb7185</span>
+                <input id="innerColorPicker" type="color" value="#fb7185" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0">
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- イチジク惑星フォルム強調度 (Fig Shape Morph) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="figMorphInput" class="font-medium text-zinc-300">イチジク惑星フォルム度 (Fig Silhouette)</label>
+            <span id="figMorphVal" class="font-mono text-purple-400 font-semibold">100%</span>
+          </div>
+          <input id="figMorphInput" type="range" min="0" max="150" step="5" value="100" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>0% (真球)</span>
+            <span>100% (標準イチジク型)</span>
+            <span>150% (強調しずく型)</span>
+          </div>
+        </div>
+
+        <!-- クリスタル結晶フォルム度 (Crystal Silhouette) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="crystalMorphInput" class="font-medium text-zinc-300">💎 クリスタル結晶フォルム度 (Crystal Silhouette)</label>
+            <span id="crystalMorphVal" class="font-mono text-cyan-400 font-semibold">0%</span>
+          </div>
+          <input id="crystalMorphInput" type="range" min="0" max="140" step="5" value="0" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>0% (なめらか)</span>
+            <span>75% (多面体クリスタル)</span>
+            <span>140% (鋭利な結晶スパイク)</span>
+          </div>
+        </div>
+
+        <!-- ジオデシック分割数 (Frequency) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="subdivisionInput" class="font-medium text-zinc-300">ジオデシック分割精度 (Frequency)</label>
+            <span id="subdivisionVal" class="font-mono text-purple-400 font-semibold">2V (80面)</span>
+          </div>
+          <input id="subdivisionInput" type="range" min="1" max="3" step="1" value="2" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>1V (正二十面体・最軽量)</span>
+            <span>2V (標準推奨)</span>
+            <span>3V (高精細・1〜2層時)</span>
+          </div>
+        </div>
+
+        <!-- 極軸ワームホールのねじれ (Vortex Twist) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="twistInput" class="font-medium text-zinc-300">極軸ワームホールのねじれ (Polar Vortex)</label>
+            <span id="twistVal" class="font-mono text-purple-400 font-semibold">2.4 rad</span>
+          </div>
+          <input id="twistInput" type="range" min="0.5" max="4.5" step="0.1" value="2.4" class="w-full">
+        </div>
+
+        <!-- 極軸循環の方向 (Polar Flow Direction) -->
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-zinc-300">極点吸い込み・放出方向 (Polar Flow)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="flowNorthBtn" data-flow="northToSouth" type="button" class="flow-btn active px-2.5 py-2 rounded-xl border border-purple-500 bg-purple-500/15 text-xs font-medium text-white transition text-center">
+              ⬇ 北極から吸い込み → 南極へ放出
+            </button>
+            <button id="flowSouthBtn" data-flow="southToNorth" type="button" class="flow-btn px-2.5 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 text-xs font-medium text-zinc-300 transition text-center">
+              ⬆ 南極から吸い込み → 北極へ放出
+            </button>
+          </div>
+        </div>
+
+        <!-- 吸い込み層の数 (Concentric Dome Shells) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="shellsInput" class="font-medium text-zinc-300">多重ドーム層数 (Infinite Layers)</label>
+            <span id="shellsVal" class="font-mono text-purple-400 font-semibold">1層 (シングル・最軽量)</span>
+          </div>
+          <input id="shellsInput" type="range" min="1" max="4" step="1" value="1" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>1層 (シングル惑星・推奨)</span>
+            <span>2層 (二重)</span>
+            <span>3〜4層 (多重・最大2V制限)</span>
+          </div>
+        </div>
+
+        <!-- チルト角度 (Viewing Tilt) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="tiltInput" class="font-medium text-zinc-300">カメラ俯角・チルト (3D Tilt)</label>
+            <span id="tiltVal" class="font-mono text-purple-400 font-semibold">28°</span>
+          </div>
+          <input id="tiltInput" type="range" min="0" max="65" step="1" value="28" class="w-full">
+        </div>
+
+        <!-- 発光・グロー強度 -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="glowInput" class="font-medium text-zinc-300">中心ネオングローの輝き</label>
+            <span id="glowVal" class="font-mono text-purple-400 font-semibold">75%</span>
+          </div>
+          <input id="glowInput" type="range" min="0" max="100" step="5" value="75" class="w-full">
+        </div>
+
+        <!-- ジオデシック明度 (Brightness) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="brightnessInput" class="font-medium text-zinc-300">ジオデシックの明度 (Brightness)</label>
+            <span id="brightnessVal" class="font-mono text-purple-400 font-semibold">100%</span>
+          </div>
+          <input id="brightnessInput" type="range" min="20" max="180" step="5" value="100" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>20% (控えめ・ダーク)</span>
+            <span>100% (標準)</span>
+            <span>180% (高輝度)</span>
+          </div>
+        </div>
+
+        <!-- ジオデシック線の太さ (Line Width) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="lineWidthInput" class="font-medium text-zinc-300">ジオデシックの線の太さ (Line Width)</label>
+            <span id="lineWidthVal" class="font-mono text-purple-400 font-semibold">1.0x (標準)</span>
+          </div>
+          <input id="lineWidthInput" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>0.2x (極細ワイヤー)</span>
+            <span>1.0x (標準)</span>
+            <span>3.0x (太め・アイコン強調)</span>
+          </div>
+        </div>
+
+        <!-- ダイヤモンド・ファセット陰影 (3D光源シェーディング) -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <label for="facetShadeInput" class="font-medium text-zinc-300">ダイヤモンド陰影 (光源ファセット)</label>
+            <span id="facetShadeVal" class="font-mono text-purple-400 font-semibold">85%</span>
+          </div>
+          <input id="facetShadeInput" type="range" min="0" max="100" step="5" value="85" class="w-full">
+          <div class="flex justify-between text-[10px] text-zinc-500">
+            <span>0% (線のみ)</span>
+            <span>50% (半透明クリスタル)</span>
+            <span>100% (ダイヤモンド陰影)</span>
+          </div>
+        </div>
+
+        <hr class="border-zinc-800">
+
+        <!-- 出力設定 -->
+        <div class="space-y-4">
+          <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">SVG / GIF 書き出し設定</h3>
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs">
+              <label for="durationInput" class="font-medium text-zinc-300">ループ周期（1周の時間）</label>
+              <span id="durationVal" class="font-mono text-purple-400 font-semibold">24.0秒 (ゆったり)</span>
+            </div>
+            <input id="durationInput" type="range" min="4" max="60" step="1" value="24" class="w-full">
+            <div class="flex justify-between text-[10px] text-zinc-500">
+              <span>4秒 (軽快)</span>
+              <span>24秒 (執筆向け標準)</span>
+              <span>60秒 (地球の自転のように静か)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="sizeSelect" class="block text-xs text-zinc-400 mb-1.5">基準サイズ (viewBox)</label>
+              <select id="sizeSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500">
+                <option value="256">256 × 256 (アイコン)</option>
+                <option value="400" selected>400 × 400 (標準ロゴ)</option>
+                <option value="512">512 × 512 (高解像度)</option>
+              </select>
+            </div>
+            <div>
+              <label for="qualitySelect" class="block text-xs text-zinc-400 mb-1.5">SVG軽量化エンジン / アニメ方式</label>
+              <select id="qualitySelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500">
+                <option value="morph18" selected>3D極軸スピン・超軽量推奨 (18ステップ / 立体360°回転)</option>
+                <option value="morph24">3D極軸スピン・標準 (24ステップ / 立体360°回転)</option>
+                <option value="groupLight">グループGPU擬似揺らぎ版 (極小容量・簡易モード)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 4種類のSVG書き出し方式選択 -->
+          <div class="space-y-2">
+            <label for="svgExportModeSelect" class="block text-xs font-medium text-zinc-300">
+              SVG書き出し方式（テーマ適応モード）
+            </label>
+            <select id="svgExportModeSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500">
+              <option value="auto" selected>A. 自動適応SVG（OS/ブラウザのライト・ダーク自動切替 / 外部img向け）</option>
+              <option value="lightOnly">B-1. ライト専用SVG（明背景用固定配色 / 外部img切替向け）</option>
+              <option value="darkOnly">B-2. ダーク専用SVG（暗背景用固定配色 / 外部img切替向け）</option>
+              <option value="inline">C. インラインSVG（Qcard等のホストアプリ data-theme / CSS変数連動向け）</option>
+            </select>
+            <p id="svgModeDescBox" class="text-[11px] text-cyan-300/90 bg-cyan-950/25 border border-cyan-800/40 rounded-lg px-2.5 py-2 leading-relaxed">
+              OSやブラウザの prefers-color-scheme に応じて配色を自動切替します。&lt;img src="logo.svg"&gt; として単体利用する基本形式です（※ホストアプリ独自のテーマ切替には連動しません）。
+            </p>
+          </div>
+
+          <!-- 背景塗りつぶし設定（SVG / GIF共通） -->
+          <div class="flex items-center justify-between pt-1">
+            <label for="bgCanvasModeSelect" class="text-xs text-zinc-300 cursor-pointer select-none">
+              背景レイヤー出力（SVG / GIF共通）
+            </label>
+            <select id="bgCanvasModeSelect" class="rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-purple-500">
+              <option value="transparent" selected>透過背景（透明）</option>
+              <option value="dark">漆黒スペース背景 (#060609)</option>
+              <option value="pureBlack">完全ブラック背景 (#000000)</option>
+              <option value="pureWhite">純白背景 (#FFFFFF)</option>
+            </select>
+          </div>
+
+          <div class="text-[11px] text-zinc-400 leading-relaxed bg-zinc-950/75 border border-zinc-800/90 rounded-xl p-3 space-y-1">
+            <p class="font-semibold text-zinc-200">💡 組み込み方式の使い分けガイド</p>
+            <ul class="list-disc list-inside space-y-1 text-zinc-400">
+              <li><strong class="text-zinc-200">外部 &lt;img&gt; 読み込み：</strong>「自動適応SVG」または「ライト専用／ダーク専用SVG」を選択してください。</li>
+              <li><strong class="text-zinc-200">HTMLインライン埋め込み：</strong>「インラインSVG」を選択すると、親ページの <code class="text-zinc-300">data-theme="light"</code> / <code class="text-zinc-300">.light</code> やCSS変数（<code class="text-zinc-300">--logo-outer-color</code> 等）にリロードなしで即応します。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- モバイル・タブレット用 スクロール追従フローティング・ミニプレビューHUD -->
+  <div id="floatingMiniHud" class="lg:hidden fixed top-16 right-3 z-40 transition-all duration-300 opacity-0 translate-y-[-12px] pointer-events-none">
+    <div id="floatingHudCard" class="bg-zinc-950/92 backdrop-blur-md border border-purple-500/40 rounded-2xl p-2 shadow-2xl shadow-black/60 flex flex-col items-center gap-1.5 w-[132px]">
+      <div class="w-full flex items-center justify-between px-1">
+        <span class="text-[9px] font-semibold tracking-wider text-purple-300 uppercase">LIVE PREVIEW</span>
+        <div class="flex items-center gap-1">
+          <button id="hudSurfaceToggleBtn" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition" title="背景切替 (ダーク/ライト)">
+            🌙
+          </button>
+          <button id="hudScrollTopBtn" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-cyan-300 border border-zinc-700 transition" title="プレビューへ戻る">
+            ↑
+          </button>
+        </div>
+      </div>
+      <div id="floatingHudCanvasWrap" class="w-[112px] h-[112px] rounded-xl overflow-hidden border border-zinc-800 surface-solid-dark flex items-center justify-center transition-colors duration-300">
+        <canvas id="floatingHudCanvas" width="224" height="224" class="w-full h-full block"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- メッセージトースト（alert()の代替） -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-zinc-900 border border-zinc-700 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2.5">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMsg">通知メッセージ</span>
+    </div>
+  </div>
+
+  <script>
+    let latestSvgString = '';
+    let geodesicMesh = null;
+
+    // Qcard連携用 定数
+    const QCARD_LOGO_CHANNEL_NAME = 'qcard_logo_sync';
+    // [Qcard連携] ロゴの受け渡しは、同じオリジン(Qcardと同じドメイン)の IndexedDB 'qcard_logo_db' の 'inbox' に保存する。
+    // 通知は BroadcastChannel（同一オリジンのみ届く）。受け取ったQcard側が内容を検証して取り込む。postMessage は使わない。
+    const QCARD_LOGO_DB_NAME = 'qcard_logo_db';
+    const QCARD_LOGO_MAX_BYTES = 400 * 1024;   // Qcardが受け付ける上限（1バリアントあたり）
+    function qcardLogoIdbPut(key, value) {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(QCARD_LOGO_DB_NAME, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore('logo'); };
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction('logo', 'readwrite');
+          tx.objectStore('logo').put(value, key);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        };
+      });
+    }
+    const qcardBroadcastChannel = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel(QCARD_LOGO_CHANNEL_NAME)
+      : null;
+
+    const THEMES = {
+      figPlanet: {
+        outerEdge: [126, 34, 206],   // 深いイチジク果皮パープル
+        midEdge: [219, 39, 119],     // 果肉のローズマゼンタ
+        innerEdge: [251, 113, 133],  // 中心の明るい果実ピンク
+        vertex: [253, 224, 71],      // 種子のゴールド
+        diskCore: '#ffffff',
+        diskMid: '#f43f5e',
+        diskOuter: '#7e22ce',
+        horizonGlow: 'rgba(219, 39, 119, 0.72)'
+      },
+      singularity: {
+        outerEdge: [99, 102, 241],   // インディゴ
+        midEdge: [168, 85, 247],     // ネオンパープル
+        innerEdge: [34, 211, 238],   // 量子シアン
+        vertex: [240, 249, 255],
+        diskCore: '#ffffff',
+        diskMid: '#a855f7',
+        diskOuter: '#4f46e5',
+        horizonGlow: 'rgba(168, 85, 247, 0.72)'
+      },
+      eventHorizon: {
+        outerEdge: [180, 83, 9],     // ディープレッドアンバー
+        midEdge: [245, 158, 11],     // 降着円盤ゴールド
+        innerEdge: [254, 240, 138],  // ホワイトゴールド
+        vertex: [255, 251, 235],
+        diskCore: '#ffffff',
+        diskMid: '#f59e0b',
+        diskOuter: '#b45309',
+        horizonGlow: 'rgba(245, 158, 11, 0.72)'
+      }
+    };
+
+    const SVG_MODE_DESCRIPTIONS = {
+      auto: 'OSやブラウザの prefers-color-scheme に応じて配色を自動切替します。<img src="logo.svg"> として単体利用する基本形式です（※ホストアプリ独自のテーマ切替には連動しません）。',
+      lightOnly: '明るい背景向けにコントラスト・輪郭・深い面色へ最適化したライトモード固定SVGを出力します。ホストアプリ側でライト用・ダーク用画像を切り替える用途に最適です。',
+      darkOnly: '暗い背景向けに鮮やかな発色と控えめなネオングローへ最適化したダークモード固定SVGを出力します。ダークUI専用または画像切替用に最適です。',
+      inline: 'HTML内に <svg> を直接埋め込む用途向けです。親要素の data-theme="light" / data-theme="dark" や .light / .dark クラス、外部からのCSS変数上書きにリロードなしで即座に反応します。'
+    };
+
+    const state = {
+      planetName: 'Fig-Planet Prime',
+      theme: 'figPlanet',
+      customColors: {
+        outerEdge: [126, 34, 206],
+        midEdge: [219, 39, 119],
+        innerEdge: [251, 113, 133]
+      },
+      figMorph: 100,             // イチジク惑星フォルム変形率 (%)
+      crystalMorph: 0,           // クリスタル結晶フォルム変形率 (%)
+      subdivision: 2,            // ジオデシック分割精度 (1V〜3V / デフォルト2V)
+      twist: 2.4,                // 極軸ワームホールのねじれ (rad)
+      flowDir: 'northToSouth',   // 極軸循環方向 ('northToSouth' | 'southToNorth')
+      shells: 1,                 // 多重ドーム層数 (1〜4 / デフォルト1層)
+      tiltDeg: 28,               // カメラ俯角・チルト (°)
+      glow: 75,                  // 中心ネオングロー強度 (%)
+      brightness: 100,           // ジオデシック明度 (%)
+      lineWidthScale: 1.0,       // ジオデシック線の太さ倍率
+      facetShade: 85,            // ダイヤモンド陰影強度 (%)
+      canvasSize: 400,           // 基準出力サイズ (px)
+      loopDuration: 24.0,        // ループ周期 (秒)
+      svgEngine: 'morph18',      // SVG軽量化エンジン ('morph18' | 'morph24' | 'groupLight')
+      svgExportMode: 'auto',     // SVG書き出し方式 ('auto' | 'lightOnly' | 'darkOnly' | 'inline')
+      bgCanvasMode: 'transparent', // 背景出力 ('transparent' | 'dark' | 'pureBlack' | 'pureWhite')
+      previewSurface: 'dark',    // 配置背景プレビュー ('dark' | 'light' | 'transparent')
+      previewThemeOverride: 'auto', // テーマ検証オーバーライド ('auto' | 'forceDark' | 'forceLight')
+      keyframeSteps: 36,         // GIF書き出しフレーム数
+      phase: 0.0,                // 現在のループ位相 [0.0, 1.0)
+      isPlaying: true,           // 再生状態
+      isRenderingGif: false      // GIFエンコード中フラグ
+    };
+
+    function sanitizeFilename(name) {
+      const cleaned = (name || '')
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      return cleaned || 'geodesic-fig-planet';
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    /**
+     * 現在の惑星設定をJSONシリアライズ（SVGメタデータ埋め込み＆Qcard連携用）
+     */
+    function serializePlanetConfig() {
+      return JSON.stringify({
+        v: 1,
+        planetName: state.planetName,
+        theme: state.theme,
+        customColors: state.customColors,
+        figMorph: state.figMorph,
+        crystalMorph: state.crystalMorph,
+        subdivision: state.subdivision,
+        twist: state.twist,
+        flowDir: state.flowDir,
+        shells: state.shells,
+        tiltDeg: state.tiltDeg,
+        glow: state.glow,
+        brightness: state.brightness,
+        lineWidthScale: state.lineWidthScale,
+        facetShade: state.facetShade,
+        canvasSize: state.canvasSize,
+        loopDuration: state.loopDuration,
+        svgEngine: state.svgEngine,
+        svgExportMode: state.svgExportMode,
+        bgCanvasMode: state.bgCanvasMode
+      });
+    }
+
+    /**
+     * Qcardへ現在のロゴ（SVG文字列＋設定JSON＋メタ情報）を送信・永続化する
+     */
+    async function applyLogoToQcard() {
+      if (!geodesicMesh) {
+        rebuildMesh();
+      }
+      // Qcardのテーマ（ライト／ダーク）に合わせて切り替えられるよう、2種類のSVGを作る
+      const prevMode = state.svgExportMode;
+      let svgLight, svgDark;
+      try {
+        state.svgExportMode = 'lightOnly'; svgLight = buildDynamicSvgString();
+        state.svgExportMode = 'darkOnly';  svgDark  = buildDynamicSvgString();
+      } finally {
+        state.svgExportMode = prevMode;
+      }
+      latestSvgString = buildDynamicSvgString();
+
+      const bytesOf = (s) => new Blob([s]).size;
+      const maxBytes = Math.max(bytesOf(svgLight), bytesOf(svgDark));
+      if (maxBytes > QCARD_LOGO_MAX_BYTES) {
+        showToast('⚠️', `ロゴが重すぎます（約${Math.round(maxBytes / 1024)}KB・上限${Math.round(QCARD_LOGO_MAX_BYTES / 1024)}KB）。「軽量化エンジン」を選んで、もう一度適用してください`);
+        return;
+      }
+
+      const parsedConfig = JSON.parse(serializePlanetConfig());
+      const displayPlanetName = (state.planetName || '').trim() || 'Fig-Planet Prime';
+      const payload = {
+        type: 'QCARD_APPLY_LOGO',
+        v: 2,
+        source: 'geodesic-fig-planet-studio',
+        planetName: displayPlanetName,
+        svgLight,
+        svgDark,
+        svgEngine: state.svgEngine,
+        config: parsedConfig,
+        appliedAt: new Date().toISOString()
+      };
+
+      // 1. 同一オリジンの IndexedDB（inbox）へ保存。Qcardが開いていなくても、次回起動時に取り込まれる。
+      try {
+        await qcardLogoIdbPut('inbox', payload);
+      } catch (err) {
+        console.warn('IndexedDB save failed:', err);
+        showToast('⚠️', 'この端末に保存できませんでした（ブラウザの設定や空き容量をご確認ください）');
+        return;
+      }
+
+      // 2. BroadcastChannel で、開いているQcardへ「届いた」ことだけ通知（内容はIndexedDBから、Qcard側が検証して読む）
+      if (qcardBroadcastChannel) {
+        try {
+          qcardBroadcastChannel.postMessage({ type: 'QCARD_LOGO_INBOX', appliedAt: payload.appliedAt });
+        } catch (err) {
+          console.warn('BroadcastChannel postMessage failed:', err);
+        }
+      }
+
+      const badge = document.getElementById('lastAppliedBadge');
+      if (badge) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        badge.textContent = `送信済 ${hh}:${mm}:${ss}`;
+        badge.classList.remove('hidden');
+      }
+
+      showToast('🪐', `「${displayPlanetName}」をQcardへ適用しました（Qcardを開くと反映されます）`);
+    }
+
+    /**
+     * 読み込んだSVGテキストから惑星パラメータを解析してエディタUIへ復元
+     */
+    function importPlanetFromSvgText(svgText) {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(svgText, 'image/svg+xml');
+        const svgEl = doc.querySelector('svg');
+        if (!svgEl) {
+          showToast('⚠️', '有効なSVGファイルではありません');
+          return;
+        }
+
+        let rawJson = svgEl.getAttribute('data-gfp-config');
+        if (!rawJson) {
+          const metaEl = doc.querySelector('metadata');
+          if (metaEl && metaEl.textContent) {
+            rawJson = metaEl.textContent.trim();
+          }
+        }
+
+        if (!rawJson) {
+          showToast('⚠️', 'このSVGには惑星の設定メタデータが含まれていません');
+          return;
+        }
+
+        const cfg = JSON.parse(rawJson);
+        if (typeof cfg !== 'object' || cfg === null) {
+          throw new Error('Invalid config object');
+        }
+
+        if (typeof cfg.planetName === 'string') state.planetName = cfg.planetName;
+        if (typeof cfg.theme === 'string') state.theme = cfg.theme;
+        if (cfg.customColors && Array.isArray(cfg.customColors.outerEdge)) {
+          state.customColors = {
+            outerEdge: cfg.customColors.outerEdge.map(Number),
+            midEdge: cfg.customColors.midEdge.map(Number),
+            innerEdge: cfg.customColors.innerEdge.map(Number)
+          };
+        }
+        if (typeof cfg.figMorph === 'number') state.figMorph = cfg.figMorph;
+        if (typeof cfg.crystalMorph === 'number') state.crystalMorph = cfg.crystalMorph;
+        if (typeof cfg.subdivision === 'number') state.subdivision = Math.max(1, Math.min(3, cfg.subdivision));
+        if (typeof cfg.twist === 'number') state.twist = cfg.twist;
+        if (typeof cfg.flowDir === 'string') state.flowDir = cfg.flowDir;
+        if (typeof cfg.shells === 'number') state.shells = Math.max(1, Math.min(4, cfg.shells));
+        if (state.shells >= 3 && state.subdivision > 2) state.subdivision = 2;
+        if (typeof cfg.tiltDeg === 'number') state.tiltDeg = cfg.tiltDeg;
+        if (typeof cfg.glow === 'number') state.glow = cfg.glow;
+        if (typeof cfg.brightness === 'number') state.brightness = cfg.brightness;
+        if (typeof cfg.lineWidthScale === 'number') state.lineWidthScale = cfg.lineWidthScale;
+        if (typeof cfg.facetShade === 'number') state.facetShade = cfg.facetShade;
+        if (typeof cfg.canvasSize === 'number') state.canvasSize = cfg.canvasSize;
+        if (typeof cfg.loopDuration === 'number') state.loopDuration = cfg.loopDuration;
+        if (typeof cfg.svgEngine === 'string') {
+          state.svgEngine = cfg.svgEngine === 'morph36' ? 'morph24' : cfg.svgEngine;
+        }
+        if (typeof cfg.svgExportMode === 'string') state.svgExportMode = cfg.svgExportMode;
+        if (typeof cfg.bgCanvasMode === 'string') state.bgCanvasMode = cfg.bgCanvasMode;
+
+        syncAllControlsFromState();
+        rebuildMesh();
+        updateSvgEstimateUI();
+        renderAllPreviews();
+
+        const displayName = state.planetName.trim() || '名称未設定の惑星';
+        showToast('🪐', `SVGから惑星「${displayName}」の設定を復元しました！`);
+      } catch (err) {
+        console.error(err);
+        showToast('⚠️', 'SVG設定の読み込みに失敗しました');
+      }
+    }
+
+    /**
+     * state の現在値をすべてのUIコントロール・ラベルへ同期
+     */
+    function syncAllControlsFromState() {
+      const nameInput = document.getElementById('planetNameInput');
+      if (nameInput) nameInput.value = state.planetName;
+
+      if (state.theme === 'custom' || !THEMES[state.theme]) {
+        document.getElementById('customColorBadge').classList.remove('hidden');
+        syncColorPickersFromTheme(state.customColors);
+      } else {
+        document.getElementById('customColorBadge').classList.add('hidden');
+        syncColorPickersFromTheme(THEMES[state.theme]);
+      }
+
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        const active = b.dataset.theme === state.theme;
+        b.classList.toggle('active', active);
+        b.classList.toggle('border-purple-500', active);
+        b.classList.toggle('bg-purple-500/15', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-zinc-800', !active);
+        b.classList.toggle('bg-zinc-950/60', !active);
+        b.classList.toggle('text-zinc-300', !active);
+      });
+
+      document.querySelectorAll('.flow-btn').forEach(b => {
+        const active = b.dataset.flow === state.flowDir;
+        b.classList.toggle('active', active);
+        b.classList.toggle('border-purple-500', active);
+        b.classList.toggle('bg-purple-500/15', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-zinc-800', !active);
+        b.classList.toggle('bg-zinc-950/60', !active);
+        b.classList.toggle('text-zinc-300', !active);
+      });
+
+      document.getElementById('figMorphInput').value = state.figMorph;
+      document.getElementById('figMorphVal').textContent = `${state.figMorph}%`;
+
+      document.getElementById('crystalMorphInput').value = state.crystalMorph;
+      document.getElementById('crystalMorphVal').textContent = `${state.crystalMorph}%`;
+
+      document.getElementById('subdivisionInput').value = state.subdivision;
+
+      document.getElementById('twistInput').value = state.twist;
+      document.getElementById('twistVal').textContent = `${state.twist.toFixed(1)} rad`;
+
+      document.getElementById('shellsInput').value = state.shells;
+      document.getElementById('shellsVal').textContent = state.shells === 1 ? '1層 (シングル・最軽量)' : `${state.shells}層`;
+
+      document.getElementById('tiltInput').value = state.tiltDeg;
+      document.getElementById('tiltVal').textContent = `${state.tiltDeg}°`;
+
+      document.getElementById('glowInput').value = state.glow;
+      document.getElementById('glowVal').textContent = `${state.glow}%`;
+
+      document.getElementById('brightnessInput').value = state.brightness;
+      document.getElementById('brightnessVal').textContent = `${state.brightness}%`;
+
+      document.getElementById('lineWidthInput').value = state.lineWidthScale;
+      document.getElementById('lineWidthVal').textContent = state.lineWidthScale === 1.0 ? '1.0x (標準)' : `${state.lineWidthScale.toFixed(1)}x`;
+
+      document.getElementById('facetShadeInput').value = state.facetShade;
+      document.getElementById('facetShadeVal').textContent = `${state.facetShade}%`;
+
+      document.getElementById('durationInput').value = state.loopDuration;
+      const desc = state.loopDuration >= 36 ? '超スロー' : (state.loopDuration >= 16 ? 'ゆったり' : '標準');
+      document.getElementById('durationVal').textContent = `${state.loopDuration.toFixed(1)}秒 (${desc})`;
+
+      document.getElementById('sizeSelect').value = String(state.canvasSize);
+      document.getElementById('resTag').textContent = `${state.canvasSize}×${state.canvasSize}px`;
+      document.getElementById('qualitySelect').value = state.svgEngine;
+      document.getElementById('svgExportModeSelect').value = state.svgExportMode;
+      document.getElementById('svgModeDescBox').textContent = SVG_MODE_DESCRIPTIONS[state.svgExportMode] || '';
+      document.getElementById('bgCanvasModeSelect').value = state.bgCanvasMode;
+    }
+
+    function showToast(icon, msg) {
+      const box = document.getElementById('toastBox');
+      const iconEl = document.getElementById('toastIcon');
+      const msgEl = document.getElementById('toastMsg');
+      if (!box || !iconEl || !msgEl) return;
+      iconEl.textContent = icon;
+      msgEl.textContent = msg;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    function lerpColor(c1, c2, t) {
+      const k = Math.max(0, Math.min(1, t));
+      return [
+        Math.round(c1[0] + (c2[0] - c1[0]) * k),
+        Math.round(c1[1] + (c2[1] - c1[1]) * k),
+        Math.round(c1[2] + (c2[2] - c1[2]) * k)
+      ];
+    }
+
+    function adjustBrightness(rgb, brightnessPct) {
+      const factor = brightnessPct / 100;
+      return [
+        Math.max(0, Math.min(255, Math.round(rgb[0] * factor))),
+        Math.max(0, Math.min(255, Math.round(rgb[1] * factor))),
+        Math.max(0, Math.min(255, Math.round(rgb[2] * factor)))
+      ];
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return [
+        parseInt(clean.substring(0, 2), 16),
+        parseInt(clean.substring(2, 4), 16),
+        parseInt(clean.substring(4, 6), 16)
+      ];
+    }
+
+    function rgbToHex(rgb) {
+      return '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function hslToRgb(h, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) { r1 = c; g1 = x; b1 = 0; }
+      else if (h < 120) { r1 = x; g1 = c; b1 = 0; }
+      else if (h < 180) { r1 = 0; g1 = c; b1 = x; }
+      else if (h < 240) { r1 = 0; g1 = x; b1 = c; }
+      else if (h < 300) { r1 = x; g1 = 0; b1 = c; }
+      else { r1 = c; g1 = 0; b1 = x; }
+      return [
+        Math.round((r1 + m) * 255),
+        Math.round((g1 + m) * 255),
+        Math.round((b1 + m) * 255)
+      ];
+    }
+
+    function applyRandomColors() {
+      const baseHue = Math.floor(Math.random() * 360);
+      const hueShift1 = (Math.random() * 90 + 25) * (Math.random() < 0.5 ? 1 : -1);
+      const hueShift2 = hueShift1 + (Math.random() * 70 + 20) * (Math.random() < 0.5 ? 1 : -1);
+
+      const outerHue = (baseHue + 360) % 360;
+      const midHue = (baseHue + hueShift1 + 720) % 360;
+      const innerHue = (baseHue + hueShift2 + 720) % 360;
+
+      const outerRgb = hslToRgb(outerHue, 0.55 + Math.random() * 0.35, 0.28 + Math.random() * 0.18);
+      const midRgb = hslToRgb(midHue, 0.65 + Math.random() * 0.30, 0.48 + Math.random() * 0.16);
+      const innerRgb = hslToRgb(innerHue, 0.70 + Math.random() * 0.28, 0.68 + Math.random() * 0.16);
+
+      state.customColors.outerEdge = outerRgb;
+      state.customColors.midEdge = midRgb;
+      state.customColors.innerEdge = innerRgb;
+      state.theme = 'custom';
+
+      syncColorPickersFromTheme({
+        outerEdge: outerRgb,
+        midEdge: midRgb,
+        innerEdge: innerRgb
+      });
+
+      document.getElementById('customColorBadge').classList.remove('hidden');
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        b.classList.remove('active', 'border-purple-500', 'bg-purple-500/15', 'text-white');
+        b.classList.add('border-zinc-800', 'bg-zinc-950/60', 'text-zinc-300');
+      });
+
+      if (!state.isPlaying) renderAllPreviews();
+      showToast('🎲', `ランダム配色を適用しました (${rgbToHex(outerRgb)} / ${rgbToHex(midRgb)} / ${rgbToHex(innerRgb)})`);
+    }
+
+    function getActiveTheme() {
+      if (state.theme === 'custom') {
+        const [mr, mg, mb] = state.customColors.midEdge;
+        return {
+          outerEdge: state.customColors.outerEdge,
+          midEdge: state.customColors.midEdge,
+          innerEdge: state.customColors.innerEdge,
+          vertex: lerpColor(state.customColors.innerEdge, [255, 255, 255], 0.55),
+          diskCore: '#ffffff',
+          diskMid: rgbToHex(state.customColors.midEdge),
+          diskOuter: rgbToHex(state.customColors.outerEdge),
+          horizonGlow: `rgba(${mr}, ${mg}, ${mb}, 0.72)`
+        };
+      }
+      return THEMES[state.theme];
+    }
+
+    function buildThemePalettes(baseTheme, brightnessPct) {
+      const darkOuter = adjustBrightness(baseTheme.outerEdge, brightnessPct);
+      const darkMid = adjustBrightness(baseTheme.midEdge, brightnessPct);
+      const darkInner = adjustBrightness(baseTheme.innerEdge, brightnessPct);
+      const darkWire = adjustBrightness(lerpColor(baseTheme.midEdge, baseTheme.innerEdge, 0.52), brightnessPct);
+
+      const darkFacetSpec = lerpColor(darkInner, [255, 255, 255], 0.72);
+      const darkFacetLit = lerpColor(darkMid, darkInner, 0.55);
+      const darkFacetMid = darkMid;
+      const darkFacetShadow = [
+        Math.round(darkOuter[0] * 0.28),
+        Math.round(darkOuter[1] * 0.22),
+        Math.round(darkOuter[2] * 0.36)
+      ];
+
+      const lightScale = Math.max(0.45, Math.min(1.15, (brightnessPct / 100) * 0.76));
+      const lightOuter = adjustBrightness(lerpColor(baseTheme.outerEdge, [18, 12, 34], 0.34), lightScale * 100);
+      const lightMid = adjustBrightness(lerpColor(baseTheme.midEdge, [24, 14, 38], 0.28), lightScale * 100);
+      const lightInner = adjustBrightness(lerpColor(baseTheme.innerEdge, [40, 18, 52], 0.36), lightScale * 100);
+      const lightWire = adjustBrightness(lerpColor(baseTheme.outerEdge, [12, 8, 24], 0.52), lightScale * 100);
+
+      const lightFacetSpec = lerpColor(lightInner, [255, 255, 255], 0.32);
+      const lightFacetLit = lerpColor(lightMid, lightInner, 0.45);
+      const lightFacetMid = lightMid;
+      const lightFacetShadow = [
+        Math.round(lightOuter[0] * 0.55),
+        Math.round(lightOuter[1] * 0.48),
+        Math.round(lightOuter[2] * 0.65)
+      ];
+
+      return {
+        dark: {
+          outerHex: rgbToHex(darkOuter),
+          midHex: rgbToHex(darkMid),
+          innerHex: rgbToHex(darkInner),
+          wireHex: rgbToHex(darkWire),
+          facetSpecHex: rgbToHex(darkFacetSpec),
+          facetLitHex: rgbToHex(darkFacetLit),
+          facetMidHex: rgbToHex(darkFacetMid),
+          facetShadowHex: rgbToHex(darkFacetShadow),
+          outerRgb: darkOuter,
+          midRgb: darkMid,
+          innerRgb: darkInner,
+          wireRgb: darkWire,
+          glowOpacity: (0.68 * (state.glow / 100)).toFixed(3),
+          facetOpacity: '0.88',
+          wireOpacity: '0.88'
+        },
+        light: {
+          outerHex: rgbToHex(lightOuter),
+          midHex: rgbToHex(lightMid),
+          innerHex: rgbToHex(lightInner),
+          wireHex: rgbToHex(lightWire),
+          facetSpecHex: rgbToHex(lightFacetSpec),
+          facetLitHex: rgbToHex(lightFacetLit),
+          facetMidHex: rgbToHex(lightFacetMid),
+          facetShadowHex: rgbToHex(lightFacetShadow),
+          outerRgb: lightOuter,
+          midRgb: lightMid,
+          innerRgb: lightInner,
+          wireRgb: lightWire,
+          glowOpacity: (0.18 * (state.glow / 100)).toFixed(3),
+          facetOpacity: '0.92',
+          wireOpacity: '0.94'
+        }
+      };
+    }
+
+    function syncColorPickersFromTheme(themeObj) {
+      const outerHex = rgbToHex(themeObj.outerEdge);
+      const midHex = rgbToHex(themeObj.midEdge);
+      const innerHex = rgbToHex(themeObj.innerEdge);
+      state.customColors.outerEdge = [...themeObj.outerEdge];
+      state.customColors.midEdge = [...themeObj.midEdge];
+      state.customColors.innerEdge = [...themeObj.innerEdge];
+
+      const outerPicker = document.getElementById('outerColorPicker');
+      const midPicker = document.getElementById('midColorPicker');
+      const innerPicker = document.getElementById('innerColorPicker');
+      if (outerPicker) { outerPicker.value = outerHex; document.getElementById('outerColorHex').textContent = outerHex; }
+      if (midPicker) { midPicker.value = midHex; document.getElementById('midColorHex').textContent = midHex; }
+      if (innerPicker) { innerPicker.value = innerHex; document.getElementById('innerColorHex').textContent = innerHex; }
+    }
+
+    // ==========================================
+    // 1. ジオデシック球体生成 ＆ イチジク惑星変形
+    // ==========================================
+    function buildGeodesicSphere(frequency) {
+      const t = (1 + Math.sqrt(5)) / 2;
+      const baseVerts = [
+        [-1,  t,  0], [ 1,  t,  0], [-1, -t,  0], [ 1, -t,  0],
+        [ 0, -1,  t], [ 0,  1,  t], [ 0, -1, -t], [ 0,  1, -t],
+        [ t,  0, -1], [ t,  0,  1], [-t,  0, -1], [-t,  0,  1]
+      ].map(v => {
+        const len = Math.hypot(v[0], v[1], v[2]);
+        return [v[0] / len, v[1] / len, v[2] / len];
+      });
+
+      const baseFaces = [
+        [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+        [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+        [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+      ];
+
+      const verts = [];
+      const vertMap = new Map();
+
+      function getOrAddVertex(x, y, z) {
+        const len = Math.hypot(x, y, z) || 1;
+        const nx = x / len, ny = y / len, nz = z / len;
+        const key = `${Math.round(nx * 10000)},${Math.round(ny * 10000)},${Math.round(nz * 10000)}`;
+        if (vertMap.has(key)) return vertMap.get(key);
+        const idx = verts.length;
+        verts.push([nx, ny, nz]);
+        vertMap.set(key, idx);
+        return idx;
+      }
+
+      const triangles = [];
+      const edgeSet = new Set();
+      const edges = [];
+
+      function addEdge(a, b) {
+        const k = a < b ? `${a}_${b}` : `${b}_${a}`;
+        if (!edgeSet.has(k)) {
+          edgeSet.add(k);
+          edges.push([a, b]);
+        }
+      }
+
+      for (const [ia, ib, ic] of baseFaces) {
+        const A = baseVerts[ia];
+        const B = baseVerts[ib];
+        const C = baseVerts[ic];
+        const grid = [];
+
+        for (let i = 0; i <= frequency; i++) {
+          grid[i] = [];
+          for (let j = 0; j <= frequency - i; j++) {
+            const k = frequency - i - j;
+            const x = (A[0] * k + B[0] * i + C[0] * j) / frequency;
+            const y = (A[1] * k + B[1] * i + C[1] * j) / frequency;
+            const z = (A[2] * k + B[2] * i + C[2] * j) / frequency;
+            grid[i][j] = getOrAddVertex(x, y, z);
+          }
+        }
+
+        for (let i = 0; i < frequency; i++) {
+          for (let j = 0; j < frequency - i; j++) {
+            const v0 = grid[i][j];
+            const v1 = grid[i + 1][j];
+            const v2 = grid[i][j + 1];
+            triangles.push([v0, v1, v2]);
+            addEdge(v0, v1);
+            addEdge(v1, v2);
+            addEdge(v2, v0);
+
+            if (i + j + 1 < frequency) {
+              const v3 = grid[i + 1][j + 1];
+              triangles.push([v1, v3, v2]);
+              addEdge(v1, v3);
+              addEdge(v3, v2);
+            }
+          }
+        }
+      }
+
+      return { verts, edges, triangles };
+    }
+
+    function deformToFigPlanet(vx, vy, vz, morphPct) {
+      const m = morphPct / 100;
+      if (m <= 0.001) return [vx, vy, vz];
+
+      const h = -vy;
+      const lat = Math.asin(Math.max(-1, Math.min(1, h)));
+      const lon = Math.atan2(vz, vx);
+
+      const belly = Math.exp(-Math.pow((h + 0.35) / 0.62, 2)) * 0.24;
+      const neckPinch = Math.max(0, h - 0.15);
+      const taper = -Math.pow(neckPinch, 1.45) * 0.44;
+      const rib = Math.cos(lon * 8) * 0.025 * Math.cos(lat);
+
+      const radialScale = 1 + m * (belly + taper + rib);
+      const yStretch = 1 + m * 0.14;
+      const yShift = m * (h > 0 ? Math.pow(h, 1.5) * 0.12 : 0);
+
+      return [
+        vx * radialScale,
+        (vy * yStretch) - yShift,
+        vz * radialScale
+      ];
+    }
+
+    function deformToCrystal(vx, vy, vz, crystalPct) {
+      const c = crystalPct / 100;
+      if (c <= 0.001) return [vx, vy, vz];
+
+      const absY = Math.min(1, Math.abs(vy));
+      const rHoriz = Math.hypot(vx, vz) || 1e-6;
+      const lon = Math.atan2(vz, vx);
+
+      const sides = 6;
+      const sector = (Math.PI * 2) / sides;
+      const localAngle = ((lon % sector) + sector) % sector - sector / 2;
+      const polyPrism = 1 / Math.max(0.76, Math.cos(localAngle * 0.92));
+
+      const diamondTaper = Math.pow(Math.max(0, 1 - absY), 0.78);
+      const targetHoriz = diamondTaper * polyPrism * 0.94;
+      const currentHorizScale = rHoriz > 1e-4 ? (targetHoriz / rHoriz) : 1;
+
+      const spikeBoost = c > 0.85
+        ? 1 + (c - 0.85) * 0.42 * Math.pow(Math.abs(Math.cos(lon * 3)) * (1 - absY * 0.5), 2)
+        : 1;
+
+      const blend = Math.min(1.25, c);
+      const horizFactor = (1 * (1 - Math.min(1, blend)) + currentHorizScale * Math.min(1, blend)) * spikeBoost;
+      const tipStretch = 1 + blend * 0.28 + Math.max(0, blend - 0.8) * 0.22 * Math.pow(absY, 2);
+
+      return [
+        vx * horizFactor,
+        vy * tipStretch,
+        vz * horizFactor
+      ];
+    }
+
+    function rebuildMesh() {
+      const raw = buildGeodesicSphere(state.subdivision);
+      const morphedVerts = raw.verts.map(([x, y, z]) => {
+        const figPos = deformToFigPlanet(x, y, z, state.figMorph);
+        return deformToCrystal(figPos[0], figPos[1], figPos[2], state.crystalMorph);
+      });
+      geodesicMesh = {
+        verts: morphedVerts,
+        edges: raw.edges,
+        triangles: raw.triangles
+      };
+      const subLabel = document.getElementById('subdivisionVal');
+      if (subLabel) {
+        subLabel.textContent = `${state.subdivision}V (${geodesicMesh.triangles.length}面)`;
+      }
+    }
+
+    function updateSvgEstimateUI() {
+      if (!geodesicMesh) return;
+      const numShells = state.shells;
+      const visibleFacesPerShell = Math.round(geodesicMesh.triangles.length * 0.56);
+      const totalPolys = state.facetShade > 0 ? visibleFacesPerShell * numShells : 0;
+      const isGroupMode = state.svgEngine === 'groupLight';
+
+      let estBytes = 2200;
+      let animCount = 0;
+
+      if (isGroupMode) {
+        const polyBytes = state.facetShade > 0 ? visibleFacesPerShell * 64 : 0;
+        const edgeBytes = geodesicMesh.edges.length * 11;
+        const cssKeyframeBytes = numShells * 820;
+        estBytes += polyBytes + edgeBytes + cssKeyframeBytes;
+        animCount = numShells + 2;
+      } else {
+        const steps = state.svgEngine === 'morph18' ? 18 : (state.svgEngine === 'morph24' ? 24 : 36);
+        const polyBytes = state.facetShade > 0 ? totalPolys * (110 + steps * 20) : 0;
+        const edgeBytes = numShells * (200 + steps * geodesicMesh.edges.length * 9);
+        estBytes += polyBytes + edgeBytes;
+        animCount = (state.facetShade > 0 ? totalPolys : 0) + numShells * 2 + 1;
+      }
+
+      const estKB = Math.max(4, Math.round(estBytes / 1024));
+      const sizeEl = document.getElementById('estSvgSizeVal');
+      const badgeEl = document.getElementById('estSvgSizeBadge');
+      const animEl = document.getElementById('estAnimCountVal');
+      const polyEl = document.getElementById('estPolyCountVal');
+      const modeEl = document.getElementById('estModeTag');
+
+      if (sizeEl) sizeEl.textContent = `~${estKB} KB`;
+      if (animEl) animEl.textContent = `${animCount} 個`;
+      if (polyEl) polyEl.textContent = `${totalPolys} 面`;
+      if (modeEl) modeEl.textContent = isGroupMode ? 'グループ擬似揺らぎ' : '3D極軸ベクター';
+
+      if (badgeEl && sizeEl) {
+        if (estKB <= 90) {
+          sizeEl.className = 'text-sm font-bold font-mono text-emerald-400';
+          badgeEl.className = 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300';
+          badgeEl.textContent = 'Qcard超軽量・最適';
+        } else if (estKB <= 180) {
+          sizeEl.className = 'text-sm font-bold font-mono text-cyan-400';
+          badgeEl.className = 'text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300';
+          badgeEl.textContent = 'Qcard安全圏内';
+        } else {
+          sizeEl.className = 'text-sm font-bold font-mono text-amber-400';
+          badgeEl.className = 'text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300';
+          badgeEl.textContent = '標準上限付近';
+        }
+      }
+    }
+
+    // ==========================================
+    // 2. 3D光源＆ダイヤモンドファセット計算
+    // ==========================================
+    const LIGHT_DIR = (() => {
+      const lx = -0.52, ly = -0.68, lz = 0.52;
+      const len = Math.hypot(lx, ly, lz);
+      return [lx / len, ly / len, lz / len];
+    })();
+
+    function computeFacetLighting(p0, p1, p2) {
+      const ux = p1.x3 - p0.x3, uy = p1.y3 - p0.y3, uz = p1.z3 - p0.z3;
+      const vx = p2.x3 - p0.x3, vy = p2.y3 - p0.y3, vz = p2.z3 - p0.z3;
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nx /= len; ny /= len; nz /= len;
+
+      const cx = (p0.x3 + p1.x3 + p2.x3) / 3;
+      const cy = (p0.y3 + p1.y3 + p2.y3) / 3;
+      const cz = (p0.z3 + p1.z3 + p2.z3) / 3;
+      if (nx * cx + ny * cy + nz * cz < 0) {
+        nx = -nx; ny = -ny; nz = -nz;
+      }
+
+      const facing = nz;
+      const ndotl = nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] + nz * LIGHT_DIR[2];
+      const diffuse = Math.max(0, ndotl);
+
+      let hx = LIGHT_DIR[0], hy = LIGHT_DIR[1], hz = LIGHT_DIR[2] + 1;
+      const hLen = Math.hypot(hx, hy, hz) || 1;
+      hx /= hLen; hy /= hLen; hz /= hLen;
+      const ndoth = Math.max(0, nx * hx + ny * hy + nz * hz);
+      const specular = Math.pow(ndoth, 18);
+
+      return { facing, diffuse, specular, ndotl };
+    }
+
+    function computeShellProjection(size, phase, s, numShells) {
+      const theme = getActiveTheme();
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxRadius = size * 0.40;
+
+      const u = (s + phase) / numShells;
+      const dirSign = state.flowDir === 'northToSouth' ? 1 : -1;
+      const isSingleLayer = numShells === 1;
+
+      const cyclePos = isSingleLayer
+        ? Math.sin(phase * Math.PI * 2) * 0.45 * dirSign
+        : (u * 2 - 1) * dirSign;
+      const radialEnv = isSingleLayer
+        ? (0.94 + 0.06 * Math.cos(phase * Math.PI * 2))
+        : Math.sin(Math.PI * u);
+      const shellExpansion = isSingleLayer
+        ? radialEnv
+        : Math.pow(Math.max(0, radialEnv), 0.72);
+      const alpha = isSingleLayer
+        ? 0.96
+        : Math.pow(Math.max(0, Math.sin(Math.PI * u)), 1.25);
+
+      const globalSpin = phase * (Math.PI * 2);
+      const vortexTwistTotal = isSingleLayer
+        ? state.twist * 0.42 * Math.sin(phase * Math.PI * 2)
+        : state.twist * (u - 0.5) * 1.4;
+      const breatheScale = 1 + 0.015 * Math.sin(phase * Math.PI * 2);
+
+      const tiltRad = (state.tiltDeg * Math.PI) / 180;
+      const cosTilt = Math.cos(tiltRad);
+      const sinTilt = Math.sin(tiltRad);
+
+      const verts = geodesicMesh.verts.map(([vx, vy, vz]) => {
+        const yNorm = vy;
+        const polarProximity = Math.abs(yNorm);
+        const funnelFactor = Math.max(0.08, shellExpansion * (1 - 0.35 * Math.pow(polarProximity, 2) * Math.abs(cyclePos))) * breatheScale;
+
+        const localTwist = globalSpin + vortexTwistTotal * (0.4 + 0.8 * polarProximity);
+        const cosA = Math.cos(localTwist);
+        const sinA = Math.sin(localTwist);
+
+        const rx = (vx * cosA - vz * sinA) * funnelFactor;
+        const rz = (vx * sinA + vz * cosA) * funnelFactor;
+        const ry = (vy * (0.55 + 0.45 * shellExpansion) + cyclePos * 0.28 * (1 - shellExpansion)) * breatheScale;
+
+        const ty = ry * cosTilt - rz * sinTilt;
+        const tz = ry * sinTilt + rz * cosTilt;
+        const tx = rx;
+
+        const fov = 2.8;
+        const persp = fov / (fov - tz * 0.65);
+        const px = cx + tx * maxRadius * persp;
+        const py = cy + ty * maxRadius * persp;
+
+        return { x: px, y: py, z: tz, x3: tx, y3: ty, z3: tz };
+      });
+
+      const colorT = Math.abs(u - 0.5) * 2;
+      const rgb = colorT < 0.5
+        ? lerpColor(theme.outerEdge, theme.midEdge, colorT * 2)
+        : lerpColor(theme.midEdge, theme.innerEdge, (colorT - 0.5) * 2);
+
+      return { u, alpha, shellExpansion, rgb, verts };
+    }
+
+    // ==========================================
+    // 3. 統一SVG生成エンジン
+    // ==========================================
+    function buildUnifiedSvgStyleAndDefs(uid, size, palettes, extraCssLines) {
+      const mode = state.svgExportMode;
+      const initialPalette = mode === 'lightOnly' ? palettes.light : palettes.dark;
+
+      const buildVarLines = (pal) => [
+        `      --logo-outer-color: ${pal.outerHex};`,
+        `      --logo-mid-color: ${pal.midHex};`,
+        `      --logo-core-color: ${pal.innerHex};`,
+        `      --logo-wire-color: ${pal.wireHex};`,
+        `      --logo-facet-spec: ${pal.facetSpecHex};`,
+        `      --logo-facet-lit: ${pal.facetLitHex};`,
+        `      --logo-facet-mid: ${pal.facetMidHex};`,
+        `      --logo-facet-shadow: ${pal.facetShadowHex};`,
+        `      --logo-glow-opacity: ${pal.glowOpacity};`,
+        `      --logo-facet-opacity: ${pal.facetOpacity};`,
+        `      --logo-wire-opacity: ${pal.wireOpacity};`
+      ];
+
+      const css = [];
+      css.push(`    #${uid} {`);
+      css.push(...buildVarLines(initialPalette));
+      css.push(`    }`);
+
+      if (mode === 'auto' || mode === 'inline') {
+        css.push(`    @media (prefers-color-scheme: light) {`);
+        css.push(`      #${uid} {`);
+        css.push(...buildVarLines(palettes.light).map(l => '  ' + l));
+        css.push(`      }`);
+        css.push(`    }`);
+      }
+
+      if (mode === 'inline') {
+        css.push(`    :is([data-theme="light"], .light, .theme-light) #${uid}, #${uid}[data-theme="light"], #${uid}.light {`);
+        css.push(...buildVarLines(palettes.light));
+        css.push(`    }`);
+        css.push(`    :is([data-theme="dark"], .dark, .theme-dark) #${uid}, #${uid}[data-theme="dark"], #${uid}.dark {`);
+        css.push(...buildVarLines(palettes.dark));
+        css.push(`    }`);
+      }
+
+      css.push(`    #${uid} .${uid}-halo { opacity: var(--logo-glow-opacity, ${initialPalette.glowOpacity}); }`);
+      css.push(`    #${uid} .${uid}-coreGlow { opacity: calc(var(--logo-glow-opacity, ${initialPalette.glowOpacity}) * 0.85); }`);
+      css.push(`    #${uid} .${uid}-facet-group { opacity: var(--logo-facet-opacity, ${initialPalette.facetOpacity}); }`);
+      css.push(`    #${uid} .${uid}-face-spec { fill: var(--logo-facet-spec, ${initialPalette.facetSpecHex}); }`);
+      css.push(`    #${uid} .${uid}-face-lit { fill: var(--logo-facet-lit, ${initialPalette.facetLitHex}); }`);
+      css.push(`    #${uid} .${uid}-face-mid { fill: var(--logo-facet-mid, ${initialPalette.facetMidHex}); }`);
+      css.push(`    #${uid} .${uid}-face-shadow { fill: var(--logo-facet-shadow, ${initialPalette.facetShadowHex}); }`);
+      css.push(`    #${uid} .${uid}-wire { stroke: var(--logo-wire-color, ${initialPalette.wireHex}); stroke-opacity: var(--logo-wire-opacity, ${initialPalette.wireOpacity}); }`);
+
+      if (extraCssLines && extraCssLines.length > 0) {
+        css.push(...extraCssLines);
+      }
+
+      css.push(`    @media (prefers-reduced-motion: reduce) {`);
+      css.push(`      #${uid} .${uid}-rotator, #${uid} .${uid}-breathe, #${uid} .${uid}-shell { animation: none !important; }`);
+      css.push(`      #${uid} .${uid}-shell { opacity: 0.88 !important; transform: scale(0.95) !important; }`);
+      css.push(`    }`);
+
+      const defs = [];
+      defs.push(`  <defs>`);
+      defs.push(`    <radialGradient id="${uid}-haloGrad" cx="50%" cy="50%" r="50%">`);
+      defs.push(`      <stop offset="0%" style="stop-color: var(--logo-core-color, ${initialPalette.innerHex}); stop-opacity: 0.92;"/>`);
+      defs.push(`      <stop offset="45%" style="stop-color: var(--logo-mid-color, ${initialPalette.midHex}); stop-opacity: 0.48;"/>`);
+      defs.push(`      <stop offset="82%" style="stop-color: var(--logo-outer-color, ${initialPalette.outerHex}); stop-opacity: 0.14;"/>`);
+      defs.push(`      <stop offset="100%" style="stop-color: var(--logo-outer-color, ${initialPalette.outerHex}); stop-opacity: 0;"/>`);
+      defs.push(`    </radialGradient>`);
+      defs.push(`    <radialGradient id="${uid}-coreGrad" cx="50%" cy="50%" r="50%">`);
+      defs.push(`      <stop offset="0%" style="stop-color: var(--logo-core-color, ${initialPalette.innerHex}); stop-opacity: 0.85;"/>`);
+      defs.push(`      <stop offset="60%" style="stop-color: var(--logo-mid-color, ${initialPalette.midHex}); stop-opacity: 0.25;"/>`);
+      defs.push(`      <stop offset="100%" style="stop-color: var(--logo-mid-color, ${initialPalette.midHex}); stop-opacity: 0;"/>`);
+      defs.push(`    </radialGradient>`);
+      if (state.glow > 0) {
+        const blurStd = Math.max(1.5, (size / 400) * 4.5 * (state.glow / 100)).toFixed(1);
+        defs.push(`    <filter id="${uid}-glowFilter" x="-20%" y="-20%" width="140%" height="140%">`);
+        defs.push(`      <feGaussianBlur in="SourceGraphic" stdDeviation="${blurStd}" result="blur"/>`);
+        defs.push(`      <feMerge>`);
+        defs.push(`        <feMergeNode in="blur"/>`);
+        defs.push(`        <feMergeNode in="SourceGraphic"/>`);
+        defs.push(`      </feMerge>`);
+        defs.push(`    </filter>`);
+      }
+      defs.push(`  </defs>`);
+
+      return { cssBlock: css.join('\n'), defsBlock: defs.join('\n'), initialPalette };
+    }
+
+    function buildSvgBackgroundRect(size) {
+      if (state.bgCanvasMode === 'dark') return `  <rect width="${size}" height="${size}" fill="#060609"/>`;
+      if (state.bgCanvasMode === 'pureBlack') return `  <rect width="${size}" height="${size}" fill="#000000"/>`;
+      if (state.bgCanvasMode === 'pureWhite') return `  <rect width="${size}" height="${size}" fill="#ffffff"/>`;
+      return '';
+    }
+
+    function buildGroupLightweightSvgString() {
+      const size = state.canvasSize;
+      const theme = getActiveTheme();
+      const palettes = buildThemePalettes(theme, state.brightness);
+      const uid = `gfp-${Math.random().toString(36).slice(2, 7)}`;
+      const numShells = state.shells;
+      const dur = state.loopDuration.toFixed(1);
+      const cx = size / 2;
+      const cy = size / 2;
+      const tiltRad = (state.tiltDeg * Math.PI) / 180;
+      const tiltSkewFactor = Math.sin(tiltRad) * 0.22;
+
+      const extraCss = [];
+      extraCss.push(`    @keyframes ${uid}-polarSpin3D {`);
+      const spinSteps = 36;
+      for (let k = 0; k <= spinSteps; k++) {
+        const p = k / spinSteps;
+        const pct = ((k / spinSteps) * 100).toFixed(2).replace(/\.00$/, '');
+        const symAngle = p * Math.PI * 2 * 5;
+        const depthScaleX = (0.94 + 0.06 * Math.cos(symAngle)).toFixed(4);
+        const depthSkewY = (Math.sin(symAngle) * tiltSkewFactor * 8).toFixed(2);
+        const swayX = (Math.sin(symAngle) * size * 0.006).toFixed(2);
+        extraCss.push(`      ${pct}% { transform: translate(${swayX}px, 0px) skewY(${depthSkewY}deg) scale(${depthScaleX}, 1); }`);
+      }
+      extraCss.push(`    }`);
+      extraCss.push(`    #${uid} .${uid}-rotator { transform-origin: ${cx}px ${cy}px; animation: ${uid}-polarSpin3D ${dur}s linear infinite; }`);
+
+      extraCss.push(`    @keyframes ${uid}-breatheWave {`);
+      const bSteps = 24;
+      for (let k = 0; k <= bSteps; k++) {
+        const p = k / bSteps;
+        const pct = ((k / bSteps) * 100).toFixed(2).replace(/\.00$/, '');
+        const bScale = (1 + 0.015 * Math.sin(p * Math.PI * 2)).toFixed(4);
+        extraCss.push(`      ${pct}% { transform: scale(${bScale}); }`);
+      }
+      extraCss.push(`    }`);
+      extraCss.push(`    #${uid} .${uid}-breathe { transform-origin: ${cx}px ${cy}px; animation: ${uid}-breatheWave ${dur}s linear infinite; }`);
+
+      extraCss.push(`    #${uid} .${uid}-shell { transform-origin: ${cx}px ${cy}px; }`);
+      const dirSign = state.flowDir === 'northToSouth' ? 1 : -1;
+      const isSingleLayer = numShells === 1;
+      for (let s = 0; s < numShells; s++) {
+        const animName = `${uid}-shellFlow-${s}`;
+        const steps = 24;
+        const kfLines = [];
+        for (let k = 0; k <= steps; k++) {
+          const p = k / steps;
+          const u = (s + p) / numShells;
+          const pct = ((k / steps) * 100).toFixed(2).replace(/\.00$/, '');
+          const env = isSingleLayer
+            ? (0.94 + 0.06 * Math.cos(p * Math.PI * 2))
+            : Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.78);
+          const op = isSingleLayer
+            ? '0.940'
+            : (Math.pow(Math.max(0, Math.sin(Math.PI * u)), 1.25) * 0.92).toFixed(3);
+          const cyclePos = isSingleLayer
+            ? Math.sin(p * Math.PI * 2) * 0.45 * dirSign
+            : (u * 2 - 1) * dirSign;
+          const spinPhase = u * Math.PI * 2;
+          const sx = ((0.16 + 0.88 * env) * (0.92 + 0.08 * Math.cos(spinPhase))).toFixed(3);
+          const sy = (0.28 + 0.76 * env).toFixed(3);
+          const ty = (cyclePos * size * 0.07 * (1 - env)).toFixed(1);
+          const polarSkew = (Math.sin(spinPhase) * state.twist * 1.4).toFixed(2);
+          kfLines.push(`      ${pct}% { opacity: ${op}; transform: translate(0px, ${ty}px) skewX(${polarSkew}deg) scale(${sx}, ${sy}); }`);
+        }
+        extraCss.push(`    @keyframes ${animName} {`);
+        extraCss.push(kfLines.join('\n'));
+        extraCss.push(`    }`);
+        extraCss.push(`    #${uid} .${uid}-shell-${s} { animation: ${animName} ${dur}s linear infinite; }`);
+      }
+
+      const { cssBlock, defsBlock, initialPalette } = buildUnifiedSvgStyleAndDefs(uid, size, palettes, extraCss);
+      const canonical = computeShellProjection(size, 0.5, Math.floor(numShells / 2), numShells);
+      const safeTitle = escapeXml(state.planetName.trim() || 'Geodesic Fig-Planet Dynamic Logo');
+      const configAttr = escapeXml(serializePlanetConfig());
+
+      const svgParts = [];
+      svgParts.push(`<svg id="${uid}" class="geodesic-fig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${safeTitle}" data-planet-name="${safeTitle}" data-gfp-config="${configAttr}">`);
+      svgParts.push(`  <title>${safeTitle}</title>`);
+      svgParts.push(`  <metadata>${configAttr}</metadata>`);
+      svgParts.push(`  <style>\n${cssBlock}\n  </style>`);
+      svgParts.push(defsBlock);
+
+      svgParts.push(`  <defs>`);
+      svgParts.push(`    <g id="${uid}-canonicalMesh">`);
+
+      if (state.facetShade > 0) {
+        svgParts.push(`      <g class="${uid}-facet-group">`);
+        const shadeStrength = state.facetShade / 100;
+        const sortedTris = geodesicMesh.triangles.map((tri) => {
+          const p0 = canonical.verts[tri[0]];
+          const p1 = canonical.verts[tri[1]];
+          const p2 = canonical.verts[tri[2]];
+          const avgZ = (p0.z + p1.z + p2.z) / 3;
+          return { tri, p0, p1, p2, avgZ };
+        }).sort((a, b) => a.avgZ - b.avgZ);
+
+        for (const item of sortedTris) {
+          const light = computeFacetLighting(item.p0, item.p1, item.p2);
+          if (light.facing < -0.08) continue;
+
+          let faceClass = `${uid}-face-mid`;
+          let fallbackFill = initialPalette.facetMidHex;
+          if (light.specular > 0.25) {
+            faceClass = `${uid}-face-spec`;
+            fallbackFill = initialPalette.facetSpecHex;
+          } else if (light.ndotl >= 0.15) {
+            faceClass = `${uid}-face-lit`;
+            fallbackFill = initialPalette.facetLitHex;
+          } else if (light.ndotl < -0.1) {
+            faceClass = `${uid}-face-shadow`;
+            fallbackFill = initialPalette.facetShadowHex;
+          }
+
+          const polyOpacity = (0.34 + 0.50 * shadeStrength * (0.4 + 0.6 * Math.max(0, light.facing))).toFixed(2);
+          const pts = `${Math.round(item.p0.x)},${Math.round(item.p0.y)} ${Math.round(item.p1.x)},${Math.round(item.p1.y)} ${Math.round(item.p2.x)},${Math.round(item.p2.y)}`;
+          svgParts.push(`        <polygon class="${faceClass}" points="${pts}" fill="${fallbackFill}" fill-opacity="${polyOpacity}"/>`);
+        }
+        svgParts.push(`      </g>`);
+      }
+
+      const numEdges = geodesicMesh.edges.length;
+      const segs = new Array(numEdges);
+      for (let e = 0; e < numEdges; e++) {
+        const [i1, i2] = geodesicMesh.edges[e];
+        const v1 = canonical.verts[i1];
+        const v2 = canonical.verts[i2];
+        segs[e] = `M${Math.round(v1.x)} ${Math.round(v1.y)}L${Math.round(v2.x)} ${Math.round(v2.y)}`;
+      }
+      const strokeW = Math.max(0.45, (size / 400) * 1.25 * state.lineWidthScale).toFixed(2);
+      svgParts.push(`      <path class="${uid}-wire" d="${segs.join('')}" fill="none" stroke="${initialPalette.wireHex}" stroke-opacity="${initialPalette.wireOpacity}" stroke-width="${strokeW}" stroke-linecap="round"/>`);
+      svgParts.push(`    </g>`);
+      svgParts.push(`  </defs>`);
+
+      const bgRect = buildSvgBackgroundRect(size);
+      if (bgRect) svgParts.push(bgRect);
+
+      if (state.glow > 0) {
+        svgParts.push(`  <circle class="${uid}-halo" cx="${cx}" cy="${cy}" r="${Math.round(size * 0.36)}" fill="url(#${uid}-haloGrad)"/>`);
+      }
+
+      const filterAttr = state.glow > 0 ? ` filter="url(#${uid}-glowFilter)"` : '';
+      svgParts.push(`  <g class="${uid}-rotator">`);
+      svgParts.push(`    <g class="${uid}-breathe"${filterAttr}>`);
+      for (let s = 0; s < numShells; s++) {
+        svgParts.push(`      <g class="${uid}-shell ${uid}-shell-${s}">`);
+        svgParts.push(`        <use href="#${uid}-canonicalMesh"/>`);
+        svgParts.push(`      </g>`);
+      }
+      svgParts.push(`    </g>`);
+      svgParts.push(`  </g>`);
+
+      if (state.glow > 0) {
+        svgParts.push(`  <circle class="${uid}-coreGlow" cx="${cx}" cy="${cy}" r="${Math.round(size * 0.16)}" fill="url(#${uid}-coreGrad)"/>`);
+      }
+
+      svgParts.push(`</svg>`);
+      return svgParts.join('\n');
+    }
+
+    function buildDynamicSvgString() {
+      if (state.svgEngine === 'groupLight') {
+        return buildGroupLightweightSvgString();
+      }
+
+      const size = state.canvasSize;
+      const theme = getActiveTheme();
+      const palettes = buildThemePalettes(theme, state.brightness);
+      const uid = `gfp-${Math.random().toString(36).slice(2, 7)}`;
+      const numShells = state.shells;
+      const steps = state.svgEngine === 'morph18' ? 18 : (state.svgEngine === 'morph24' ? 24 : 36);
+      const dur = state.loopDuration.toFixed(1);
+      const cx = size / 2;
+      const cy = size / 2;
+
+      const { cssBlock, defsBlock, initialPalette } = buildUnifiedSvgStyleAndDefs(uid, size, palettes, []);
+      const safeTitle = escapeXml(state.planetName.trim() || 'Geodesic Fig-Planet Dynamic Logo');
+      const configAttr = escapeXml(serializePlanetConfig());
+
+      const frames = [];
+      for (let k = 0; k <= steps; k++) {
+        const p = k === steps ? 0.0 : k / steps;
+        const shellScenes = [];
+        for (let s = 0; s < numShells; s++) {
+          shellScenes.push(computeShellProjection(size, p, s, numShells));
+        }
+        frames.push({ shellScenes });
+      }
+
+      const svgParts = [];
+      svgParts.push(`<svg id="${uid}" class="geodesic-fig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${safeTitle}" data-planet-name="${safeTitle}" data-gfp-config="${configAttr}">`);
+      svgParts.push(`  <title>${safeTitle}</title>`);
+      svgParts.push(`  <metadata>${configAttr}</metadata>`);
+      svgParts.push(`  <style>\n${cssBlock}\n  </style>`);
+      svgParts.push(defsBlock);
+
+      const bgRect = buildSvgBackgroundRect(size);
+      if (bgRect) svgParts.push(bgRect);
+
+      if (state.glow > 0) {
+        svgParts.push(`  <circle class="${uid}-halo" cx="${cx}" cy="${cy}" r="${Math.round(size * 0.36)}" fill="url(#${uid}-haloGrad)"/>`);
+      }
+
+      const filterAttr = state.glow > 0 ? ` filter="url(#${uid}-glowFilter)"` : '';
+      svgParts.push(`  <g class="${uid}-layer"${filterAttr}>`);
+
+      const shadeStrength = state.facetShade / 100;
+      const strokeW = Math.max(0.45, (size / 400) * 1.15 * state.lineWidthScale).toFixed(2);
+
+      for (let s = 0; s < numShells; s++) {
+        const opacityVals = [];
+        for (let k = 0; k <= steps; k++) {
+          opacityVals.push(Math.min(1, frames[k].shellScenes[s].alpha * 0.92).toFixed(3));
+        }
+
+        if (shadeStrength > 0) {
+          svgParts.push(`    <g class="${uid}-facet-group">`);
+          svgParts.push(`      <animate attributeName="opacity" dur="${dur}s" repeatCount="indefinite" values="${opacityVals.join(';')}"/>`);
+
+          const numTris = geodesicMesh.triangles.length;
+          for (let t = 0; t < numTris; t++) {
+            const [i0, i1, i2] = geodesicMesh.triangles[t];
+            const ptsVals = [];
+            const fillOpacityVals = [];
+            let visibleCount = 0;
+            let specScore = 0;
+            let litScore = 0;
+            let shadowScore = 0;
+
+            for (let k = 0; k <= steps; k++) {
+              const sh = frames[k].shellScenes[s];
+              const p0 = sh.verts[i0];
+              const p1 = sh.verts[i1];
+              const p2 = sh.verts[i2];
+              const light = computeFacetLighting(p0, p1, p2);
+
+              ptsVals.push(`${Math.round(p0.x)},${Math.round(p0.y)} ${Math.round(p1.x)},${Math.round(p1.y)} ${Math.round(p2.x)},${Math.round(p2.y)}`);
+
+              if (light.facing < -0.05) {
+                fillOpacityVals.push('0');
+              } else {
+                visibleCount++;
+                const fOp = (0.34 + 0.50 * shadeStrength * (0.35 + 0.65 * Math.max(0, light.facing))).toFixed(2);
+                fillOpacityVals.push(fOp);
+                if (light.specular > 0.25) specScore++;
+                else if (light.ndotl >= 0.12) litScore++;
+                else if (light.ndotl < -0.1) shadowScore++;
+              }
+            }
+
+            if (visibleCount === 0) continue;
+
+            let faceClass = `${uid}-face-mid`;
+            let fallbackFill = initialPalette.facetMidHex;
+            if (specScore > visibleCount * 0.25) {
+              faceClass = `${uid}-face-spec`;
+              fallbackFill = initialPalette.facetSpecHex;
+            } else if (litScore >= shadowScore && litScore > 0) {
+              faceClass = `${uid}-face-lit`;
+              fallbackFill = initialPalette.facetLitHex;
+            } else if (shadowScore > litScore) {
+              faceClass = `${uid}-face-shadow`;
+              fallbackFill = initialPalette.facetShadowHex;
+            }
+
+            svgParts.push(`      <polygon class="${faceClass}" points="${ptsVals[0]}" fill="${fallbackFill}" fill-opacity="${fillOpacityVals[0]}">`);
+            svgParts.push(`        <animate attributeName="points" dur="${dur}s" repeatCount="indefinite" values="${ptsVals.join(';')}"/>`);
+            svgParts.push(`        <animate attributeName="fill-opacity" dur="${dur}s" repeatCount="indefinite" values="${fillOpacityVals.join(';')}"/>`);
+            svgParts.push(`      </polygon>`);
+          }
+          svgParts.push(`    </g>`);
+        }
+
+        const pathVals = [];
+        for (let k = 0; k <= steps; k++) {
+          const sh = frames[k].shellScenes[s];
+          const segs = geodesicMesh.edges.map(([i1, i2]) => {
+            const v1 = sh.verts[i1];
+            const v2 = sh.verts[i2];
+            return `M${Math.round(v1.x)} ${Math.round(v1.y)}L${Math.round(v2.x)} ${Math.round(v2.y)}`;
+          });
+          pathVals.push(segs.join(''));
+        }
+
+        svgParts.push(`    <path class="${uid}-wire" d="${pathVals[0]}" fill="none" stroke="${initialPalette.wireHex}" stroke-width="${strokeW}" stroke-linecap="round">`);
+        svgParts.push(`      <animate attributeName="d" dur="${dur}s" repeatCount="indefinite" values="${pathVals.join(';')}"/>`);
+        svgParts.push(`      <animate attributeName="stroke-opacity" dur="${dur}s" repeatCount="indefinite" values="${opacityVals.join(';')}"/>`);
+        svgParts.push(`    </path>`);
+      }
+      svgParts.push(`  </g>`);
+
+      if (state.glow > 0) {
+        svgParts.push(`  <circle class="${uid}-coreGlow" cx="${cx}" cy="${cy}" r="${Math.round(size * 0.16)}" fill="url(#${uid}-coreGrad)"/>`);
+      }
+
+      svgParts.push(`</svg>`);
+      return svgParts.join('\n');
+    }
+
+    // ==========================================
+    // 4. フレーム描画エンジン（Canvasプレビュー＆GIF用）
+    // ==========================================
+    function isEffectiveLightMode() {
+      if (state.previewThemeOverride === 'forceLight') return true;
+      if (state.previewThemeOverride === 'forceDark') return false;
+      if (state.svgExportMode === 'lightOnly') return true;
+      if (state.svgExportMode === 'darkOnly') return false;
+      return state.previewSurface === 'light';
+    }
+
+    function renderFrame(ctx, size, phase, forceLightOverride = null) {
+      const theme = getActiveTheme();
+      const palettes = buildThemePalettes(theme, state.brightness);
+      const isLightMode = forceLightOverride !== null ? forceLightOverride : isEffectiveLightMode();
+      const activePal = isLightMode ? palettes.light : palettes.dark;
+
+      const cx = size / 2;
+      const cy = size / 2;
+
+      ctx.save();
+
+      if (state.glow > 0) {
+        const glowRadius = size * 0.36;
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowRadius);
+        const gAlpha = parseFloat(activePal.glowOpacity);
+        const [cr, cg, cb] = activePal.innerRgb;
+        const [mr, mg, mb] = activePal.midRgb;
+        const [or, og, ob] = activePal.outerRgb;
+        grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${(gAlpha * 0.92).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(${mr}, ${mg}, ${mb}, ${(gAlpha * 0.48).toFixed(3)})`);
+        grad.addColorStop(0.82, `rgba(${or}, ${og}, ${ob}, ${(gAlpha * 0.14).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const renderItems = [];
+      const numShells = state.shells;
+      const shadeStrength = state.facetShade / 100;
+
+      for (let s = 0; s < numShells; s++) {
+        const shell = computeShellProjection(size, phase, s, numShells);
+        const { u, alpha, shellExpansion, verts } = shell;
+        if (alpha < 0.02) continue;
+
+        const colorT = Math.abs(u - 0.5) * 2;
+        const baseBrightRgb = colorT < 0.5
+          ? lerpColor(activePal.outerRgb, activePal.midRgb, colorT * 2)
+          : lerpColor(activePal.midRgb, activePal.innerRgb, (colorT - 0.5) * 2);
+
+        if (shadeStrength > 0) {
+          for (let t = 0; t < geodesicMesh.triangles.length; t++) {
+            const [i0, i1, i2] = geodesicMesh.triangles[t];
+            const p0 = verts[i0];
+            const p1 = verts[i1];
+            const p2 = verts[i2];
+            const light = computeFacetLighting(p0, p1, p2);
+            if (light.facing < -0.05) continue;
+
+            let facetRgb;
+            if (light.specular > 0.25) {
+              facetRgb = lerpColor(baseBrightRgb, [255, 255, 255], Math.min(isLightMode ? 0.42 : 0.85, light.specular * 1.1 * shadeStrength));
+            } else if (light.ndotl >= 0) {
+              facetRgb = lerpColor(baseBrightRgb, activePal.innerRgb, light.diffuse * 0.52 * shadeStrength);
+            } else {
+              const shadowTarget = isLightMode
+                ? [Math.round(baseBrightRgb[0] * 0.52), Math.round(baseBrightRgb[1] * 0.45), Math.round(baseBrightRgb[2] * 0.62)]
+                : [Math.round(baseBrightRgb[0] * 0.22), Math.round(baseBrightRgb[1] * 0.16), Math.round(baseBrightRgb[2] * 0.32)];
+              facetRgb = lerpColor(baseBrightRgb, shadowTarget, Math.min(0.86, (-light.ndotl * 0.82 + 0.15) * shadeStrength));
+            }
+
+            const avgZ = (p0.z + p1.z + p2.z) / 3;
+            const faceAlpha = alpha * (0.34 + 0.50 * shadeStrength * (0.35 + 0.65 * Math.max(0, light.facing)));
+            renderItems.push({
+              type: 'facet',
+              p0, p1, p2,
+              z: avgZ - 0.002,
+              rgb: facetRgb,
+              alpha: Math.min(0.95, faceAlpha)
+            });
+          }
+        }
+
+        for (let e = 0; e < geodesicMesh.edges.length; e++) {
+          const [i1, i2] = geodesicMesh.edges[e];
+          const p1 = verts[i1];
+          const p2 = verts[i2];
+          const avgZ = (p1.z + p2.z) / 2;
+          const depthFactor = 0.68 + 0.32 * ((avgZ + 1) / 2);
+          const edgeRgb = isLightMode ? lerpColor(baseBrightRgb, activePal.wireRgb, 0.58) : baseBrightRgb;
+          const finalAlpha = Math.min(1, alpha * (isLightMode ? 0.94 : 0.88) * depthFactor);
+
+          renderItems.push({
+            type: 'edge',
+            x1: p1.x, y1: p1.y,
+            x2: p2.x, y2: p2.y,
+            z: avgZ,
+            rgb: edgeRgb,
+            alpha: finalAlpha,
+            width: Math.max(0.35, (size / 400) * (0.82 + 0.58 * shellExpansion) * depthFactor * state.lineWidthScale * (isLightMode ? 1.18 : 1.0))
+          });
+        }
+      }
+
+      renderItems.sort((a, b) => a.z - b.z);
+
+      ctx.globalCompositeOperation = isLightMode ? 'source-over' : 'lighter';
+      ctx.lineCap = 'round';
+
+      for (const item of renderItems) {
+        if (item.type === 'facet') {
+          ctx.fillStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${item.alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(item.p0.x, item.p0.y);
+          ctx.lineTo(item.p1.x, item.p1.y);
+          ctx.lineTo(item.p2.x, item.p2.y);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${item.alpha.toFixed(3)})`;
+          ctx.lineWidth = item.width;
+          ctx.beginPath();
+          ctx.moveTo(item.x1, item.y1);
+          ctx.lineTo(item.x2, item.y2);
+          ctx.stroke();
+        }
+      }
+
+      if (state.glow > 0) {
+        ctx.globalCompositeOperation = 'source-over';
+        const coreR = size * 0.16;
+        const cGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+        const cAlpha = parseFloat(activePal.glowOpacity) * 0.85;
+        const [cr, cg, cb] = activePal.innerRgb;
+        const [mr, mg, mb] = activePal.midRgb;
+        cGrad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${(cAlpha * 0.85).toFixed(3)})`);
+        cGrad.addColorStop(0.6, `rgba(${mr}, ${mg}, ${mb}, ${(cAlpha * 0.25).toFixed(3)})`);
+        cGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = cGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function renderAllPreviews() {
+      const mainCanvas = document.getElementById('logoCanvas');
+      if (mainCanvas) {
+        const rect = mainCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(200, Math.round(rect.width * dpr));
+        const targetH = Math.max(200, Math.round(rect.height * dpr));
+        if (mainCanvas.width !== targetW || mainCanvas.height !== targetH) {
+          mainCanvas.width = targetW;
+          mainCanvas.height = targetH;
+        }
+        const ctx = mainCanvas.getContext('2d');
+        ctx.clearRect(0, 0, targetW, targetH);
+        renderFrame(ctx, targetW, state.phase);
+      }
+
+      const mini32 = document.getElementById('miniCanvas32');
+      if (mini32) {
+        const ctx32 = mini32.getContext('2d');
+        ctx32.clearRect(0, 0, 32, 32);
+        renderFrame(ctx32, 32, state.phase);
+      }
+
+      const mini48 = document.getElementById('miniCanvas48');
+      if (mini48) {
+        const ctx48 = mini48.getContext('2d');
+        ctx48.clearRect(0, 0, 48, 48);
+        renderFrame(ctx48, 48, state.phase);
+      }
+
+      const floatingHud = document.getElementById('floatingMiniHud');
+      const hudCanvas = document.getElementById('floatingHudCanvas');
+      if (floatingHud && hudCanvas && !floatingHud.classList.contains('opacity-0')) {
+        const ctxHud = hudCanvas.getContext('2d');
+        ctxHud.clearRect(0, 0, 224, 224);
+        renderFrame(ctxHud, 224, state.phase);
+      }
+    }
+
+    // ==========================================
+    // 5. コントロールイベント初期化
+    // ==========================================
+    function initControls() {
+      const mainPreviewCard = document.getElementById('mainPreviewCard');
+      const floatingMiniHud = document.getElementById('floatingMiniHud');
+      const hudSurfaceToggleBtn = document.getElementById('hudSurfaceToggleBtn');
+      const hudScrollTopBtn = document.getElementById('hudScrollTopBtn');
+
+      const updateFloatingHudVisibility = () => {
+        if (!mainPreviewCard || !floatingMiniHud) return;
+        const isMobileOrTablet = window.innerWidth < 1024;
+        if (!isMobileOrTablet) {
+          floatingMiniHud.classList.add('opacity-0', 'translate-y-[-12px]', 'pointer-events-none');
+          return;
+        }
+        const rect = mainPreviewCard.getBoundingClientRect();
+        const shouldShow = rect.bottom < 150;
+        if (shouldShow) {
+          floatingMiniHud.classList.remove('opacity-0', 'translate-y-[-12px]', 'pointer-events-none');
+          if (!state.isPlaying) renderAllPreviews();
+        } else {
+          floatingMiniHud.classList.add('opacity-0', 'translate-y-[-12px]', 'pointer-events-none');
+        }
+      };
+
+      window.addEventListener('scroll', updateFloatingHudVisibility, { passive: true });
+      window.addEventListener('resize', updateFloatingHudVisibility, { passive: true });
+
+      if (hudSurfaceToggleBtn) {
+        hudSurfaceToggleBtn.addEventListener('click', () => {
+          const nextSurface = state.previewSurface === 'light' ? 'dark' : 'light';
+          const targetBtn = document.querySelector(`.surface-btn[data-surface="${nextSurface}"]`);
+          if (targetBtn) targetBtn.click();
+        });
+      }
+
+      if (hudScrollTopBtn) {
+        hudScrollTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const planetNameInput = document.getElementById('planetNameInput');
+      if (planetNameInput) {
+        planetNameInput.addEventListener('input', (e) => {
+          state.planetName = e.target.value;
+        });
+      }
+
+      // Qcardへロゴ適用ボタン
+      const applyLogoBtn = document.getElementById('applyLogoToQcardBtn');
+      if (applyLogoBtn) {
+        applyLogoBtn.addEventListener('click', () => {
+          applyLogoToQcard();
+        });
+      }
+
+      const dropZone = document.getElementById('svgImportDropZone');
+      const fileInput = document.getElementById('svgImportFileInput');
+      const handleSvgFile = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (ev.target && typeof ev.target.result === 'string') {
+            importPlanetFromSvgText(ev.target.result);
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          handleSvgFile(file);
+          fileInput.value = '';
+        });
+      }
+
+      if (dropZone) {
+        dropZone.addEventListener('click', (e) => {
+          if (e.target.tagName !== 'LABEL' && e.target.tagName !== 'INPUT' && fileInput) {
+            fileInput.click();
+          }
+        });
+        ['dragenter', 'dragover'].forEach(evtName => {
+          dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add('border-cyan-400', 'bg-cyan-950/30');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+          dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('border-cyan-400', 'bg-cyan-950/30');
+          });
+        });
+        dropZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          handleSvgFile(file);
+        });
+      }
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.theme-btn').forEach(b => {
+            b.classList.remove('active', 'border-purple-500', 'bg-purple-500/15', 'text-white');
+            b.classList.add('border-zinc-800', 'bg-zinc-950/60', 'text-zinc-300');
+          });
+          btn.classList.add('active', 'border-purple-500', 'bg-purple-500/15', 'text-white');
+          btn.classList.remove('border-zinc-800', 'bg-zinc-950/60', 'text-zinc-300');
+          state.theme = btn.dataset.theme;
+          document.getElementById('customColorBadge').classList.add('hidden');
+          syncColorPickersFromTheme(THEMES[state.theme]);
+          if (!state.isPlaying) renderAllPreviews();
+        });
+      });
+
+      const bindColorPicker = (pickerId, hexLabelId, colorKey) => {
+        const picker = document.getElementById(pickerId);
+        const label = document.getElementById(hexLabelId);
+        if (!picker || !label) return;
+        picker.addEventListener('input', (e) => {
+          const hex = e.target.value;
+          label.textContent = hex;
+          state.customColors[colorKey] = hexToRgb(hex);
+          state.theme = 'custom';
+          document.getElementById('customColorBadge').classList.remove('hidden');
+          document.querySelectorAll('.theme-btn').forEach(b => {
+            b.classList.remove('active', 'border-purple-500', 'bg-purple-500/15', 'text-white');
+            b.classList.add('border-zinc-800', 'bg-zinc-950/60', 'text-zinc-300');
+          });
+          if (!state.isPlaying) renderAllPreviews();
+        });
+      };
+
+      bindColorPicker('outerColorPicker', 'outerColorHex', 'outerEdge');
+      bindColorPicker('midColorPicker', 'midColorHex', 'midEdge');
+      bindColorPicker('innerColorPicker', 'innerColorHex', 'innerEdge');
+
+      const randomColorBtn = document.getElementById('randomColorBtn');
+      if (randomColorBtn) {
+        randomColorBtn.addEventListener('click', () => {
+          applyRandomColors();
+        });
+      }
+
+      document.querySelectorAll('.flow-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.flow-btn').forEach(b => {
+            b.classList.remove('active', 'border-purple-500', 'bg-purple-500/15', 'text-white');
+            b.classList.add('border-zinc-800', 'bg-zinc-950/60', 'text-zinc-300');
+          });
+          btn.classList.add('active', 'border-purple-500', 'bg-purple-500/15', 'text-white');
+          btn.classList.remove('border-zinc-800', 'bg-zinc-950/60', 'text-zinc-300');
+          state.flowDir = btn.dataset.flow;
+          if (!state.isPlaying) renderAllPreviews();
+        });
+      });
+
+      document.querySelectorAll('.surface-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.surface-btn').forEach(b => {
+            b.classList.remove('active', 'bg-zinc-800', 'text-white', 'border-purple-500/60');
+            b.classList.add('bg-zinc-900', 'text-zinc-400', 'border-zinc-800');
+          });
+          btn.classList.add('active', 'bg-zinc-800', 'text-white', 'border-purple-500/60');
+          btn.classList.remove('bg-zinc-900', 'text-zinc-400', 'border-zinc-800');
+
+          state.previewSurface = btn.dataset.surface;
+          const container = document.getElementById('canvasContainer');
+          const miniBadge = document.getElementById('miniPreviewBadge');
+          const hudWrap = document.getElementById('floatingHudCanvasWrap');
+          const hudToggleBtn = document.getElementById('hudSurfaceToggleBtn');
+          container.classList.remove('surface-solid-dark', 'surface-solid-light', 'checkerboard', 'checkerboard-light');
+          if (hudWrap) hudWrap.classList.remove('surface-solid-dark', 'surface-solid-light', 'checkerboard');
+
+          if (state.previewSurface === 'light') {
+            container.classList.add('surface-solid-light');
+            if (hudWrap) hudWrap.classList.add('surface-solid-light');
+            if (hudToggleBtn) hudToggleBtn.textContent = '☀️';
+            if (miniBadge) {
+              miniBadge.classList.remove('bg-zinc-950/85', 'border-zinc-800/90');
+              miniBadge.classList.add('bg-white/90', 'border-zinc-300');
+            }
+          } else if (state.previewSurface === 'transparent') {
+            container.classList.add('checkerboard');
+            if (hudWrap) hudWrap.classList.add('checkerboard');
+            if (hudToggleBtn) hudToggleBtn.textContent = '🏁';
+            if (miniBadge) {
+              miniBadge.classList.remove('bg-white/90', 'border-zinc-300');
+              miniBadge.classList.add('bg-zinc-950/85', 'border-zinc-800/90');
+            }
+          } else {
+            container.classList.add('surface-solid-dark');
+            if (hudWrap) hudWrap.classList.add('surface-solid-dark');
+            if (hudToggleBtn) hudToggleBtn.textContent = '🌙';
+            if (miniBadge) {
+              miniBadge.classList.remove('bg-white/90', 'border-zinc-300');
+              miniBadge.classList.add('bg-zinc-950/85', 'border-zinc-800/90');
+            }
+          }
+          if (!state.isPlaying) renderAllPreviews();
+        });
+      });
+
+      document.querySelectorAll('.svg-test-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.svg-test-btn').forEach(b => {
+            b.classList.remove('active', 'bg-zinc-800', 'text-white', 'border-cyan-500/60');
+            b.classList.add('bg-zinc-900', 'text-zinc-400', 'border-zinc-800');
+          });
+          btn.classList.add('active', 'bg-zinc-800', 'text-white', 'border-cyan-500/60');
+          btn.classList.remove('bg-zinc-900', 'text-zinc-400', 'border-zinc-800');
+
+          const testMode = btn.dataset.svgTest;
+          const svgBox = document.getElementById('generatedSvgContainer');
+          svgBox.classList.remove('surface-solid-dark', 'surface-solid-light', 'checkerboard');
+          if (testMode === 'light') {
+            svgBox.classList.add('surface-solid-light');
+            svgBox.setAttribute('data-theme', 'light');
+          } else if (testMode === 'checker') {
+            svgBox.classList.add('checkerboard');
+            svgBox.setAttribute('data-theme', 'dark');
+          } else {
+            svgBox.classList.add('surface-solid-dark');
+            svgBox.setAttribute('data-theme', 'dark');
+          }
+        });
+      });
+
+      document.getElementById('previewThemeOverride').addEventListener('change', (e) => {
+        state.previewThemeOverride = e.target.value;
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      document.getElementById('togglePlayBtn').addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        document.getElementById('playIcon').textContent = state.isPlaying ? '⏸' : '▶';
+        document.getElementById('playText').textContent = state.isPlaying ? '一時停止' : '再生';
+        if (state.isPlaying) renderAllPreviews();
+      });
+
+      const figMorphInput = document.getElementById('figMorphInput');
+      figMorphInput.addEventListener('input', (e) => {
+        state.figMorph = parseInt(e.target.value, 10);
+        document.getElementById('figMorphVal').textContent = `${state.figMorph}%`;
+        rebuildMesh();
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const crystalMorphInput = document.getElementById('crystalMorphInput');
+      crystalMorphInput.addEventListener('input', (e) => {
+        state.crystalMorph = parseInt(e.target.value, 10);
+        document.getElementById('crystalMorphVal').textContent = `${state.crystalMorph}%`;
+        rebuildMesh();
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const subInput = document.getElementById('subdivisionInput');
+      subInput.addEventListener('input', (e) => {
+        let nextSub = parseInt(e.target.value, 10);
+        if (state.shells >= 3 && nextSub > 2) {
+          nextSub = 2;
+          subInput.value = '2';
+          showToast('⚡', '3〜4層の多重ドーム時はサイト軽量化のため分割精度を2Vまでに制限しています');
+        }
+        state.subdivision = nextSub;
+        rebuildMesh();
+        updateSvgEstimateUI();
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const twistInput = document.getElementById('twistInput');
+      twistInput.addEventListener('input', (e) => {
+        state.twist = parseFloat(e.target.value);
+        document.getElementById('twistVal').textContent = `${state.twist.toFixed(1)} rad`;
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const shellsInput = document.getElementById('shellsInput');
+      shellsInput.addEventListener('input', (e) => {
+        state.shells = parseInt(e.target.value, 10);
+        document.getElementById('shellsVal').textContent = state.shells === 1 ? '1層 (シングル・最軽量)' : `${state.shells}層`;
+        if (state.shells >= 3 && state.subdivision > 2) {
+          state.subdivision = 2;
+          subInput.value = '2';
+          rebuildMesh();
+          showToast('⚡', 'サイト軽量化のため分割精度を自動で2Vに最適化しました');
+        }
+        updateSvgEstimateUI();
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const tiltInput = document.getElementById('tiltInput');
+      tiltInput.addEventListener('input', (e) => {
+        state.tiltDeg = parseInt(e.target.value, 10);
+        document.getElementById('tiltVal').textContent = `${state.tiltDeg}°`;
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const glowInput = document.getElementById('glowInput');
+      glowInput.addEventListener('input', (e) => {
+        state.glow = parseInt(e.target.value, 10);
+        document.getElementById('glowVal').textContent = `${state.glow}%`;
+        updateSvgEstimateUI();
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const brightnessInput = document.getElementById('brightnessInput');
+      brightnessInput.addEventListener('input', (e) => {
+        state.brightness = parseInt(e.target.value, 10);
+        document.getElementById('brightnessVal').textContent = `${state.brightness}%`;
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const lineWidthInput = document.getElementById('lineWidthInput');
+      lineWidthInput.addEventListener('input', (e) => {
+        state.lineWidthScale = parseFloat(e.target.value);
+        const label = state.lineWidthScale === 1.0 ? '1.0x (標準)' : `${state.lineWidthScale.toFixed(1)}x`;
+        document.getElementById('lineWidthVal').textContent = label;
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const facetShadeInput = document.getElementById('facetShadeInput');
+      facetShadeInput.addEventListener('input', (e) => {
+        state.facetShade = parseInt(e.target.value, 10);
+        document.getElementById('facetShadeVal').textContent = `${state.facetShade}%`;
+        updateSvgEstimateUI();
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      const durationInput = document.getElementById('durationInput');
+      durationInput.addEventListener('input', (e) => {
+        state.loopDuration = parseFloat(e.target.value);
+        const desc = state.loopDuration >= 36 ? '超スロー' : (state.loopDuration >= 16 ? 'ゆったり' : '標準');
+        document.getElementById('durationVal').textContent = `${state.loopDuration.toFixed(1)}秒 (${desc})`;
+      });
+
+      document.getElementById('sizeSelect').addEventListener('change', (e) => {
+        state.canvasSize = parseInt(e.target.value, 10);
+        document.getElementById('resTag').textContent = `${state.canvasSize}×${state.canvasSize}px`;
+      });
+
+      document.getElementById('qualitySelect').addEventListener('change', (e) => {
+        state.svgEngine = e.target.value;
+        updateSvgEstimateUI();
+      });
+
+      document.getElementById('svgExportModeSelect').addEventListener('change', (e) => {
+        state.svgExportMode = e.target.value;
+        const descEl = document.getElementById('svgModeDescBox');
+        if (descEl) descEl.textContent = SVG_MODE_DESCRIPTIONS[state.svgExportMode] || '';
+        if (!state.isPlaying) renderAllPreviews();
+      });
+
+      document.getElementById('bgCanvasModeSelect').addEventListener('change', (e) => {
+        state.bgCanvasMode = e.target.value;
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.planetName = 'Fig-Planet Prime';
+        state.theme = 'figPlanet';
+        state.figMorph = 100;
+        state.crystalMorph = 0;
+        state.subdivision = 2;
+        state.twist = 2.4;
+        state.flowDir = 'northToSouth';
+        state.shells = 1;
+        state.tiltDeg = 28;
+        state.glow = 75;
+        state.brightness = 100;
+        state.lineWidthScale = 1.0;
+        state.facetShade = 85;
+        state.loopDuration = 24.0;
+        state.svgEngine = 'morph18';
+        state.svgExportMode = 'auto';
+        state.bgCanvasMode = 'transparent';
+
+        syncAllControlsFromState();
+        rebuildMesh();
+        updateSvgEstimateUI();
+        renderAllPreviews();
+        showToast('🔄', '最もシンプルで軽量な初期設定にリセットしました');
+      });
+
+      document.getElementById('generateSvgBtn').addEventListener('click', () => {
+        try {
+          latestSvgString = buildDynamicSvgString();
+          const blob = new Blob([latestSvgString], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const kb = (blob.size / 1024).toFixed(1);
+
+          const modeNames = {
+            auto: '自動適応SVG',
+            lightOnly: 'ライト専用SVG',
+            darkOnly: 'ダーク専用SVG',
+            inline: 'インラインSVG'
+          };
+
+          const baseFileName = sanitizeFilename(state.planetName);
+          const displayPlanetName = state.planetName.trim() || '名称未設定の惑星';
+          const downloadLink = document.getElementById('downloadSvgLink');
+          downloadLink.href = url;
+          downloadLink.download = `${baseFileName}-${state.svgExportMode}.svg`;
+
+          const container = document.getElementById('generatedSvgContainer');
+          container.innerHTML = latestSvgString;
+          const svgEl = container.querySelector('svg');
+          if (svgEl) {
+            svgEl.style.width = '240px';
+            svgEl.style.height = '240px';
+          }
+
+          document.getElementById('svgMetaInfo').textContent = `🪐 ${displayPlanetName} / ${modeNames[state.svgExportMode]} / ${state.canvasSize}×${state.canvasSize} / 約${kb} KB / 周期 ${state.loopDuration.toFixed(1)}秒`;
+          document.getElementById('svgResultCard').classList.remove('hidden');
+          document.getElementById('svgResultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showToast('✨', `「${displayPlanetName}」の${modeNames[state.svgExportMode]}を生成しました（約 ${kb} KB）`);
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️', 'SVG生成中にエラーが発生しました');
+        }
+      });
+
+      document.getElementById('copySvgCodeBtn').addEventListener('click', () => {
+        if (!latestSvgString) return;
+        const textarea = document.createElement('textarea');
+        textarea.value = latestSvgString;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋', 'SVGコードをクリップボードにコピーしました');
+        } catch (e) {
+          showToast('⚠️', 'コピーに失敗しました');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      document.getElementById('generateGifBtn').addEventListener('click', () => {
+        if (state.isRenderingGif) return;
+        renderGifExport();
+      });
+    }
+
+    async function renderGifExport() {
+      state.isRenderingGif = true;
+      const statusBox = document.getElementById('renderStatusBox');
+      const statusText = document.getElementById('renderStatusText');
+      const percentText = document.getElementById('renderPercent');
+      const progressBar = document.getElementById('renderProgressBar');
+
+      statusBox.classList.remove('hidden');
+      statusText.textContent = 'GIFエンコーダを初期化中...';
+      percentText.textContent = '0%';
+      progressBar.style.width = '0%';
+
+      try {
+        const size = state.canvasSize;
+        const framesCount = state.keyframeSteps;
+        const delayMs = Math.max(20, Math.round((state.loopDuration * 1000) / framesCount));
+        const isTransparent = state.bgCanvasMode === 'transparent';
+        const useLightPalette = isEffectiveLightMode();
+
+        const workerBlob = new Blob([
+          document.getElementById('gif-worker-src').textContent
+        ], { type: 'application/javascript' });
+        const workerUrl = URL.createObjectURL(workerBlob);
+
+        const gif = new GIF({
+          workers: 2,
+          quality: 10,
+          width: size,
+          height: size,
+          workerScript: workerUrl,
+          transparent: isTransparent ? 0x000000 : null
+        });
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = size;
+        offCanvas.height = size;
+        const offCtx = offCanvas.getContext('2d');
+
+        for (let i = 0; i < framesCount; i++) {
+          const p = i / framesCount;
+          offCtx.clearRect(0, 0, size, size);
+          if (state.bgCanvasMode === 'dark') {
+            offCtx.fillStyle = '#060609';
+            offCtx.fillRect(0, 0, size, size);
+          } else if (state.bgCanvasMode === 'pureBlack') {
+            offCtx.fillStyle = '#000000';
+            offCtx.fillRect(0, 0, size, size);
+          } else if (state.bgCanvasMode === 'pureWhite') {
+            offCtx.fillStyle = '#ffffff';
+            offCtx.fillRect(0, 0, size, size);
+          }
+          renderFrame(offCtx, size, p, useLightPalette);
+          gif.addFrame(offCtx, { copy: true, delay: delayMs });
+
+          const pct = Math.round(((i + 1) / framesCount) * 50);
+          statusText.textContent = `フレーム描画中 (${i + 1}/${framesCount})...`;
+          percentText.textContent = `${pct}%`;
+          progressBar.style.width = `${pct}%`;
+          await new Promise(r => setTimeout(r, 0));
+        }
+
+        gif.on('progress', (prog) => {
+          const pct = 50 + Math.round(prog * 50);
+          statusText.textContent = 'GIF圧縮・エンコード中...';
+          percentText.textContent = `${pct}%`;
+          progressBar.style.width = `${pct}%`;
+        });
+
+        gif.on('finished', (blob) => {
+          const url = URL.createObjectURL(blob);
+          const kb = (blob.size / 1024).toFixed(1);
+          const baseFileName = sanitizeFilename(state.planetName);
+          const displayPlanetName = state.planetName.trim() || '名称未設定の惑星';
+          const dlLink = document.getElementById('downloadLink');
+          dlLink.href = url;
+          dlLink.download = `${baseFileName}.gif`;
+          document.getElementById('generatedGifImg').src = url;
+          const modeTag = useLightPalette ? 'ライト配色' : 'ダーク配色';
+          document.getElementById('gifMetaInfo').textContent = `🪐 ${displayPlanetName} / ${size}×${size}px / ${modeTag} / ${framesCount}フレーム / 約${kb} KB / 無限ループ`;
+          document.getElementById('resultCard').classList.remove('hidden');
+          statusBox.classList.add('hidden');
+          state.isRenderingGif = false;
+          showToast('🎞️', `「${displayPlanetName}」のGIFアニメーションを生成しました（約 ${kb} KB）`);
+        });
+
+        gif.render();
+      } catch (err) {
+        console.error(err);
+        statusBox.classList.add('hidden');
+        state.isRenderingGif = false;
+        showToast('⚠️', 'GIF生成中にエラーが発生しました');
+      }
+    }
+
+    let lastTimestamp = 0;
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (state.isPlaying) {
+        state.phase = (state.phase + dt / state.loopDuration) % 1.0;
+        const loopProg = document.getElementById('loopProgress');
+        if (loopProg) {
+          loopProg.style.width = `${(state.phase * 100).toFixed(1)}%`;
+        }
+        renderAllPreviews();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      rebuildMesh();
+      initControls();
+      syncColorPickersFromTheme(THEMES.figPlanet);
+      updateSvgEstimateUI();
+      renderAllPreviews();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
