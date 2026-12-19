@@ -168,6 +168,11 @@ gtag('config', 'G-N4YT1WL75G', {
         /*  G.E.D.A.端末らしい
            「静かなシステムマーク」に変更。中黒ドット＋レタースペースの文字組で、
            ブランドロゴというより端末に刻印された識別子として見せる。 */
+        .app-logo-link { display:inline-flex; align-items:center; color:inherit; text-decoration:none; border-radius:4px; flex-shrink:0; }
+        .app-logo-link .app-logo { transition:opacity .16s ease, transform .16s ease; }
+        .app-logo-link:hover .app-logo { opacity:.78; }
+        .app-logo-link:active .app-logo { transform:scale(.98); }
+        .app-logo-link:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
         .app-logo {
             font-family: var(--font-mono);
             font-size: 0.72rem;
@@ -5190,7 +5195,9 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 
 <!-- TOP BAR -->
 <div class="top-bar">
-    <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
+    <a class="app-logo-link" href="/logo-studio.html" aria-label="ロゴスタジオを開く" title="ロゴスタジオ">
+        <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
+    </a>
     <span class="version-badge">v3.13.1</span>
     <div class="divider"></div>
 
