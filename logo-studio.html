@@ -215,6 +215,11 @@
               <span>🪐 Qcardにロゴを適用</span>
               <span id="lastAppliedBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/30 text-emerald-100">送信済</span>
             </button>
+            <div id="logoIdentityPanel" class="hidden rounded-xl border border-cyan-900/60 bg-zinc-950/70 px-3 py-2.5 text-[10px] text-zinc-300 space-y-1">
+              <div class="flex items-center justify-between gap-2"><span class="text-cyan-300 font-semibold tracking-wider">QCARD LOGO ID</span><span id="logoIdentityTime" class="font-mono text-zinc-500"></span></div>
+              <div class="font-mono break-all" id="logoIdentityId"></div>
+              <div class="text-zinc-500">SVG fingerprint · <span id="logoIdentityHash" class="font-mono"></span></div>
+            </div>
           </div>
 
           <!-- 書き出したSVGファイルの読み込み・設定復元ドロップゾーン -->
@@ -846,6 +851,51 @@
     /**
      * Qcardへ現在のロゴ（SVG文字列＋設定JSON＋メタ情報）を送信・永続化する
      */
+    function getQcardDeviceIdentity() {
+      const key = 'qcard_identity_id_v1';
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : `qc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+
+    async function sha256Hex(value) {
+      const bytes = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function createLogoIdentity(svgLight, svgDark, appliedAt) {
+      const svgFingerprint = await sha256Hex(`${svgLight.length}:${svgLight}\n${svgDark.length}:${svgDark}`);
+      const deviceId = getQcardDeviceIdentity();
+      const identityHash = await sha256Hex(`QCARD-LOGO-ID|v1|${appliedAt}|${svgFingerprint}|${deviceId}`);
+      const record = { v: 1, logoId: `QCL-${identityHash.slice(0, 24).toUpperCase()}`, appliedAt, svgFingerprint, identityHash, deviceId, algorithm: 'SHA-256' };
+      await qcardLogoIdbPut('logo_identity', record);
+      const panel = document.getElementById('logoIdentityPanel');
+      if (panel) {
+        document.getElementById('logoIdentityTime').textContent = new Date(appliedAt).toLocaleString();
+        document.getElementById('logoIdentityId').textContent = record.logoId;
+        document.getElementById('logoIdentityHash').textContent = `${svgFingerprint.slice(0, 20)}…`;
+        panel.classList.remove('hidden');
+      }
+      return record;
+    }
+
+    async function restoreLogoIdentity() {
+      try {
+        const record = await qcardLogoIdbGet('logo_identity');
+        if (!record || !record.logoId || !record.svgFingerprint) return;
+        const panel = document.getElementById('logoIdentityPanel');
+        if (!panel) return;
+        document.getElementById('logoIdentityTime').textContent = new Date(record.appliedAt).toLocaleString();
+        document.getElementById('logoIdentityId').textContent = record.logoId;
+        document.getElementById('logoIdentityHash').textContent = `${record.svgFingerprint.slice(0, 20)}…`;
+        panel.classList.remove('hidden');
+      } catch (err) { console.warn('Could not restore logo identity:', err); }
+    }
+
     async function applyLogoToQcard() {
       if (!geodesicMesh) {
         rebuildMesh();
@@ -870,6 +920,7 @@
 
       const parsedConfig = JSON.parse(serializePlanetConfig());
       const displayPlanetName = (state.planetName || '').trim() || 'Fig-Planet Prime';
+      const logoIdentity = await createLogoIdentity(svgLight, svgDark, new Date().toISOString());
       const payload = {
         type: 'QCARD_APPLY_LOGO',
         v: 2,
@@ -879,7 +930,8 @@
         svgDark,
         svgEngine: state.svgEngine,
         config: parsedConfig,
-        appliedAt: new Date().toISOString()
+        appliedAt: logoIdentity.appliedAt,
+        logoIdentity: { logoId: logoIdentity.logoId, svgFingerprint: logoIdentity.svgFingerprint, identityHash: logoIdentity.identityHash, algorithm: logoIdentity.algorithm }
       };
 
       // 1. 同一オリジンの IndexedDB（inbox）へ保存。Qcardが開いていなくても、次回起動時に取り込まれる。
@@ -2727,6 +2779,7 @@
       // 先にイベントを登録し、その後Qcardの適用済み設定を復元して初回描画する。
       initControls();
       const restored = await loadAppliedLogoConfig();
+      await restoreLogoIdentity();
       if (!restored) {
         syncAllControlsFromState();
         rebuildMesh();
