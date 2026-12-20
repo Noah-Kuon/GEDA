@@ -183,11 +183,15 @@ gtag('config', 'G-N4YT1WL75G', {
             flex-shrink: 0;
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
         }
+        .app-logo-brand { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-width:0; line-height:1.15; }
+        .app-logo-brand-main { display:block; white-space:nowrap; }
+        .app-logo-planet { display:none; max-width:15ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); font-size:.56rem; font-weight:400; letter-spacing:.08em; line-height:1.2; }
+        .app-logo-planet.is-visible { display:block; }
 
         /* カスタム惑星ロゴ：適用時のみ既存のシステムドットを置き換える */
-        .app-logo-icon { display:none; width:22px; height:22px; flex:0 0 22px; object-fit:contain; }
+        .app-logo-icon { display:none; width:25px; height:25px; flex:0 0 25px; object-fit:contain; }
         html.has-custom-logo .app-logo-icon { display:block; }
         html.has-custom-logo .app-logo::before { display:none; }
         .logo-set-btn { border:1px solid var(--border2); background:var(--surface2); color:var(--text); font-size:.68rem; padding:3px 9px; border-radius:4px; cursor:pointer; }
@@ -2881,10 +2885,12 @@ gtag('config', 'G-N4YT1WL75G', {
         #timerToggleBtn,
         .top-btn { display: none !important; }
 
-        .app-logo { font-size: 0.9rem; flex: 1; }
-        /* モバイルではロゴテキストを短縮表示 */
-        .app-logo { font-size: 0; }
-        .app-logo::after { content: 'QPRO'; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.03em; }
+        .app-logo { font-size: 0.9rem; flex: 1; gap:6px; }
+        /* モバイルではブランド表記のみ短縮し、惑星ネームは控えめに2段目へ */
+        .app-logo-brand-main { font-size:0; }
+        .app-logo-brand-main::after { content:'QPRO'; font-size:0.88rem; font-weight:700; letter-spacing:0.03em; }
+        .app-logo-planet { font-size:.52rem; max-width:13ch; }
+        .app-logo-icon { width:22px; height:22px; flex-basis:22px; }
 
         /* モード切替：アイコンのみ */
         /*  PC用スタイルの flex-shrink:0 のせいで5ボタン分の幅(約308px)を
@@ -5196,7 +5202,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 <!-- TOP BAR -->
 <div class="top-bar">
     <a class="app-logo-link" href="/logo-studio.html" aria-label="ロゴスタジオを開く" title="ロゴスタジオ">
-        <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
+        <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true"><span class="app-logo-brand"><span class="app-logo-brand-main">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span></span><span class="app-logo-planet" id="app-logo-planet" aria-label="惑星ネーム"></span></span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
     </a>
     <span class="version-badge">v3.13.1</span>
     <div class="divider"></div>
@@ -10056,6 +10062,13 @@ async function qcardLogoRender() {
 }
 function qcardLogoSyncUi(rec) {
     var v = document.getElementById('logoVisibleChk'), m = document.getElementById('logoMotionChk'), b = document.getElementById('logoResetBtn'), s = document.getElementById('logoStatus');
+    var planet = document.getElementById('app-logo-planet');
+    var planetName = rec && qcardLogoVisible() ? String(rec.planetName || '').trim() : '';
+    if (planet) {
+        planet.textContent = planetName;
+        planet.title = planetName;
+        planet.classList.toggle('is-visible', !!planetName);
+    }
     if (v) { v.checked = qcardLogoVisible(); v.disabled = !rec; }
     if (m) { m.checked = qcardLogoMotionOn(); m.disabled = !rec; }
     if (b) b.disabled = !rec;
