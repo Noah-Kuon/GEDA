@@ -227,6 +227,7 @@
                   <button id="logoRecoveryImportBtn" type="button" class="rounded-lg border border-cyan-800 bg-cyan-950/50 px-2.5 py-1.5 text-cyan-200">別端末のコードを登録</button>
                 </div>
                 <textarea id="logoRecoveryCode" rows="2" spellcheck="false" autocomplete="off" class="hidden w-full rounded-lg border border-zinc-700 bg-black/40 p-2 font-mono text-[10px] text-zinc-200" placeholder="復元コードをここに貼り付け"></textarea>
+                <button id="logoCloudRestoreBtn" type="button" class="w-full rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-left text-emerald-200">クラウドからロゴを復元</button>
                 <p class="text-zinc-500">復元コードはIdentityへのアクセス鍵です。本人以外に共有しないでください。</p>
               </div>
             </div>
@@ -908,6 +909,185 @@
       if (raw.length !== 32) throw new Error('復元コードの長さが正しくありません');
       return 'QCI-' + (await sha256Hex('QCARD-COMMON-IDENTITY|v1|' + code)).slice(0, 32).toUpperCase();
     }
+
+    // Cross-device cloud sync: encrypted in the browser; the server stores ciphertext only.
+    const QCARD_LOGO_SYNC_URL = 'https://uyqrppgsgbxotfvyqlsl.supabase.co/functions/v1/qcard-logo-sync';
+    const QCARD_LOGO_SYNC_ANON = 'sb_publishable_8rTKWRh0rUFq28GtMq_zcg_xaYrtN4h';
+    const QCARD_LOGO_SYNC_MAX_BYTES = 1500 * 1024;
+
+    async function logoSyncCryptoKey(recoveryCode, commonIdentityId) {
+      const material = await crypto.subtle.importKey(
+        'raw', base64UrlDecode(recoveryCode), 'PBKDF2', false, ['deriveKey']
+      );
+      return crypto.subtle.deriveKey({
+        name: 'PBKDF2',
+        salt: new TextEncoder().encode('QCARD-LOGO-SYNC|v1|' + commonIdentityId),
+        iterations: 250000,
+        hash: 'SHA-256'
+      }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+
+    async function logoSyncEncrypt(payload, recoveryCode, commonIdentityId) {
+      const key = await logoSyncCryptoKey(recoveryCode, commonIdentityId);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plain = new TextEncoder().encode(JSON.stringify(payload));
+      const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+      const result = { v: 1, iv: base64UrlEncode(iv), data: base64UrlEncode(new Uint8Array(encrypted)) };
+      if (new Blob([JSON.stringify(result)]).size > QCARD_LOGO_SYNC_MAX_BYTES) {
+        throw new Error('暗号化後のロゴデータが上限を超えています');
+      }
+      return result;
+    }
+
+    async function logoSyncDecrypt(encryptedPayload, recoveryCode, commonIdentityId) {
+      if (!encryptedPayload || encryptedPayload.v !== 1 ||
+          typeof encryptedPayload.iv !== 'string' || typeof encryptedPayload.data !== 'string') {
+        throw new Error('クラウドデータの形式が正しくありません');
+      }
+      const key = await logoSyncCryptoKey(recoveryCode, commonIdentityId);
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: base64UrlDecode(encryptedPayload.iv) },
+        key, base64UrlDecode(encryptedPayload.data)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function logoSyncRequest(body) {
+      const response = await fetch(QCARD_LOGO_SYNC_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': QCARD_LOGO_SYNC_ANON
+        },
+        body: JSON.stringify(body)
+      });
+      let result;
+      try { result = await response.json(); }
+      catch (_) { throw new Error('クラウドから正しい応答を受け取れませんでした'); }
+      if (!response.ok || !result || result.ok === false) {
+        const code = result && result.error;
+        const messages = {
+          server_not_configured: 'クラウド同期サーバーの設定を確認してください',
+          invalid_request: '同期リクエストが正しくありません',
+          identity_mismatch: '復元コードとIdentityが一致しません',
+          credential_conflict: 'このIdentityには別の復元コードが登録されています',
+          not_found: 'このIdentityのクラウドロゴはまだありません'
+        };
+        throw new Error(messages[code] || 'クラウド同期に失敗しました');
+      }
+      return result;
+    }
+
+    async function saveLogoToCloud(payload, recoveryCode) {
+      const commonIdentityId = await logoIdentityIdFromSecret(recoveryCode);
+      const encryptedPayload = await logoSyncEncrypt(payload, recoveryCode, commonIdentityId);
+      await logoSyncRequest({
+        action: 'put',
+        recovery_code: recoveryCode,
+        common_identity_id: commonIdentityId,
+        logo_id: payload.logoIdentity.logoId,
+        svg_fingerprint: payload.logoIdentity.svgFingerprint,
+        encrypted_payload: encryptedPayload
+      });
+    }
+
+    async function restoreLogoFromCloud() {
+      const area = document.getElementById('logoRecoveryCode');
+      const enteredCode = area && area.value.trim();
+      const code = enteredCode || localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY) || '';
+      if (!code) {
+        if (area) { area.classList.remove('hidden'); area.focus(); }
+        showToast('🔐', '復元コードを入力してください');
+        return;
+      }
+      try {
+        const existingCode = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
+        if (existingCode && existingCode !== code &&
+            !confirm('この端末の共通Identityを置き換えます。続けますか？')) return;
+        await logoIdentityIdFromSecret(code);
+        localStorage.setItem(QCARD_LOGO_IDENTITY_SECRET_KEY, code);
+        if (localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY) !== code) {
+          throw new Error('復元コードを端末に保存できませんでした');
+        }
+      } catch (e) {
+        showToast('⚠️', e.message || '復元コードを確認できませんでした');
+        return;
+      }
+      const button = document.getElementById('logoCloudRestoreBtn');
+      if (button) { button.disabled = true; button.textContent = '復元中…'; }
+      try {
+        const commonIdentityId = await logoIdentityIdFromSecret(code);
+        const result = await logoSyncRequest({
+          action: 'get_latest',
+          recovery_code: code,
+          common_identity_id: commonIdentityId
+        });
+        const encryptedPayload = result.encrypted_payload ||
+          (result.data && result.data.encrypted_payload);
+        if (!encryptedPayload) throw new Error('このIdentityのクラウドロゴはまだありません');
+
+        const payload = await logoSyncDecrypt(encryptedPayload, code, commonIdentityId);
+        if (!payload || payload.type !== 'QCARD_APPLY_LOGO' || payload.v !== 2 ||
+            typeof payload.svgLight !== 'string' || typeof payload.svgDark !== 'string' ||
+            payload.svgLight.length > QCARD_LOGO_MAX_BYTES || payload.svgDark.length > QCARD_LOGO_MAX_BYTES ||
+            !payload.logoIdentity || typeof payload.logoIdentity !== 'object') {
+          throw new Error('復元データの内容が正しくありません');
+        }
+
+        const fingerprint = await sha256Hex(
+          `${payload.svgLight.length}:${payload.svgLight}\n${payload.svgDark.length}:${payload.svgDark}`
+        );
+        if (fingerprint !== payload.logoIdentity.svgFingerprint ||
+            (result.svg_fingerprint && result.svg_fingerprint !== fingerprint)) {
+          throw new Error('SVG fingerprintが一致しません。データを適用しませんでした');
+        }
+        const identityHash = await sha256Hex(`QCARD-LOGO-ID|v2|${commonIdentityId}|${fingerprint}`);
+        const expectedLogoId = `QCL-${identityHash.slice(0, 24).toUpperCase()}`;
+        if (payload.logoIdentity.logoId !== expectedLogoId ||
+            (result.logo_id && result.logo_id !== expectedLogoId) ||
+            (payload.logoIdentity.commonIdentityId && payload.logoIdentity.commonIdentityId !== commonIdentityId)) {
+          throw new Error('Logo IDまたはIdentityの整合性を確認できません');
+        }
+
+        const restoredIdentity = {
+          ...payload.logoIdentity,
+          v: 2,
+          logoId: expectedLogoId,
+          svgFingerprint: fingerprint,
+          identityHash,
+          commonIdentityId,
+          deviceId: getLogoDeviceId(),
+          algorithm: 'SHA-256'
+        };
+        const restoredPayload = { ...payload, logoIdentity: restoredIdentity };
+        await qcardLogoIdbPut('logo_identity', {
+          ...restoredIdentity,
+          appliedAt: String(payload.appliedAt || new Date().toISOString())
+        });
+        await qcardLogoIdbPut('inbox', restoredPayload);
+        if (qcardBroadcastChannel) {
+          qcardBroadcastChannel.postMessage({
+            type: 'QCARD_LOGO_INBOX',
+            appliedAt: restoredPayload.appliedAt
+          });
+        }
+        await showLogoIdentityPanel({
+          ...restoredIdentity,
+          appliedAt: restoredPayload.appliedAt
+        });
+        const badge = document.getElementById('lastAppliedBadge');
+        if (badge) {
+          badge.textContent = 'クラウド復元済';
+          badge.classList.remove('hidden');
+        }
+        showToast('☁️', 'クラウドからロゴを復元しました。Qcardを開くと反映されます');
+      } catch (e) {
+        console.warn('[Qcard Logo Cloud Sync]', e);
+        showToast('⚠️', e.message || 'クラウドから復元できませんでした');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'クラウドからロゴを復元'; }
+      }
+    }
     async function showLogoIdentityPanel(record) {
       const panel = document.getElementById('logoIdentityPanel'); if (!panel) return;
       document.getElementById('logoIdentityTime').textContent = record.appliedAt ? new Date(record.appliedAt).toLocaleString() : '';
@@ -985,7 +1165,7 @@
         localStorage.setItem(QCARD_LOGO_IDENTITY_SECRET_KEY, code);
         if (localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY) !== code) throw new Error('保存に失敗しました');
         document.getElementById('logoCommonIdentityId').textContent = id;
-        showToast('✓', '共通Identityをこの端末に登録しました。ロゴデータ自体の同期は次の段階で有効になります');
+        showToast('✓', '共通Identityをこの端末に登録しました。続けてクラウドからロゴを復元できます');
       } catch (e) { showToast('⚠️', e.message || '復元コードを登録できませんでした'); }
     }
 
@@ -1036,7 +1216,18 @@
         return;
       }
 
-      // 2. BroadcastChannel で、開いているQcardへ「届いた」ことだけ通知（内容はIndexedDBから、Qcard側が検証して読む）
+      // 2. クラウドにはブラウザ内で暗号化したデータだけを保存する。失敗しても同一端末への適用は継続する。
+      let cloudSaved = false;
+      try {
+        const recoveryCode = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
+        if (!recoveryCode) throw new Error('復元コードが見つかりません');
+        await saveLogoToCloud(payload, recoveryCode);
+        cloudSaved = true;
+      } catch (err) {
+        console.warn('[Qcard Logo Cloud Sync] save failed:', err);
+      }
+
+      // 3. BroadcastChannel で、開いているQcardへ「届いた」ことだけ通知（内容はIndexedDBから、Qcard側が検証して読む）
       if (qcardBroadcastChannel) {
         try {
           qcardBroadcastChannel.postMessage({ type: 'QCARD_LOGO_INBOX', appliedAt: payload.appliedAt });
@@ -1055,7 +1246,9 @@
         badge.classList.remove('hidden');
       }
 
-      showToast('🪐', `「${displayPlanetName}」をQcardへ適用しました（Qcardを開くと反映されます）`);
+      showToast(cloudSaved ? '☁️' : '🪐', cloudSaved
+        ? `「${displayPlanetName}」をQcardへ適用し、暗号化してクラウドに保存しました`
+        : `「${displayPlanetName}」をQcardへ適用しました。クラウド保存は未完了です`);
     }
 
     /**
@@ -2369,6 +2562,8 @@
       if (recoveryExportBtn) recoveryExportBtn.addEventListener('click', exportLogoRecoveryCode);
       const recoveryImportBtn = document.getElementById('logoRecoveryImportBtn');
       if (recoveryImportBtn) recoveryImportBtn.addEventListener('click', importLogoRecoveryCode);
+      const cloudRestoreBtn = document.getElementById('logoCloudRestoreBtn');
+      if (cloudRestoreBtn) cloudRestoreBtn.addEventListener('click', restoreLogoFromCloud);
 
       const dropZone = document.getElementById('svgImportDropZone');
       const fileInput = document.getElementById('svgImportFileInput');
