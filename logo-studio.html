@@ -978,18 +978,18 @@
       return result;
     }
 
-    async function saveLogoToCloud(payload, recoveryCode) {
-      const commonIdentityId = await logoIdentityIdFromSecret(recoveryCode);
-      const encryptedPayload = await logoSyncEncrypt(payload, recoveryCode, commonIdentityId);
-      await logoSyncRequest({
-        action: 'put',
-        recovery_code: recoveryCode,
-        common_identity_id: commonIdentityId,
-        logo_id: payload.logoIdentity.logoId,
-        svg_fingerprint: payload.logoIdentity.svgFingerprint,
-        encrypted_payload: encryptedPayload
-      });
-    }
+async function saveLogoToCloud(payload, recoveryCode) {
+  const commonIdentityId = await logoIdentityIdFromSecret(recoveryCode);
+  const encryptedPayload = await logoSyncEncrypt(payload, recoveryCode, commonIdentityId);
+  await logoSyncRequest({
+    action: 'put',
+    recovery_code: recoveryCode,
+    common_identity_id: commonIdentityId,
+    logo_id: payload.logoIdentity.logoId,
+    fingerprint: payload.logoIdentity.svgFingerprint,
+    encrypted_payload: encryptedPayload
+  });
+}
 
     async function restoreLogoFromCloud() {
       const area = document.getElementById('logoRecoveryCode');
