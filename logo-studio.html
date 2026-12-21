@@ -228,6 +228,20 @@
                 </div>
                 <textarea id="logoRecoveryCode" rows="2" spellcheck="false" autocomplete="off" class="hidden w-full rounded-lg border border-zinc-700 bg-black/40 p-2 font-mono text-[10px] text-zinc-200" placeholder="復元コードをここに貼り付け"></textarea>
                 <button id="logoCloudRestoreBtn" type="button" class="w-full rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-left text-emerald-200">クラウドからロゴを復元</button>
+                <div id="cloudRestoredPreview" class="hidden rounded-xl border border-emerald-800/70 bg-zinc-900/80 p-3 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div><p class="text-xs font-semibold text-emerald-200">復元したロゴのプレビュー</p><p class="text-[10px] text-zinc-400">まだQcard本体には反映されていません</p></div>
+                    <span class="rounded-full bg-emerald-950 px-2 py-1 text-[9px] text-emerald-300">確認待ち</span>
+                  </div>
+                  <p id="cloudRestoredName" class="text-sm font-semibold text-zinc-100"></p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-lg border border-zinc-700 bg-white p-2"><img id="cloudRestoredLightPreview" alt="ライトテーマの復元ロゴ" class="w-full aspect-square object-contain"></div>
+                    <div class="rounded-lg border border-zinc-700 bg-zinc-950 p-2"><img id="cloudRestoredDarkPreview" alt="ダークテーマの復元ロゴ" class="w-full aspect-square object-contain"></div>
+                  </div>
+                  <p id="cloudRestoredLogoId" class="break-all font-mono text-[9px] text-zinc-500"></p>
+                  <button id="applyRestoredLogoBtn" type="button" class="w-full rounded-lg bg-gradient-to-r from-emerald-600 to-cyan-600 px-3 py-2.5 text-xs font-bold text-white">このロゴをQcardに適用</button>
+                  <button id="discardRestoredLogoBtn" type="button" class="w-full rounded-lg border border-zinc-700 px-3 py-2 text-[11px] text-zinc-300">プレビューを閉じる</button>
+                </div>
                 <p class="text-zinc-500">復元コードはIdentityへのアクセス鍵です。本人以外に共有しないでください。</p>
               </div>
             </div>
@@ -812,6 +826,10 @@
       isRenderingGif: false      // GIFエンコード中フラグ
     };
 
+    // クラウドから取得し、ユーザーが適用を確定するまで保持する一時データ
+    let pendingRestoredLogoPayload = null;
+    let restoredPreviewObjectUrls = [];
+
     function sanitizeFilename(name) {
       const cleaned = (name || '')
         .trim()
@@ -1063,27 +1081,13 @@
           algorithm: 'SHA-256'
         };
         const restoredPayload = { ...payload, logoIdentity: restoredIdentity };
-        await qcardLogoIdbPut('logo_identity', {
-          ...restoredIdentity,
-          appliedAt: String(payload.appliedAt || new Date().toISOString())
-        });
-        await qcardLogoIdbPut('inbox', restoredPayload);
-        if (qcardBroadcastChannel) {
-          qcardBroadcastChannel.postMessage({
-            type: 'QCARD_LOGO_INBOX',
-            appliedAt: restoredPayload.appliedAt
-          });
-        }
+        pendingRestoredLogoPayload = restoredPayload;
+        showRestoredLogoPreview(restoredPayload);
         await showLogoIdentityPanel({
           ...restoredIdentity,
           appliedAt: restoredPayload.appliedAt
         });
-        const badge = document.getElementById('lastAppliedBadge');
-        if (badge) {
-          badge.textContent = 'クラウド復元済';
-          badge.classList.remove('hidden');
-        }
-        showToast('☁️', 'クラウドからロゴを復元しました。Qcardを開くと反映されます');
+        showToast('☁️', 'ロゴを復元しました。プレビューを確認してから適用してください');
       } catch (e) {
         console.warn('[Qcard Logo Cloud Sync]', e);
         showToast('⚠️', e.message || 'クラウドから復元できませんでした');
@@ -1091,6 +1095,62 @@
         if (button) { button.disabled = false; button.textContent = 'クラウドからロゴを復元'; }
       }
     }
+    function clearRestoredLogoPreview() {
+      pendingRestoredLogoPayload = null;
+      for (const url of restoredPreviewObjectUrls) URL.revokeObjectURL(url);
+      restoredPreviewObjectUrls = [];
+      const panel = document.getElementById('cloudRestoredPreview');
+      if (panel) panel.classList.add('hidden');
+      const badge = document.getElementById('lastAppliedBadge');
+      if (badge) badge.classList.add('hidden');
+    }
+
+    function showRestoredLogoPreview(payload) {
+      clearRestoredLogoPreview();
+      pendingRestoredLogoPayload = payload;
+      const panel = document.getElementById('cloudRestoredPreview');
+      const light = document.getElementById('cloudRestoredLightPreview');
+      const dark = document.getElementById('cloudRestoredDarkPreview');
+      const name = document.getElementById('cloudRestoredName');
+      const logoId = document.getElementById('cloudRestoredLogoId');
+      if (!panel || !light || !dark) return;
+      const lightUrl = URL.createObjectURL(new Blob([payload.svgLight], { type: 'image/svg+xml;charset=utf-8' }));
+      const darkUrl = URL.createObjectURL(new Blob([payload.svgDark], { type: 'image/svg+xml;charset=utf-8' }));
+      restoredPreviewObjectUrls = [lightUrl, darkUrl];
+      light.src = lightUrl;
+      dark.src = darkUrl;
+      if (name) name.textContent = payload.planetName || '名称未設定';
+      if (logoId) logoId.textContent = `Logo ID · ${payload.logoIdentity.logoId}`;
+      panel.classList.remove('hidden');
+      const applyButton = document.getElementById('applyRestoredLogoBtn');
+      if (applyButton) { applyButton.disabled = false; applyButton.textContent = 'このロゴをQcardに適用'; }
+    }
+
+    async function applyRestoredLogoToQcard() {
+      const payload = pendingRestoredLogoPayload;
+      if (!payload) { showToast('⚠️', '先にクラウドからロゴを復元してください'); return; }
+      const button = document.getElementById('applyRestoredLogoBtn');
+      if (button) { button.disabled = true; button.textContent = '適用中…'; }
+      try {
+        const appliedAt = String(payload.appliedAt || new Date().toISOString());
+        const identityRecord = { ...payload.logoIdentity, appliedAt };
+        await qcardLogoIdbPut('logo_identity', identityRecord);
+        await qcardLogoIdbPut('inbox', { ...payload, appliedAt });
+        if (qcardBroadcastChannel) {
+          qcardBroadcastChannel.postMessage({ type: 'QCARD_LOGO_INBOX', appliedAt });
+        }
+        await showLogoIdentityPanel(identityRecord);
+        clearRestoredLogoPreview();
+        const badge = document.getElementById('lastAppliedBadge');
+        if (badge) { badge.textContent = '適用済'; badge.classList.remove('hidden'); }
+        showToast('🪐', `「${payload.planetName || 'ロゴ'}」をQcardに適用しました`);
+      } catch (e) {
+        console.warn('[Qcard Logo Restore Apply]', e);
+        showToast('⚠️', e.message || 'Qcardへの適用に失敗しました');
+        if (button) { button.disabled = false; button.textContent = 'このロゴをQcardに適用'; }
+      }
+    }
+
     async function showLogoIdentityPanel(record) {
       const panel = document.getElementById('logoIdentityPanel'); if (!panel) return;
       document.getElementById('logoIdentityTime').textContent = record.appliedAt ? new Date(record.appliedAt).toLocaleString() : '';
@@ -2567,6 +2627,10 @@
       if (recoveryImportBtn) recoveryImportBtn.addEventListener('click', importLogoRecoveryCode);
       const cloudRestoreBtn = document.getElementById('logoCloudRestoreBtn');
       if (cloudRestoreBtn) cloudRestoreBtn.addEventListener('click', restoreLogoFromCloud);
+      const applyRestoredBtn = document.getElementById('applyRestoredLogoBtn');
+      if (applyRestoredBtn) applyRestoredBtn.addEventListener('click', applyRestoredLogoToQcard);
+      const discardRestoredBtn = document.getElementById('discardRestoredLogoBtn');
+      if (discardRestoredBtn) discardRestoredBtn.addEventListener('click', clearRestoredLogoPreview);
 
       const dropZone = document.getElementById('svgImportDropZone');
       const fileInput = document.getElementById('svgImportFileInput');
