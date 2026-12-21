@@ -4784,25 +4784,28 @@ min-height: 0;
             letter-spacing: .05em;
         }
         .geda-trace-policy {
-            padding: 10px 0 9px;
+            padding: 9px 0 8px;
             border-top: 1px solid var(--border);
             border-bottom: 1px solid var(--border);
         }
-        .geda-trace-policy-title {
-            margin-bottom: 6px;
-            color: var(--text-muted);
-            font-size: 0.45rem;
-            letter-spacing: .13em;
-        }
-        .geda-trace-policy p {
-            margin: 0;
-            color: var(--text-dim);
-            font-family: var(--font-record);
-            font-size: 0.58rem;
-            line-height: 1.7;
-            letter-spacing: .015em;
-        }
-        .geda-trace-policy p + p { margin-top: 5px; }
+        .geda-policy-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .geda-trace-policy-title { margin: 0; color: var(--text-muted); font-size: 0.45rem; letter-spacing: .13em; }
+        .geda-language-switch { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+        .geda-language-btn { padding: 2px 5px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--text-dim); font: 0.48rem 'DM Mono', monospace; cursor: pointer; }
+        .geda-language-btn.is-active { border-color: var(--border2); color: var(--text); background: color-mix(in srgb, var(--surface) 75%, transparent); }
+        .geda-trace-policy p { margin: 0; color: var(--text-dim); font-family: var(--font-record); font-size: 0.58rem; line-height: 1.65; letter-spacing: .015em; }
+        .geda-policy-summary { padding: 6px 0 5px; }
+        .geda-policy-details { border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
+        .geda-policy-details summary { padding: 6px 0 5px; color: var(--text-muted); font-size: 0.53rem; letter-spacing: .035em; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+        .geda-policy-details summary::-webkit-details-marker { display: none; }
+        .geda-policy-details summary::after { content: '+'; color: var(--text-dim); font: 0.75rem 'DM Mono', monospace; }
+        .geda-policy-details[open] summary::after { content: '−'; }
+        .geda-policy-detail-body { padding: 0 0 7px; }
+        .geda-policy-detail-body p + p { margin-top: 5px; }
+        .geda-classification-list { display: grid; gap: 6px; padding: 1px 0 7px; }
+        .geda-classification-list > div { display: grid; grid-template-columns: 76px 1fr; gap: 7px; align-items: baseline; }
+        .geda-classification-list b { color: var(--text-muted); font: 0.48rem 'DM Mono', monospace; letter-spacing: .045em; }
+        .geda-classification-list span { color: var(--text-dim); font-family: var(--font-record); font-size: 0.55rem; line-height: 1.5; }
         .geda-panel-notice {
             padding-top: 10px;
             font-size: 0.46rem;
@@ -6883,10 +6886,40 @@ async function qcardConfirmRestoreBackup() {
             </div>
         </div>
         <section class="geda-trace-policy" aria-label="GEDA trace and verification policy">
-            <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
-            <p>Qcard may retain records needed to operate sharing, preserve content lineage, and verify digital signatures.</p>
-            <p>Identity and device identifiers are pseudonymous references. They do not, by themselves, establish a real person's identity or prove a physical device.</p>
-            <p>Records are not a secret personal-tracking system. Where legally required, the operator may respond to valid requests using information actually retained, subject to applicable law.</p>
+            <div class="geda-policy-toolbar">
+                <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
+                <div class="geda-language-switch" role="group" aria-label="Policy language">
+                    <button type="button" class="geda-language-btn is-active" data-geda-lang="en" aria-pressed="true">EN</button>
+                    <button type="button" class="geda-language-btn" data-geda-lang="ja" aria-pressed="false">日本語</button>
+                </div>
+            </div>
+            <p class="geda-policy-summary" data-geda-copy="summary">
+                <span data-lang="en">Records support sharing, provenance and integrity checks.</span>
+                <span data-lang="ja" hidden>共有・来歴・データの完全性を確認するための記録を扱います。</span>
+            </p>
+            <details class="geda-policy-details">
+                <summary>
+                    <span data-lang="en">Policy details</span>
+                    <span data-lang="ja" hidden>取り扱い方針の詳細</span>
+                </summary>
+                <div class="geda-policy-detail-body">
+                    <p><span data-lang="en">Qcard may retain records needed to operate sharing, preserve content lineage, and verify digital signatures.</span><span data-lang="ja" hidden>Qcardは、共有機能の運用、コンテンツの来歴保持、電子署名の検証に必要な記録を保持する場合があります。</span></p>
+                    <p><span data-lang="en">Identity and device identifiers are pseudonymous references. They do not, by themselves, establish a real person's identity or prove a physical device.</span><span data-lang="ja" hidden>IdentityおよびDeviceの識別子は仮名的な参照情報です。それだけで実在する人物や物理端末を証明するものではありません。</span></p>
+                    <p><span data-lang="en">Qcard is not designed as a secret personal-tracking system. Where legally required, the operator may respond to valid requests using information actually retained, subject to applicable law.</span><span data-lang="ja" hidden>Qcardは秘密裏の個人追跡を目的とするものではありません。法令上必要な場合、運営者は適用法令に従い、実際に保持している情報の範囲で適法な照会に対応することがあります。</span></p>
+                </div>
+            </details>
+            <details class="geda-policy-details geda-segment-details">
+                <summary>
+                    <span data-lang="en">Information classification</span>
+                    <span data-lang="ja" hidden>情報の公開区分</span>
+                </summary>
+                <div class="geda-classification-list">
+                    <div><b>PUBLIC</b><span data-lang="en">Public concepts and verifiable status.</span><span data-lang="ja" hidden>概念・公開情報・検証状態。</span></div>
+                    <div><b>DISCOVERY</b><span data-lang="en">Specifications discoverable through use.</span><span data-lang="ja" hidden>利用や探求を通じて理解できる仕様。</span></div>
+                    <div><b>INTERNAL</b><span data-lang="en">Operational identifiers and matching data, access-limited.</span><span data-lang="ja" hidden>運用上の識別子や照合情報。アクセスを制限。</span></div>
+                    <div><b>RESTRICTED</b><span data-lang="en">Sensitive records accessible only under controlled procedures.</span><span data-lang="ja" hidden>慎重な手続きと権限管理のもとで扱う記録。</span></div>
+                </div>
+            </details>
         </section>
         <div class="geda-panel-notice">
             SYSTEM PROPERTY OF G.E.D.A.<br>
@@ -24269,6 +24302,26 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             gedaClockTimer = null;
         }
     }
+
+    function setGedaLanguage(lang) {
+        var panel = document.getElementById('geda-footer-panel');
+        if (!panel) return;
+        panel.querySelectorAll('[data-lang]').forEach(function(node) {
+            node.hidden = node.getAttribute('data-lang') !== lang;
+        });
+        panel.querySelectorAll('[data-geda-lang]').forEach(function(button) {
+            var active = button.getAttribute('data-geda-lang') === lang;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        var button = e.target.closest('[data-geda-lang]');
+        if (!button) return;
+        e.stopPropagation();
+        setGedaLanguage(button.getAttribute('data-geda-lang'));
+    });
 
     window.toggleGedaFooter = function(e) {
         if (e) e.stopPropagation();
