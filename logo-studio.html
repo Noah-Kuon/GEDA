@@ -935,9 +935,23 @@
     async function restoreLogoIdentity() {
       try {
         const record = await qcardLogoIdbGet('logo_identity');
-        if (!record || !record.logoId || !record.svgFingerprint) return;
-        // 旧v1 IDはそのまま保持。新方式への切替は次回ロゴ適用時に行う。
-        await showLogoIdentityPanel(record);
+        if (record && record.logoId && record.svgFingerprint) {
+          // 旧v1 IDはそのまま保持。新方式への切替は次回ロゴ適用時に行う。
+          await showLogoIdentityPanel(record);
+          return;
+        }
+        // 初回端末でも復元入口を隠さない。既存ロゴがなくてもIdentity登録を開始できる。
+        const panel = document.getElementById('logoIdentityPanel');
+        if (panel) panel.classList.remove('hidden');
+        const idEl = document.getElementById('logoIdentityId');
+        const hashEl = document.getElementById('logoIdentityHash');
+        const commonEl = document.getElementById('logoCommonIdentityId');
+        const area = document.getElementById('logoRecoveryCode');
+        if (idEl) idEl.textContent = 'ロゴ未適用';
+        if (hashEl) hashEl.textContent = '—';
+        const saved = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
+        if (commonEl) commonEl.textContent = saved ? await logoIdentityIdFromSecret(saved) : '未登録';
+        if (area && !saved) area.classList.remove('hidden');
       } catch (err) { console.warn('Could not restore logo identity:', err); }
     }
     async function exportLogoRecoveryCode() {
@@ -950,9 +964,20 @@
       } catch (e) { showToast('⚠️', e.message || '復元コードを作成できませんでした'); }
     }
     async function importLogoRecoveryCode() {
-      const area = document.getElementById('logoRecoveryCode'); area.classList.remove('hidden'); area.focus();
-      const code = area.value.trim();
-      if (!code) { showToast('🔐', '別端末で表示した復元コードを貼り付けてください'); return; }
+      const area = document.getElementById('logoRecoveryCode');
+      area.classList.remove('hidden');
+      let code = area.value.trim();
+      if (!code) { area.focus(); showToast('🔐', '復元コード、または復元URLを貼り付けてください'); return; }
+      // 将来の共有リンク形式にも対応できるよう、URL入力時は fragment / query からコードを抽出。
+      if (/^https?:\/\//i.test(code)) {
+        try {
+          const u = new URL(code);
+          const hash = u.hash.replace(/^#/, '');
+          const params = new URLSearchParams(hash.includes('=') ? hash : u.search.replace(/^\?/, ''));
+          code = params.get('recovery') || params.get('k') || (hash && !hash.includes('=') ? hash : '');
+        } catch (_) { throw new Error('復元URLの形式が正しくありません'); }
+      }
+      code = code.trim();
       try {
         const id = await logoIdentityIdFromSecret(code);
         const current = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
