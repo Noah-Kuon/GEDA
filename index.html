@@ -12547,7 +12547,7 @@ function cardUid()  { return 'card_' + crypto.randomUUID(); }
         var str = '';
         for (var i = len - 1; i >= 0; i--) {
             var mod = now % ENCODING_LEN;
-            str = ENCODING + str;
+            str = ENCODING[mod] + str;
             now = Math.floor(now / ENCODING_LEN);
         }
         return str;
