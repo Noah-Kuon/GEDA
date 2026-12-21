@@ -10029,7 +10029,16 @@ async function qcardLogoIngest() {
         var cfg = null; try { var j = JSON.stringify(rec.config || null); if (j && j.length <= 30000) cfg = JSON.parse(j); } catch (_) {}
         await qcardLogoPut('applied', {
             v: 1, planetName: String(rec.planetName || '').slice(0, 80), svgLight: light.svg, svgDark: dark.svg, config: cfg,
-            appliedAt: String(rec.appliedAt || ''), engine: String(rec.svgEngine || ''), hash: await qcardSha256Hex(light.svg + '\n' + dark.svg), savedAt: Date.now()
+            appliedAt: String(rec.appliedAt || ''), engine: String(rec.svgEngine || ''), hash: await qcardSha256Hex(light.svg + '\n' + dark.svg),
+            logoIdentity: (rec.logoIdentity && typeof rec.logoIdentity === 'object') ? {
+                v: Number(rec.logoIdentity.v || 1), logoId: String(rec.logoIdentity.logoId || '').slice(0, 80),
+                svgFingerprint: String(rec.logoIdentity.svgFingerprint || '').slice(0, 128),
+                commonIdentityId: String(rec.logoIdentity.commonIdentityId || '').slice(0, 80),
+                deviceId: String(rec.logoIdentity.deviceId || '').slice(0, 80),
+                parentLogoId: rec.logoIdentity.parentLogoId ? String(rec.logoIdentity.parentLogoId).slice(0, 80) : null,
+                algorithm: 'SHA-256'
+            } : null,
+            savedAt: Date.now()
         });
         // 保存に成功した後で受信箱を消す。検証・保存に失敗した場合は再試行できる。
         await qcardLogoDel('inbox');
