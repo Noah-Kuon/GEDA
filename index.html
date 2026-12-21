@@ -4679,6 +4679,8 @@ min-height: 0;
         }
         #geda-footer-panel {
             display: none;
+            /* The footer wrapper is click-through; the popup itself must receive input. */
+            pointer-events: auto;
             position: absolute;
             left: auto;
             right: 0;
