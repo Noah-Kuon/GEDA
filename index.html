@@ -4783,9 +4783,28 @@ min-height: 0;
             color: var(--text-dim);
             letter-spacing: .05em;
         }
+        .geda-trace-policy {
+            padding: 10px 0 9px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .geda-trace-policy-title {
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            font-size: 0.45rem;
+            letter-spacing: .13em;
+        }
+        .geda-trace-policy p {
+            margin: 0;
+            color: var(--text-dim);
+            font-family: var(--font-record);
+            font-size: 0.58rem;
+            line-height: 1.7;
+            letter-spacing: .015em;
+        }
+        .geda-trace-policy p + p { margin-top: 5px; }
         .geda-panel-notice {
             padding-top: 10px;
-            border-top: 1px solid var(--border);
             font-size: 0.46rem;
             line-height: 1.65;
             letter-spacing: .055em;
@@ -6863,6 +6882,12 @@ async function qcardConfirmRestoreBackup() {
                 <div class="geda-panel-cell-value">2026 / PRO</div>
             </div>
         </div>
+        <section class="geda-trace-policy" aria-label="GEDA trace and verification policy">
+            <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
+            <p>Qcard may retain records needed to operate sharing, preserve content lineage, and verify digital signatures.</p>
+            <p>Identity and device identifiers are pseudonymous references. They do not, by themselves, establish a real person's identity or prove a physical device.</p>
+            <p>Records are not a secret personal-tracking system. Where legally required, the operator may respond to valid requests using information actually retained, subject to applicable law.</p>
+        </section>
         <div class="geda-panel-notice">
             SYSTEM PROPERTY OF G.E.D.A.<br>
             AUTHORIZED USE ONLY.<br>
