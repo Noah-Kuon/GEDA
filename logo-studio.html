@@ -978,18 +978,18 @@
       return result;
     }
 
-async function saveLogoToCloud(payload, recoveryCode) {
-  const commonIdentityId = await logoIdentityIdFromSecret(recoveryCode);
-  const encryptedPayload = await logoSyncEncrypt(payload, recoveryCode, commonIdentityId);
-  await logoSyncRequest({
-    action: 'put',
-    recovery_code: recoveryCode,
-    common_identity_id: commonIdentityId,
-    logo_id: payload.logoIdentity.logoId,
-    fingerprint: payload.logoIdentity.svgFingerprint,
-    encrypted_payload: encryptedPayload
-  });
-}
+    async function saveLogoToCloud(payload, recoveryCode) {
+      const commonIdentityId = await logoIdentityIdFromSecret(recoveryCode);
+      const encryptedPayload = await logoSyncEncrypt(payload, recoveryCode, commonIdentityId);
+      await logoSyncRequest({
+        action: 'put',
+        recovery_code: recoveryCode,
+        common_identity_id: commonIdentityId,
+        logo_id: payload.logoIdentity.logoId,
+        fingerprint: payload.logoIdentity.svgFingerprint,
+        encrypted_payload: encryptedPayload
+      });
+    }
 
     async function restoreLogoFromCloud() {
       const area = document.getElementById('logoRecoveryCode');
@@ -1022,9 +1022,12 @@ async function saveLogoToCloud(payload, recoveryCode) {
           recovery_code: code,
           common_identity_id: commonIdentityId
         });
-        const encryptedPayload = result.encrypted_payload ||
-          (result.data && result.data.encrypted_payload);
-        if (!encryptedPayload) throw new Error('このIdentityのクラウドロゴはまだありません');
+        // Edge Function returns { ok: true, item: { ... } }.
+        // Accept the direct response and a wrapped data response for compatibility.
+        const item = result.item || (result.data && result.data.item) || null;
+        if (!item) throw new Error('このIdentityのクラウドロゴはまだありません');
+        const encryptedPayload = item.encrypted_payload;
+        if (!encryptedPayload) throw new Error('クラウドの暗号化データが見つかりません');
 
         const payload = await logoSyncDecrypt(encryptedPayload, code, commonIdentityId);
         if (!payload || payload.type !== 'QCARD_APPLY_LOGO' || payload.v !== 2 ||
@@ -1038,13 +1041,13 @@ async function saveLogoToCloud(payload, recoveryCode) {
           `${payload.svgLight.length}:${payload.svgLight}\n${payload.svgDark.length}:${payload.svgDark}`
         );
         if (fingerprint !== payload.logoIdentity.svgFingerprint ||
-            (result.svg_fingerprint && result.svg_fingerprint !== fingerprint)) {
+            (item.fingerprint && item.fingerprint !== fingerprint)) {
           throw new Error('SVG fingerprintが一致しません。データを適用しませんでした');
         }
         const identityHash = await sha256Hex(`QCARD-LOGO-ID|v2|${commonIdentityId}|${fingerprint}`);
         const expectedLogoId = `QCL-${identityHash.slice(0, 24).toUpperCase()}`;
         if (payload.logoIdentity.logoId !== expectedLogoId ||
-            (result.logo_id && result.logo_id !== expectedLogoId) ||
+            (item.logo_id && item.logo_id !== expectedLogoId) ||
             (payload.logoIdentity.commonIdentityId && payload.logoIdentity.commonIdentityId !== commonIdentityId)) {
           throw new Error('Logo IDまたはIdentityの整合性を確認できません');
         }
