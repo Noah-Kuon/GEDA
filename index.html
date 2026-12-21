@@ -187,7 +187,7 @@ gtag('config', 'G-N4YT1WL75G', {
         }
         .app-logo-brand { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-width:0; line-height:1.15; }
         .app-logo-brand-main { display:block; white-space:nowrap; }
-        .app-logo-planet { display:none; max-width:15ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); font-size:.56rem; font-weight:400; letter-spacing:.08em; line-height:1.2; }
+        .app-logo-planet { display:none; width:clamp(5rem, 28vw, 18rem); max-width:clamp(5rem, 28vw, 18rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-dim); font-size:.56rem; font-weight:400; letter-spacing:.08em; line-height:1.2; }
         .app-logo-planet.is-visible { display:block; }
 
         /* カスタム惑星ロゴ：適用時のみ既存のシステムドットを置き換える */
@@ -2889,7 +2889,7 @@ gtag('config', 'G-N4YT1WL75G', {
         /* モバイルではブランド表記のみ短縮し、惑星ネームは控えめに2段目へ */
         .app-logo-brand-main { font-size:0; }
         .app-logo-brand-main::after { content:'QPRO'; font-size:0.88rem; font-weight:700; letter-spacing:0.03em; }
-        .app-logo-planet { font-size:.52rem; max-width:13ch; }
+        .app-logo-planet { font-size:.52rem; width:clamp(4.5rem, 25vw, 14rem); max-width:clamp(4.5rem, 25vw, 14rem); }
         .app-logo-icon { width:22px; height:22px; flex-basis:22px; }
 
         /* モード切替：アイコンのみ */
@@ -10028,7 +10028,7 @@ async function qcardLogoIngest() {
         }
         var cfg = null; try { var j = JSON.stringify(rec.config || null); if (j && j.length <= 30000) cfg = JSON.parse(j); } catch (_) {}
         await qcardLogoPut('applied', {
-            v: 1, planetName: String(rec.planetName || '').slice(0, 80), svgLight: light.svg, svgDark: dark.svg, config: cfg,
+            v: 1, planetName: String(rec.planetName || '').slice(0, 200), svgLight: light.svg, svgDark: dark.svg, config: cfg,
             appliedAt: String(rec.appliedAt || ''), engine: String(rec.svgEngine || ''), hash: await qcardSha256Hex(light.svg + '\n' + dark.svg),
             logoIdentity: (rec.logoIdentity && typeof rec.logoIdentity === 'object') ? {
                 v: Number(rec.logoIdentity.v || 1), logoId: String(rec.logoIdentity.logoId || '').slice(0, 80),
