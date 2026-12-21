@@ -215,10 +215,20 @@
               <span>🪐 Qcardにロゴを適用</span>
               <span id="lastAppliedBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/30 text-emerald-100">送信済</span>
             </button>
-            <div id="logoIdentityPanel" class="hidden rounded-xl border border-cyan-900/60 bg-zinc-950/70 px-3 py-2.5 text-[10px] text-zinc-300 space-y-1">
+            <div id="logoIdentityPanel" class="hidden rounded-xl border border-cyan-900/60 bg-zinc-950/70 px-3 py-2.5 text-[10px] text-zinc-300 space-y-2">
               <div class="flex items-center justify-between gap-2"><span class="text-cyan-300 font-semibold tracking-wider">QCARD LOGO ID</span><span id="logoIdentityTime" class="font-mono text-zinc-500"></span></div>
               <div class="font-mono break-all" id="logoIdentityId"></div>
               <div class="text-zinc-500">SVG fingerprint · <span id="logoIdentityHash" class="font-mono"></span></div>
+              <div class="border-t border-zinc-800 pt-2 space-y-1.5">
+                <div class="text-cyan-300 font-semibold tracking-wider">CROSS-DEVICE IDENTITY</div>
+                <div id="logoCommonIdentityId" class="font-mono break-all text-zinc-400">未設定</div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="logoRecoveryExportBtn" type="button" class="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-zinc-200">復元コードを表示</button>
+                  <button id="logoRecoveryImportBtn" type="button" class="rounded-lg border border-cyan-800 bg-cyan-950/50 px-2.5 py-1.5 text-cyan-200">別端末のコードを登録</button>
+                </div>
+                <textarea id="logoRecoveryCode" rows="2" spellcheck="false" autocomplete="off" class="hidden w-full rounded-lg border border-zinc-700 bg-black/40 p-2 font-mono text-[10px] text-zinc-200" placeholder="復元コードをここに貼り付け"></textarea>
+                <p class="text-zinc-500">復元コードはIdentityへのアクセス鍵です。本人以外に共有しないでください。</p>
+              </div>
             </div>
           </div>
 
@@ -867,33 +877,91 @@
       return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function createLogoIdentity(svgLight, svgDark, appliedAt) {
-      const svgFingerprint = await sha256Hex(`${svgLight.length}:${svgLight}\n${svgDark.length}:${svgDark}`);
-      const deviceId = getQcardDeviceIdentity();
-      const identityHash = await sha256Hex(`QCARD-LOGO-ID|v1|${appliedAt}|${svgFingerprint}|${deviceId}`);
-      const record = { v: 1, logoId: `QCL-${identityHash.slice(0, 24).toUpperCase()}`, appliedAt, svgFingerprint, identityHash, deviceId, algorithm: 'SHA-256' };
-      await qcardLogoIdbPut('logo_identity', record);
-      const panel = document.getElementById('logoIdentityPanel');
-      if (panel) {
-        document.getElementById('logoIdentityTime').textContent = new Date(appliedAt).toLocaleString();
-        document.getElementById('logoIdentityId').textContent = record.logoId;
-        document.getElementById('logoIdentityHash').textContent = `${svgFingerprint.slice(0, 20)}…`;
-        panel.classList.remove('hidden');
+    const QCARD_LOGO_IDENTITY_SECRET_KEY = 'qcard_logo_identity_secret_v1';
+    const QCARD_LOGO_DEVICE_KEY = 'qcard_logo_device_id_v1';
+    function base64UrlEncode(bytes) {
+      let binary = ''; for (const b of bytes) binary += String.fromCharCode(b);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+    function base64UrlDecode(value) {
+      const s = String(value || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+      if (!/^[A-Za-z0-9+/]+$/.test(s)) throw new Error('復元コードの形式が正しくありません');
+      const binary = atob(s + '='.repeat((4 - s.length % 4) % 4));
+      return Uint8Array.from(binary, c => c.charCodeAt(0));
+    }
+    function getLogoDeviceId() {
+      let id = localStorage.getItem(QCARD_LOGO_DEVICE_KEY);
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem(QCARD_LOGO_DEVICE_KEY, id); }
+      return id;
+    }
+    async function getOrCreateLogoIdentitySecret() {
+      let code = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
+      if (!code) {
+        const bytes = new Uint8Array(32); crypto.getRandomValues(bytes); code = base64UrlEncode(bytes);
+        localStorage.setItem(QCARD_LOGO_IDENTITY_SECRET_KEY, code);
+        if (localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY) !== code) throw new Error('Identity鍵を端末に保存できませんでした');
       }
+      return code;
+    }
+    async function logoIdentityIdFromSecret(code) {
+      const raw = base64UrlDecode(code);
+      if (raw.length !== 32) throw new Error('復元コードの長さが正しくありません');
+      return 'QCI-' + (await sha256Hex('QCARD-COMMON-IDENTITY|v1|' + code)).slice(0, 32).toUpperCase();
+    }
+    async function showLogoIdentityPanel(record) {
+      const panel = document.getElementById('logoIdentityPanel'); if (!panel) return;
+      document.getElementById('logoIdentityTime').textContent = record.appliedAt ? new Date(record.appliedAt).toLocaleString() : '';
+      document.getElementById('logoIdentityId').textContent = record.logoId || '未発行';
+      document.getElementById('logoIdentityHash').textContent = record.svgFingerprint ? `${record.svgFingerprint.slice(0, 20)}…` : '—';
+      const code = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
+      document.getElementById('logoCommonIdentityId').textContent = code ? await logoIdentityIdFromSecret(code) : '未設定';
+      panel.classList.remove('hidden');
+    }
+    async function createLogoIdentity(svgLight, svgDark, appliedAt, parentLogoId) {
+      const svgFingerprint = await sha256Hex(`${svgLight.length}:${svgLight}\n${svgDark.length}:${svgDark}`);
+      const deviceId = getLogoDeviceId();
+      const recoveryCode = await getOrCreateLogoIdentitySecret();
+      const commonIdentityId = await logoIdentityIdFromSecret(recoveryCode);
+      const previous = await qcardLogoIdbGet('logo_identity');
+      const identityHash = await sha256Hex(`QCARD-LOGO-ID|v2|${commonIdentityId}|${svgFingerprint}`);
+      const record = { v: 2, logoId: `QCL-${identityHash.slice(0, 24).toUpperCase()}`, appliedAt, svgFingerprint, identityHash, commonIdentityId, deviceId,
+        parentLogoId: parentLogoId || (previous && previous.logoId && previous.svgFingerprint !== svgFingerprint ? previous.logoId : null),
+        legacyLogoId: previous && previous.v !== 2 ? previous.logoId : (previous && previous.legacyLogoId) || null,
+        algorithm: 'SHA-256' };
+      await qcardLogoIdbPut('logo_identity', record);
+      await showLogoIdentityPanel(record);
       return record;
     }
-
     async function restoreLogoIdentity() {
       try {
         const record = await qcardLogoIdbGet('logo_identity');
         if (!record || !record.logoId || !record.svgFingerprint) return;
-        const panel = document.getElementById('logoIdentityPanel');
-        if (!panel) return;
-        document.getElementById('logoIdentityTime').textContent = new Date(record.appliedAt).toLocaleString();
-        document.getElementById('logoIdentityId').textContent = record.logoId;
-        document.getElementById('logoIdentityHash').textContent = `${record.svgFingerprint.slice(0, 20)}…`;
-        panel.classList.remove('hidden');
+        // 旧v1 IDはそのまま保持。新方式への切替は次回ロゴ適用時に行う。
+        await showLogoIdentityPanel(record);
       } catch (err) { console.warn('Could not restore logo identity:', err); }
+    }
+    async function exportLogoRecoveryCode() {
+      try {
+        const code = await getOrCreateLogoIdentitySecret();
+        const area = document.getElementById('logoRecoveryCode'); area.value = code; area.classList.remove('hidden'); area.focus(); area.select();
+        try { await navigator.clipboard.writeText(code); showToast('🔐', '復元コードを表示し、コピーしました。安全な場所に保管してください'); }
+        catch (_) { showToast('🔐', '復元コードを表示しました。安全な場所に保管してください'); }
+        const id = await logoIdentityIdFromSecret(code); document.getElementById('logoCommonIdentityId').textContent = id;
+      } catch (e) { showToast('⚠️', e.message || '復元コードを作成できませんでした'); }
+    }
+    async function importLogoRecoveryCode() {
+      const area = document.getElementById('logoRecoveryCode'); area.classList.remove('hidden'); area.focus();
+      const code = area.value.trim();
+      if (!code) { showToast('🔐', '別端末で表示した復元コードを貼り付けてください'); return; }
+      try {
+        const id = await logoIdentityIdFromSecret(code);
+        const current = localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY);
+        if (current && current !== code && !confirm('この端末の共通Identityを置き換えます。現在のIdentityに属するロゴIDとの関係が変わる可能性があります。続けますか？')) return;
+        localStorage.setItem(QCARD_LOGO_IDENTITY_SECRET_KEY, code);
+        if (localStorage.getItem(QCARD_LOGO_IDENTITY_SECRET_KEY) !== code) throw new Error('保存に失敗しました');
+        document.getElementById('logoCommonIdentityId').textContent = id;
+        showToast('✓', '共通Identityをこの端末に登録しました。ロゴデータ自体の同期は次の段階で有効になります');
+      } catch (e) { showToast('⚠️', e.message || '復元コードを登録できませんでした'); }
     }
 
     async function applyLogoToQcard() {
@@ -931,7 +999,7 @@
         svgEngine: state.svgEngine,
         config: parsedConfig,
         appliedAt: logoIdentity.appliedAt,
-        logoIdentity: { logoId: logoIdentity.logoId, svgFingerprint: logoIdentity.svgFingerprint, identityHash: logoIdentity.identityHash, algorithm: logoIdentity.algorithm }
+        logoIdentity: { v: logoIdentity.v, logoId: logoIdentity.logoId, svgFingerprint: logoIdentity.svgFingerprint, identityHash: logoIdentity.identityHash, commonIdentityId: logoIdentity.commonIdentityId, deviceId: logoIdentity.deviceId, parentLogoId: logoIdentity.parentLogoId, algorithm: logoIdentity.algorithm }
       };
 
       // 1. 同一オリジンの IndexedDB（inbox）へ保存。Qcardが開いていなくても、次回起動時に取り込まれる。
@@ -2272,6 +2340,10 @@
           applyLogoToQcard();
         });
       }
+      const recoveryExportBtn = document.getElementById('logoRecoveryExportBtn');
+      if (recoveryExportBtn) recoveryExportBtn.addEventListener('click', exportLogoRecoveryCode);
+      const recoveryImportBtn = document.getElementById('logoRecoveryImportBtn');
+      if (recoveryImportBtn) recoveryImportBtn.addEventListener('click', importLogoRecoveryCode);
 
       const dropZone = document.getElementById('svgImportDropZone');
       const fileInput = document.getElementById('svgImportFileInput');
