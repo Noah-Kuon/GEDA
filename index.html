@@ -9195,19 +9195,38 @@ async function qcardGetTurnstileToken() {
             if (panel.parentNode) panel.parentNode.removeChild(panel);
             if (error) reject(error); else resolve(token);
         }
-        try {
-            widgetId = window.turnstile.render(host, {
-                sitekey: QCARD_TURNSTILE_SITE_KEY,
-                size: 'normal',
-                action: 'qcard_upload',
-                callback: function(token) { finish(null, token); },
-                'error-callback': function() { finish(new Error('本人確認に失敗しました。もう一度共有してください。')); },
-                'expired-callback': function() { finish(new Error('本人確認の有効期限が切れました。もう一度共有してください。')); },
-                'timeout-callback': function() { finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。')); }
-            });
-        } catch (error) { finish(error); }
+        
+try {
+    widgetId = window.turnstile.render(host, {
+        sitekey: QCARD_TURNSTILE_SITE_KEY,
+        size: 'normal',
+        action: 'qcard_upload',
+
+        callback: function(token) {
+            finish(null, token);
+        },
+
+        'error-callback': function(errorCode) {
+            console.error('[Qcard Turnstile] error code:', errorCode);
+            finish(new Error(
+                '本人確認に失敗しました（Cloudflare code: ' +
+                String(errorCode || 'unknown') +
+                '）。もう一度共有してください。'
+            ));
+        },
+
+        'expired-callback': function() {
+            finish(new Error('本人確認の有効期限が切れました。もう一度共有してください。'));
+        },
+
+        'timeout-callback': function() {
+            finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。'));
+        }
     });
+} catch (error) {
+    finish(error);
 }
+
 async function qcardUploadPostFunction(name, body) {
     var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
     var response = await fetch(base + '/functions/v1/' + name, {
