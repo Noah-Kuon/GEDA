@@ -11695,7 +11695,7 @@ async function importShareByUrlCore(raw) {
         var plainCard=await qcardShareOpen(cardData.card_json, raw);
         if(!plainCard){closeDataModal();return;}
         cardData.card_json=plainCard;
-        if(qcardShareKeyFromUrl(raw) && String(raw)===String(window.location.href)) qcardEmbedClearHash();
+       
         closeDataModal(); window.openCardReceivePreview(cardData); return;
     }
     // カードでなければ既存シナリオ共有の受信へ。
