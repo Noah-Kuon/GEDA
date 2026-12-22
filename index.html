@@ -4826,9 +4826,9 @@ min-height: 0;
         .geda-observation-array{padding:12px 0 10px;border-bottom:1px solid var(--border)}
         .geda-array-head{display:flex;justify-content:space-between;margin-bottom:9px;color:var(--text-dim);font:0.44rem 'DM Mono',monospace;letter-spacing:.14em}
         .geda-node-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-        .geda-node{position:relative;aspect-ratio:1;min-height:38px;border:1px solid var(--border);border-radius:3px;background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s;min-width:0}
-        .geda-node i{font-style:normal;font-size:1.02rem;line-height:1.05}
-        .geda-node small{font:0.36rem 'DM Mono',monospace;letter-spacing:.08em;color:var(--text-dim)}
+        .geda-node{position:relative;aspect-ratio:1;min-height:38px;border:1px solid var(--border);border-radius:3px;background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--text-muted);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s;min-width:0}
+        .geda-node i{display:block;font-style:normal;font-size:1.12rem;line-height:1;transform:translateY(-.02em)}
+        .geda-node small{display:none}
         .geda-node:hover,.geda-node:focus-visible,.geda-node.is-active{outline:none;border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 9%,var(--surface));transform:translateY(-1px)}
         .geda-node[data-observed="true"]::after{content:'';position:absolute;right:5px;top:5px;width:4px;height:4px;border-radius:50%;background:#91b9a3;box-shadow:0 0 7px #91b9a3}
         .geda-node-readout{min-height:24px;display:flex;align-items:center;gap:7px;padding:7px 2px 0;color:var(--text-dim);font:0.45rem 'DM Mono',monospace;letter-spacing:.045em;line-height:1.45}
@@ -4839,7 +4839,7 @@ min-height: 0;
         @media (max-width: 420px) {
             .geda-node-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
             .geda-node { min-height: 36px; }
-            .geda-node i { font-size: .96rem; }
+            .geda-node i { font-size: 1.04rem; }
             .geda-segment-row { grid-template-columns: 76px 1fr; gap: 3px 6px; }
             .geda-segment-row span { grid-column: 1 / -1; padding-left: 1px; }
         }
@@ -6943,18 +6943,18 @@ async function qcardConfirmRestoreBackup() {
             <section class="geda-observation-array" aria-label="Observation array">
                 <div class="geda-array-head"><span>OBSERVATION ARRAY</span><span>12 / NODES</span></div>
                 <div class="geda-node-grid">
-                    <button type="button" class="geda-node" data-geda-node="identity" aria-label="Node 01"><i>⌗</i><small>01</small></button>
-                    <button type="button" class="geda-node" data-geda-node="device" aria-label="Node 02"><i>ⵔ</i><small>02</small></button>
-                    <button type="button" class="geda-node" data-geda-node="origin" aria-label="Node 03"><i>⧖</i><small>03</small></button>
-                    <button type="button" class="geda-node" data-geda-node="lineage" aria-label="Node 04"><i>⊹</i><small>04</small></button>
-                    <button type="button" class="geda-node" data-geda-node="integrity" aria-label="Node 05"><i>⫶</i><small>05</small></button>
-                    <button type="button" class="geda-node" data-geda-node="attestation" aria-label="Node 06"><i>⌬</i><small>06</small></button>
-                    <button type="button" class="geda-node" data-geda-node="temporal" aria-label="Node 07"><i>⋈</i><small>07</small></button>
-                    <button type="button" class="geda-node" data-geda-node="archive" aria-label="Node 08"><i>⟁</i><small>08</small></button>
-                    <button type="button" class="geda-node" data-geda-node="continuity" aria-label="Node 09"><i>⟡</i><small>09</small></button>
-                    <button type="button" class="geda-node" data-geda-node="contribution" aria-label="Node 10"><i>⧉</i><small>10</small></button>
-                    <button type="button" class="geda-node" data-geda-node="resonance" aria-label="Node 11"><i>∴</i><small>11</small></button>
-                    <button type="button" class="geda-node" data-geda-node="authority" aria-label="Node 12"><i>⦿</i><small>12</small></button>
+                    <button type="button" class="geda-node" data-geda-node="identity" aria-label="identity"><i aria-hidden="true">⌗</i></button>
+                    <button type="button" class="geda-node" data-geda-node="device" aria-label="device"><i aria-hidden="true">ⵔ</i></button>
+                    <button type="button" class="geda-node" data-geda-node="origin" aria-label="origin"><i aria-hidden="true">⧖</i></button>
+                    <button type="button" class="geda-node" data-geda-node="lineage" aria-label="lineage"><i aria-hidden="true">⊹</i></button>
+                    <button type="button" class="geda-node" data-geda-node="integrity" aria-label="integrity"><i aria-hidden="true">⫶</i></button>
+                    <button type="button" class="geda-node" data-geda-node="attestation" aria-label="attestation"><i aria-hidden="true">⌬</i></button>
+                    <button type="button" class="geda-node" data-geda-node="temporal" aria-label="temporal"><i aria-hidden="true">⋈</i></button>
+                    <button type="button" class="geda-node" data-geda-node="archive" aria-label="archive"><i aria-hidden="true">⟁</i></button>
+                    <button type="button" class="geda-node" data-geda-node="continuity" aria-label="continuity"><i aria-hidden="true">⟡</i></button>
+                    <button type="button" class="geda-node" data-geda-node="contribution" aria-label="contribution"><i aria-hidden="true">⧉</i></button>
+                    <button type="button" class="geda-node" data-geda-node="resonance" aria-label="resonance"><i aria-hidden="true">∴</i></button>
+                    <button type="button" class="geda-node" data-geda-node="authority" aria-label="authority"><i aria-hidden="true">⦿</i></button>
                 </div>
                 <div class="geda-node-readout" id="geda-node-readout" aria-live="polite"><span class="geda-readout-mark">◈</span><span id="geda-node-readout-text">SELECT A NODE / 素子を選択</span></div>
             </section>
