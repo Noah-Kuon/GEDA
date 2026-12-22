@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  Qcard PRO  v3.10.2 12segment                                ║
+  ║  Qcard PRO  v3.10.1                                          ║
   ║  © 2025 Qcard Project. All rights reserved.                  ║
   ║  無断複製・改変・再配布を禁じます。                             ║
   ║  Unauthorized copying, modification or redistribution        ║
@@ -4818,30 +4818,7 @@ min-height: 0;
         .geda-segment-row em.planned { color: var(--text-dim); }
         .geda-segment-row span { color: var(--text-dim); font-family: var(--font-record); font-size: 0.51rem; line-height: 1.45; }
         .geda-segment-footnote { padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
-        .geda-user-mark{flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--surface) 72%,transparent);box-shadow:0 0 18px var(--accent-glow)}
-        .geda-user-mark img{display:none;width:100%;height:100%;object-fit:contain}
-        .geda-user-mark.has-logo img{display:block}
-        .geda-user-mark:not(.has-logo)::after{content:'◈';font-size:1.15rem;color:var(--text-muted)}
-        .geda-system-line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font:0.43rem 'DM Mono',monospace;letter-spacing:.09em;color:var(--text-dim)}
-        .geda-observation-array{padding:12px 0 10px;border-bottom:1px solid var(--border)}
-        .geda-array-head{display:flex;justify-content:space-between;margin-bottom:9px;color:var(--text-dim);font:0.44rem 'DM Mono',monospace;letter-spacing:.14em}
-        .geda-node-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-        .geda-node{position:relative;aspect-ratio:1;min-height:38px;border:1px solid var(--border);border-radius:3px;background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--text-muted);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s;min-width:0}
-        .geda-node-symbol{display:block;width:22px;height:22px;flex:0 0 22px;overflow:visible}
-        .geda-node-symbol g{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-        .geda-node-symbol circle[fill="currentColor"]{fill:currentColor}
-        .geda-node small{display:none}
-        .geda-node:hover,.geda-node:focus-visible,.geda-node.is-active{outline:none;border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 9%,var(--surface));transform:translateY(-1px)}
-        .geda-node[data-observed="true"]::after{content:'';position:absolute;right:5px;top:5px;width:4px;height:4px;border-radius:50%;background:#91b9a3;box-shadow:0 0 7px #91b9a3}
-        .geda-node-readout{min-height:24px;display:flex;align-items:center;gap:7px;padding:7px 2px 0;color:var(--text-dim);font:0.45rem 'DM Mono',monospace;letter-spacing:.045em;line-height:1.45}
-        .geda-readout-mark{color:var(--accent);font-size:.75rem}
-        .geda-segment-index{display:none}
-        .geda-policy-details summary{letter-spacing:.09em}
-        @media (prefers-reduced-motion: reduce){.geda-node{transition:none}}
         @media (max-width: 420px) {
-            .geda-node-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-            .geda-node { min-height: 36px; }
-            .geda-node-symbol { width:21px;height:21px;flex-basis:21px; }
             .geda-segment-row { grid-template-columns: 76px 1fr; gap: 3px 6px; }
             .geda-segment-row span { grid-column: 1 / -1; padding-left: 1px; }
         }
@@ -6894,7 +6871,7 @@ async function qcardConfirmRestoreBackup() {
     </button>
     <div id="geda-footer-panel" role="dialog" aria-label="G.E.D.A. system information">
         <div class="geda-panel-head">
-            <div class="geda-user-mark" aria-label="Qcard user mark"><img id="geda-user-logo" alt="" /></div>
+            <div class="geda-seal" aria-hidden="true">G·Q</div>
             <div>
                 <div class="geda-panel-kicker">INSTITUTIONAL ARCHIVE SYSTEM</div>
                 <div class="geda-panel-title">GLOBAL EXISTENTIAL DEEP ARCHIVE</div>
@@ -6906,7 +6883,24 @@ async function qcardConfirmRestoreBackup() {
             <div class="geda-observation-time" id="geda-observation-time">----/--/-- --:--:--.---</div>
             <div class="geda-observation-note">SYSTEM CLOCK OBSERVED IN REAL TIME · LOCAL ENVIRONMENT</div>
         </div>
-        <div class="geda-system-line"><span>QCARD / QC-01</span><span>LOCAL INSTANCE</span><span>2026</span></div>
+        <div class="geda-panel-grid">
+            <div>
+                <div class="geda-panel-cell-label">SYSTEM</div>
+                <div class="geda-panel-cell-value">QCARD / QC-01</div>
+            </div>
+            <div>
+                <div class="geda-panel-cell-label">CLASS</div>
+                <div class="geda-panel-cell-value">KNOWLEDGE ARCHIVE</div>
+            </div>
+            <div>
+                <div class="geda-panel-cell-label">AUTHORITY</div>
+                <div class="geda-panel-cell-value">G.E.D.A.</div>
+            </div>
+            <div>
+                <div class="geda-panel-cell-label">EDITION</div>
+                <div class="geda-panel-cell-value">2026 / PRO</div>
+            </div>
+        </div>
         <section class="geda-trace-policy" aria-label="GEDA trace and verification policy">
             <div class="geda-policy-toolbar">
                 <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
@@ -6916,8 +6910,8 @@ async function qcardConfirmRestoreBackup() {
                 </div>
             </div>
             <p class="geda-policy-summary" data-geda-copy="summary">
-                <span data-lang="en">SHARE · TRACE · VERIFY</span>
-                <span data-lang="ja" hidden>共有 · 来歴 · 検証</span>
+                <span data-lang="en">Records support sharing, provenance and integrity checks.</span>
+                <span data-lang="ja" hidden>共有・来歴・データの完全性を確認するための記録を扱います。</span>
             </p>
             <details class="geda-policy-details">
                 <summary>
@@ -6932,8 +6926,8 @@ async function qcardConfirmRestoreBackup() {
             </details>
             <details class="geda-policy-details geda-segment-details">
                 <summary>
-                    <span data-lang="en">CLASSIFICATION</span>
-                    <span data-lang="ja" hidden>情報区分</span>
+                    <span data-lang="en">Information classification</span>
+                    <span data-lang="ja" hidden>情報の公開区分</span>
                 </summary>
                 <div class="geda-classification-list">
                     <div><b>PUBLIC</b><span data-lang="en">Public concepts and verifiable status.</span><span data-lang="ja" hidden>概念・公開情報・検証状態。</span></div>
@@ -6942,24 +6936,34 @@ async function qcardConfirmRestoreBackup() {
                     <div><b>RESTRICTED</b><span data-lang="en">Sensitive records accessible only under controlled procedures.</span><span data-lang="ja" hidden>慎重な手続きと権限管理のもとで扱う記録。</span></div>
                 </div>
             </details>
-            <section class="geda-observation-array" aria-label="Observation array">
-                <div class="geda-array-head"><span>OBSERVATION ARRAY</span><span>12 / NODES</span></div>
-                <div class="geda-node-grid">
-                    <button type="button" class="geda-node" data-geda-node="identity" aria-label="identity"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="8.1"/><circle cx="12" cy="12" r="3.1"/><path d="M12 1.9v2.0M12 20.1v2.0"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="device" aria-label="device"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="4.1" y="3.2" width="15.8" height="17.6" rx="2.2"/><path d="M8 7.1h8M8 16.9h8"/><circle cx="12" cy="12" r="1.35"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="origin" aria-label="origin"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="2.7"/><path d="M12 2.3v4.0M12 17.7v4M2.3 12h4M17.7 12h4M5.15 5.15l2.85 2.85M16 16l2.85 2.85M18.85 5.15 16 8M8 16l-2.85 2.85"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="lineage" aria-label="lineage"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="4.3" r="2.1"/><circle cx="5" cy="18.2" r="2.1"/><circle cx="19" cy="18.2" r="2.1"/><path d="M12 6.4v4.2M12 10.6 5 16.1M12 10.6l7 5.5"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="integrity" aria-label="integrity"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M12 2.5 19.2 6.6v8.8L12 19.5 4.8 15.4V6.6L12 2.5Z"/><path d="m8.3 11.9 2.5 2.5 5-5"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="attestation" aria-label="attestation"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="11.2" r="7.5"/><path d="m8.5 11.3 2.3 2.3 4.8-4.8M9 18.1l-1 3.4 4-1.7 4 1.7-1-3.4"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="temporal" aria-label="temporal"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="8.2"/><path d="M12 6.8v5.5l3.8 2.2"/><circle cx="12" cy="12" r="1.05"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="archive" aria-label="archive"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="m3.5 7 8.5-4.2L20.5 7 12 11.2 3.5 7Z"/><path d="m3.5 12 8.5 4.2 8.5-4.2M3.5 17l8.5 4.2 8.5-4.2"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="continuity" aria-label="continuity"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M8.8 7.1 6.9 5.2a4.2 4.2 0 0 0-5.9 5.9l3.1 3.1a4.2 4.2 0 0 0 5.9 0l2-2M15.2 16.9l1.9 1.9a4.2 4.2 0 0 0 5.9-5.9l-3.1-3.1a4.2 4.2 0 0 0-5.9 0l-2 2M8.5 15.5l7-7"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="contribution" aria-label="contribution"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="3.2" r="1.5"/><circle cx="20.2" cy="8" r="1.5"/><circle cx="17.1" cy="19.5" r="1.5"/><circle cx="6.9" cy="19.5" r="1.5"/><circle cx="3.8" cy="8" r="1.5"/><path d="m12 5 0 4.5M18.7 8.9l-4.3 2M15.5 18.1l-2.1-3.8M8.5 18.1l2.1-3.8M5.3 8.9l4.3 2"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="resonance" aria-label="resonance"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 12c2.1-5.2 4.3-5.2 6.4 0s4.3 5.2 6.4 0 4.3-5.2 5.2-2.2"/><path d="M3 16.2c2.1-5.2 4.3-5.2 6.4 0s4.3 5.2 6.4 0 4.3-5.2 5.2-2.2"/></g></svg></button>
-                    <button type="button" class="geda-node" data-geda-node="authority" aria-label="authority"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="3"/><circle cx="12" cy="3.1" r="1.7"/><circle cx="19.7" cy="16.5" r="1.7"/><circle cx="4.3" cy="16.5" r="1.7"/><path d="M12 4.8v4.2M17.1 14.5l-2.5-1.4M6.9 14.5l2.5-1.4"/></g></svg></button>
+            <details class="geda-policy-details geda-segment-index">
+                <summary>
+                    <span data-lang="en">GEDA segment index · 12 domains</span>
+                    <span data-lang="ja" hidden>GEDAセグメント一覧 · 12領域</span>
+                </summary>
+                <p class="geda-segment-intro">
+                    <span data-lang="en">A map of what Qcard can currently record, what depends on context, and what remains a future concept.</span>
+                    <span data-lang="ja" hidden>Qcardが現在記録できる情報、利用条件によって記録される情報、将来構想を区別した一覧です。</span>
+                </p>
+                <div class="geda-segment-list">
+                    <div class="geda-segment-row"><b>IDENTITY</b><em class="conditional">CONDITIONAL</em><span data-lang="en">Pseudonymous identity references; not proof of a real person.</span><span data-lang="ja" hidden>仮名的なIdentity参照。実在人物の証明ではありません。</span></div>
+                    <div class="geda-segment-row"><b>DEVICE</b><em class="conditional">CONDITIONAL</em><span data-lang="en">Device or browser references where recorded; not proof of a physical device.</span><span data-lang="ja" hidden>記録される範囲の端末・ブラウザ参照。物理端末の証明ではありません。</span></div>
+                    <div class="geda-segment-row"><b>ORIGIN</b><em class="implemented">IMPLEMENTED</em><span data-lang="en">Declared origin references recorded with supported share lineage.</span><span data-lang="ja" hidden>対応する共有データの来歴に記録される起点参照。自己申告を含みます。</span></div>
+                    <div class="geda-segment-row"><b>LINEAGE</b><em class="implemented">IMPLEMENTED</em><span data-lang="en">Parent-child relationships between derived shares.</span><span data-lang="ja" hidden>派生した共有データ間の親子関係。</span></div>
+                    <div class="geda-segment-row"><b>INTEGRITY</b><em class="implemented">IMPLEMENTED</em><span data-lang="en">Content and file integrity checks where an attestation is available.</span><span data-lang="ja" hidden>署名情報がある場合のコンテンツ・ファイル完全性検証。</span></div>
+                    <div class="geda-segment-row"><b>ATTESTATION</b><em class="implemented">IMPLEMENTED</em><span data-lang="en">Ed25519 signature status for supported attested shares; not every share is signed.</span><span data-lang="ja" hidden>対応する共有データのEd25519署名状態。すべての共有が署名済みとは限りません。</span></div>
+                    <div class="geda-segment-row"><b>TEMPORAL</b><em class="conditional">CONDITIONAL</em><span data-lang="en">Recorded timestamps; no independent trusted timestamp authority is implied.</span><span data-lang="ja" hidden>記録された時刻情報。第三者による信頼できる時刻証明を意味しません。</span></div>
+                    <div class="geda-segment-row"><b>ARCHIVE</b><em class="conditional">CONDITIONAL</em><span data-lang="en">Retention and cleanup records; storage is not necessarily permanent.</span><span data-lang="ja" hidden>保持期間とクリーンアップに関する記録。恒久保存を意味しません。</span></div>
+                    <div class="geda-segment-row"><b>CONTINUITY</b><em class="conditional">CONDITIONAL</em><span data-lang="en">Cross-device logo recovery continuity when the feature is used.</span><span data-lang="ja" hidden>機能利用時のロゴの端末間復元・継続性。</span></div>
+                    <div class="geda-segment-row"><b>CONTRIBUTION</b><em class="planned">PLANNED</em><span data-lang="en">A future model for describing meaningful contributions.</span><span data-lang="ja" hidden>意味のある貢献を記述するための将来構想。</span></div>
+                    <div class="geda-segment-row"><b>RESONANCE</b><em class="planned">PLANNED</em><span data-lang="en">A future model for relationships or responses between works.</span><span data-lang="ja" hidden>作品間の関係性や反応を扱う将来構想。</span></div>
+                    <div class="geda-segment-row"><b>AUTHORITY</b><em class="planned">PLANNED</em><span data-lang="en">A future authorization model; GEDA branding alone grants no authority.</span><span data-lang="ja" hidden>権限管理の将来構想。GEDAの名称自体が権限を付与するものではありません。</span></div>
                 </div>
-                <div class="geda-node-readout" id="geda-node-readout" aria-live="polite"><span class="geda-readout-mark">◈</span><span id="geda-node-readout-text">SELECT A NODE / 素子を選択</span></div>
-            </section>
+                <p class="geda-segment-footnote">
+                    <span data-lang="en">Status describes implementation scope, not a rating of trust or authenticity.</span>
+                    <span data-lang="ja" hidden>表示状態は実装範囲を示すもので、信頼性や真正性の評価ではありません。</span>
+                </p>
+            </details>
         </section>
         <div class="geda-panel-notice">
             SYSTEM PROPERTY OF G.E.D.A.<br>
@@ -9051,7 +9055,38 @@ async function qcardRunShareAttestation(shareId, ownerToken) {
     await postFunction('attest-share', { share_id: shareId, owner_token: ownerToken });
     var signed = await postFunction('sign-attestation', { share_id: shareId, owner_token: ownerToken });
     if (signed.status !== 'signed') throw new Error('署名状態がsignedではありません');
-    return signed;
+
+    // 共有直後にサーバー側で署名・コンテンツ・ファイルを検証し、結果をDBへ保存する。
+    // owner_tokenは検証APIへ送らない。
+    var verification;
+    try {
+        verification = await postFunction('verify-attestation', { share_id: shareId });
+    } catch (verifyError) {
+        // 署名までは完了しているため、検証失敗と署名失敗を区別できるようにする。
+        verifyError.qcardSigned = true;
+        verifyError.qcardAttestationStage = 'verify';
+        throw verifyError;
+    }
+
+    if (
+        verification.status !== 'verified' ||
+        verification.signature_valid !== true ||
+        verification.content_valid !== true ||
+        verification.files_valid !== true
+    ) {
+        var verificationError = new Error('共有直後の署名検証が完了しませんでした');
+        verificationError.qcardSigned = true;
+        verificationError.qcardAttestationStage = 'verify';
+        throw verificationError;
+    }
+
+    return {
+        status: 'verified',
+        algorithm: signed.algorithm || 'Ed25519',
+        key_id: signed.key_id || verification.key_id || null,
+        manifest_hash: signed.manifest_hash || verification.manifest_hash || null,
+        verification: verification
+    };
 }
 
 // 受信側：共有IDを公開APIで検証する。owner_tokenや秘密鍵は使用しない。
@@ -9191,42 +9226,19 @@ async function qcardGetTurnstileToken() {
             if (panel.parentNode) panel.parentNode.removeChild(panel);
             if (error) reject(error); else resolve(token);
         }
-        
-try {
-    widgetId = window.turnstile.render(host, {
-        sitekey: QCARD_TURNSTILE_SITE_KEY,
-        size: 'normal',
-        action: 'qcard_upload',
-
-        callback: function(token) {
-            finish(null, token);
-        },
-
-        'error-callback': function(errorCode) {
-            console.error('[Qcard Turnstile] error code:', errorCode);
-            finish(new Error(
-                '本人確認に失敗しました（Cloudflare code: ' +
-                String(errorCode || 'unknown') +
-                '）。もう一度共有してください。'
-            ));
-        },
-
-        'expired-callback': function() {
-            finish(new Error('本人確認の有効期限が切れました。もう一度共有してください。'));
-        },
-
-        'timeout-callback': function() {
-            finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。'));
-        }
-    });
-} catch (error) {
-            finish(error);
-        }
+        try {
+            widgetId = window.turnstile.render(host, {
+                sitekey: QCARD_TURNSTILE_SITE_KEY,
+                size: 'normal',
+                action: 'qcard_upload',
+                callback: function(token) { finish(null, token); },
+                'error-callback': function() { finish(new Error('本人確認に失敗しました。もう一度共有してください。')); },
+                'expired-callback': function() { finish(new Error('本人確認の有効期限が切れました。もう一度共有してください。')); },
+                'timeout-callback': function() { finish(new Error('本人確認がタイムアウトしました。もう一度共有してください。')); }
+            });
+        } catch (error) { finish(error); }
     });
 }
-
-// ここから既存コードを維持
-
 async function qcardUploadPostFunction(name, body) {
     var base = String(SUPABASE_URL || '').replace(/\/+$/, '');
     var response = await fetch(base + '/functions/v1/' + name, {
@@ -10179,7 +10191,7 @@ async function qcardLogoRender() {
     if (qcardLogoBlobUrl) { try { URL.revokeObjectURL(qcardLogoBlobUrl); } catch (_) {} qcardLogoBlobUrl = null; }
     if (!img || !rec || !qcardLogoVisible()) {
         root.classList.remove('has-custom-logo'); if (img) img.removeAttribute('src');
-        qcardLogoSyncUi(rec); if (typeof window.renderGedaUserLogo === 'function') window.renderGedaUserLogo(); return;
+        qcardLogoSyncUi(rec); return;
     }
     var svg = qcardLogoIsLight() ? rec.svgLight : rec.svgDark;
     if (!qcardLogoMotionOn()) svg = qcardLogoMakeStatic(svg);
@@ -10189,7 +10201,6 @@ async function qcardLogoRender() {
     img.src = qcardLogoBlobUrl;
     root.classList.add('has-custom-logo');
     qcardLogoSyncUi(rec);
-    if (typeof window.renderGedaUserLogo === 'function') window.renderGedaUserLogo();
 }
 function qcardLogoSyncUi(rec) {
     var v = document.getElementById('logoVisibleChk'), m = document.getElementById('logoMotionChk'), b = document.getElementById('logoResetBtn'), s = document.getElementById('logoStatus');
@@ -10225,7 +10236,7 @@ window.addEventListener('load', function() {
     } catch (_) {}
     document.addEventListener('visibilitychange', function() { if (!document.hidden) qcardLogoIngest(); });
     try {                                                                      // Qcardのテーマ切替に追従
-        new MutationObserver(function() { if (qcardLogoLastLight !== qcardLogoIsLight()) { qcardLogoRender(); if (typeof window.renderGedaUserLogo === 'function') window.renderGedaUserLogo(); } })
+        new MutationObserver(function() { if (qcardLogoLastLight !== qcardLogoIsLight()) qcardLogoRender(); })
             .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     } catch (_) {}
 });
@@ -10673,13 +10684,19 @@ async function shareCardCore(card, cardItem, opts) {
                             title: qcardShareTitleOf(card), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
     var attestationStatus = 'failed';
     try {
-        await qcardRunShareAttestation(ulid, ownerToken);
-        attestationStatus = 'signed';
-        qcardShareHistory.update(ulid, { attestationStatus: 'signed', attestationAlgorithm: 'Ed25519' });
+        var cardAttestation = await qcardRunShareAttestation(ulid, ownerToken);
+        attestationStatus = cardAttestation.status;
+        qcardShareHistory.update(ulid, {
+            attestationStatus: attestationStatus,
+            attestationAlgorithm: cardAttestation.algorithm || 'Ed25519'
+        });
     } catch (attestError) {
-        console.warn('[Card Share] attestation failed:', attestError && attestError.message ? attestError.message : attestError);
-        qcardShareHistory.update(ulid, { attestationStatus: 'failed' });
-        showToast('共有は完了しましたが、署名は未完了です。共有履歴から再確認してください。');
+        attestationStatus = attestError && attestError.qcardSigned ? 'signed' : 'failed';
+        console.warn('[Card Share] attestation flow incomplete:', attestError && attestError.message ? attestError.message : attestError);
+        qcardShareHistory.update(ulid, { attestationStatus: attestationStatus });
+        showToast(attestationStatus === 'signed'
+            ? '共有と署名は完了しましたが、検証は未完了です。後で再確認してください。'
+            : '共有は完了しましたが、署名は未完了です。共有履歴から再確認してください。');
     }
     return { friendlyUrl: friendlyUrl, ulid: ulid, mediaUrl: mediaUrl, audioUrl: audioUrl, expiresAt: expiresAt, attestationStatus: attestationStatus };
 }
@@ -11908,12 +11925,21 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                             title: String(shareData.name || shareData.title || 'シナリオ'), createdAt: Date.now(), expiresAt: Date.parse(expiresAt) });
     var attestationStatus = 'failed';
     try {
-        await qcardRunShareAttestation(shareUlid, ownerToken);
-        attestationStatus = 'signed';
-        qcardShareHistory.update(shareUlid, { attestationStatus: 'signed', attestationAlgorithm: 'Ed25519' });
+        var scenarioAttestation = await qcardRunShareAttestation(shareUlid, ownerToken);
+        attestationStatus = scenarioAttestation.status;
+        qcardShareHistory.update(shareUlid, {
+            attestationStatus: attestationStatus,
+            attestationAlgorithm: scenarioAttestation.algorithm || 'Ed25519'
+        });
     } catch (attestError) {
-        console.warn('[Scenario Share] attestation failed:', attestError && attestError.message ? attestError.message : attestError);
-        qcardShareHistory.update(shareUlid, { attestationStatus: 'failed' });
+        attestationStatus = attestError && attestError.qcardSigned ? 'signed' : 'failed';
+        console.warn('[Scenario Share] attestation flow incomplete:', attestError && attestError.message ? attestError.message : attestError);
+        qcardShareHistory.update(shareUlid, { attestationStatus: attestationStatus });
+        if (!silent) {
+            showToast(attestationStatus === 'signed'
+                ? '共有と署名は完了しましたが、検証は未完了です。後で再確認してください。'
+                : '共有は完了しましたが、署名は未完了です。共有履歴から再確認してください。');
+        }
     }
     console.log('[Scenario Share] attestation:', attestationStatus);
     console.log('[Scenario Share] shared URI:', shareUri);
@@ -24367,122 +24393,6 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         }
     }
 
-    var gedaSummaryCache = null;
-    var gedaSummaryLoading = false;
-
-    function gedaSummaryNumber(value) {
-        var n = Number(value);
-        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-    }
-
-    var gedaLogoBlobUrl = null;
-    async function renderGedaUserLogo() {
-        var wrap = document.querySelector('.geda-user-mark');
-        var img = document.getElementById('geda-user-logo');
-        if (!wrap || !img) return;
-        var rec = null;
-        try { rec = await qcardLogoGet('applied'); } catch (_) {}
-        if (gedaLogoBlobUrl) { try { URL.revokeObjectURL(gedaLogoBlobUrl); } catch (_) {} gedaLogoBlobUrl = null; }
-        if (!rec || !rec.svgLight || !rec.svgDark || !qcardLogoVisible()) {
-            img.removeAttribute('src'); wrap.classList.remove('has-logo'); return;
-        }
-        var svg = qcardLogoIsLight() ? rec.svgLight : rec.svgDark;
-        if (!qcardLogoMotionOn()) svg = qcardLogoMakeStatic(svg);
-        gedaLogoBlobUrl = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
-        img.onload = function(){ wrap.classList.add('has-logo'); };
-        img.onerror = function(){ wrap.classList.remove('has-logo'); };
-        img.src = gedaLogoBlobUrl;
-    }
-
-    window.renderGedaUserLogo = renderGedaUserLogo;
-
-    var gedaNodeInfo = {
-        identity:['IDENTITY / LOCAL REFERENCE','仮名的な参照情報。実在人物の証明ではありません。'],
-        device:['DEVICE / LOCAL ENVIRONMENT','端末内の環境情報。物理端末の本人性を証明しません。'],
-        origin:['ORIGIN / DECLARED SOURCE','起点として自己申告された来歴情報。'],
-        lineage:['LINEAGE / DERIVATION','親子関係が記録された派生情報。'],
-        integrity:['INTEGRITY / SIGNATURE MATERIAL','署名・ハッシュ情報の記録状況。検証完了とは区別されます。'],
-        attestation:['ATTESTATION / ED25519','署名済み・署名待ちの記録状態。'],
-        temporal:['TEMPORAL / RECORDED TIME','記録された時刻。第三者時刻証明ではありません。'],
-        archive:['ARCHIVE / RETENTION','保存と削除の運用状態。恒久保存を意味しません。'],
-        continuity:['CONTINUITY / LOGO RECOVERY','ロゴ復元機能の利用に関する情報。'],
-        contribution:['CONTRIBUTION / PARTICIPATION','参加・寄与'],
-        resonance:['RESONANCE / RELATION','作品間の関係'],
-        authority:['AUTHORITY / ACCESS','権限・アクセス']
-    };
-    function selectGedaNode(key) {
-        var panel = document.getElementById('geda-footer-panel');
-        if (!panel || !gedaNodeInfo[key]) return;
-        panel.querySelectorAll('.geda-node').forEach(function(b){ b.classList.toggle('is-active',b.getAttribute('data-geda-node')===key); });
-        var out = document.getElementById('geda-node-readout-text');
-        var info = gedaNodeInfo[key];
-        var langButton = panel.querySelector('[data-geda-lang].is-active');
-        var lang = langButton ? langButton.getAttribute('data-geda-lang') : 'en';
-        var values = {origin:gedaSummaryCache && gedaSummaryCache.lineage ? gedaSummaryNumber(gedaSummaryCache.lineage.self_declared)+' DECLARED' : '—',lineage:gedaSummaryCache && gedaSummaryCache.lineage ? gedaSummaryNumber(gedaSummaryCache.lineage.with_parent)+' / '+gedaSummaryNumber(gedaSummaryCache.lineage.total) : '—',integrity:gedaSummaryCache && gedaSummaryCache.attestation ? gedaSummaryNumber(gedaSummaryCache.attestation.with_signature)+' SIGNATURE DATA' : '—',attestation:gedaSummaryCache && gedaSummaryCache.attestation ? gedaSummaryNumber(gedaSummaryCache.attestation.signed)+' SIGNED · '+gedaSummaryNumber(gedaSummaryCache.attestation.pending)+' PENDING' : '—'};
-        var metric = values[key] ? '  /  '+values[key] : '';
-        if (out) out.textContent = (lang==='ja' ? info[1] : info[0]) + metric;
-    }
-
-    document.addEventListener('click', function(e){
-        var node = e.target.closest('[data-geda-node]');
-        if (!node) return;
-        e.stopPropagation(); selectGedaNode(node.getAttribute('data-geda-node'));
-    });
-
-    function renderGedaSummary(lang) {
-        var panel = document.getElementById('geda-footer-panel');
-        if (!panel) return;
-        var nodes = {
-            origin: panel.querySelector('[data-geda-live="origin"]'),
-            lineage: panel.querySelector('[data-geda-live="lineage"]'),
-            integrity: panel.querySelector('[data-geda-live="integrity"]'),
-            attestation: panel.querySelector('[data-geda-live="attestation"]')
-        };
-        if (!gedaSummaryCache) return;
-        var lineage = gedaSummaryCache.lineage || {};
-        var attestation = gedaSummaryCache.attestation || {};
-        var labels = lang === 'ja' ? {
-            origin: gedaSummaryNumber(lineage.self_declared) + '件・自己申告',
-            lineage: gedaSummaryNumber(lineage.with_parent) + ' / ' + gedaSummaryNumber(lineage.total) + '件・親あり',
-            integrity: gedaSummaryNumber(attestation.with_signature) + '件・署名情報',
-            attestation: '署名済 ' + gedaSummaryNumber(attestation.signed) + ' / 待機 ' + gedaSummaryNumber(attestation.pending)
-        } : {
-            origin: gedaSummaryNumber(lineage.self_declared) + ' DECLARED',
-            lineage: gedaSummaryNumber(lineage.with_parent) + ' / ' + gedaSummaryNumber(lineage.total) + ' PARENTED',
-            integrity: gedaSummaryNumber(attestation.with_signature) + ' SIGNATURE DATA',
-            attestation: gedaSummaryNumber(attestation.signed) + ' SIGNED / ' + gedaSummaryNumber(attestation.pending) + ' PENDING'
-        };
-        Object.keys(nodes).forEach(function(key) {
-            if (nodes[key]) nodes[key].textContent = labels[key];
-        });
-    }
-
-    async function loadGedaSummary() {
-        if (gedaSummaryLoading) return;
-        gedaSummaryLoading = true;
-        try {
-            var result = await getSB().rpc('geda_public_summary');
-            if (result.error) throw result.error;
-            if (!result.data || typeof result.data !== 'object') throw new Error('GEDA summary response is empty');
-            gedaSummaryCache = result.data;
-            var observed = ['origin','lineage','integrity','attestation'];
-            var nodePanel = document.getElementById('geda-footer-panel');
-            if (nodePanel) observed.forEach(function(k){ var n=nodePanel.querySelector('[data-geda-node=\"'+k+'\"]'); if(n)n.setAttribute('data-observed','true'); });
-            var activeButton = document.querySelector('#geda-footer-panel [data-geda-lang].is-active');
-            renderGedaSummary(activeButton ? activeButton.getAttribute('data-geda-lang') : 'en');
-        } catch (error) {
-            var panel = document.getElementById('geda-footer-panel');
-            if (panel) panel.querySelectorAll('[data-geda-live]').forEach(function(node) {
-                node.textContent = 'UNAVAILABLE';
-                node.classList.remove('implemented');
-                node.classList.add('conditional');
-            });
-            console.warn('[GEDA] aggregate summary unavailable');
-        } finally {
-            gedaSummaryLoading = false;
-        }
-    }
-
     function setGedaLanguage(lang) {
         var panel = document.getElementById('geda-footer-panel');
         if (!panel) return;
@@ -24494,7 +24404,6 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             button.classList.toggle('is-active', active);
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        renderGedaSummary(lang);
     }
 
     document.addEventListener('click', function(e) {
@@ -24511,11 +24420,8 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         if (!footer) return;
         var open = footer.classList.toggle('open');
         if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) {
-            startGedaObservationClock();
-            renderGedaUserLogo();
-            loadGedaSummary();
-        } else stopGedaObservationClock();
+        if (open) startGedaObservationClock();
+        else stopGedaObservationClock();
     };
 
     document.addEventListener('click', function(e) {
