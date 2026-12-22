@@ -4701,9 +4701,27 @@ min-height: 0;
             from { opacity: 0; transform: translateY(5px); }
             to   { opacity: 1; transform: translateY(0); }
         }
+        .geda-attestation-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 0 2px;
+            border-bottom: 1px solid var(--border);
+        }
+        .geda-attestation-label {
+            color: var(--text-dim);
+            font: 0.43rem 'DM Mono', monospace;
+            letter-spacing: .09em;
+        }
+        .geda-attestation-line .qcard-attestation-badge {
+            margin-left: auto;
+            padding: 2px 6px;
+            font-size: 0.5rem;
+        }
         .geda-panel-head {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 11px;
             padding-bottom: 11px;
             border-bottom: 1px solid var(--border);
@@ -5263,9 +5281,8 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 <!-- TOP BAR -->
 <div class="top-bar">
     <a class="app-logo-link" href="/logo-studio.html" aria-label="ロゴスタジオを開く" title="ロゴスタジオ">
-        <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true"><span class="app-logo-brand"><span class="app-logo-brand-main">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span></span><span class="app-logo-planet" id="app-logo-planet" aria-label="惑星ネーム"></span></span><span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">未検証</span></div>
+        <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true"><span class="app-logo-brand"><span class="app-logo-brand-main">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span></span><span class="app-logo-planet" id="app-logo-planet" aria-label="惑星ネーム"></span></span></div>
     </a>
-    <span class="version-badge">v3.13.1</span>
     <div class="divider"></div>
 
     <!-- MODE TOGGLE -->
@@ -6901,12 +6918,16 @@ async function qcardConfirmRestoreBackup() {
                 <div class="geda-panel-ja">広域実存深層記憶機構</div>
             </div>
         </div>
+        <div class="geda-attestation-line" aria-label="共有データの署名検証状態">
+            <span class="geda-attestation-label">SHARE ATTESTATION</span>
+            <span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">対象なし</span>
+        </div>
         <div class="geda-observation" aria-live="polite">
             <div class="geda-observation-label">SYSTEM OBSERVATION / LOCAL TIMESTAMP</div>
             <div class="geda-observation-time" id="geda-observation-time">----/--/-- --:--:--.---</div>
             <div class="geda-observation-note">SYSTEM CLOCK OBSERVED IN REAL TIME · LOCAL ENVIRONMENT</div>
         </div>
-        <div class="geda-system-line"><span>QCARD / QC-01</span><span>LOCAL INSTANCE</span><span>2026</span></div>
+        <div class="geda-system-line"><span>QCARD / QC-01</span><span>LOCAL INSTANCE</span><span>v3.13.1</span></div>
         <section class="geda-trace-policy" aria-label="GEDA trace and verification policy">
             <div class="geda-policy-toolbar">
                 <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
@@ -9091,9 +9112,9 @@ var QCARD_ATTESTATION_REQUEST_SEQ = 0;
 function qcardSetAttestationBadge(state, detail, checkedAt) {
     var el = document.getElementById('qcard-attestation-badge');
     if (!el) return;
-    var labels = { idle: '未検証', checking: '検証中', verified: '署名検証済み', invalid: '検証失敗', unverified: '未検証' };
+    var labels = { idle: '対象なし', checking: '検証中', verified: '署名確認済み', invalid: '署名検証失敗', unverified: '署名未確認' };
     el.dataset.state = state;
-    el.textContent = labels[state] || '未検証';
+    el.textContent = labels[state] || '署名未確認';
     if (checkedAt) el.dataset.checkedAt = checkedAt;
     var title = detail || labels[state] || '署名を検証できませんでした';
     var stamp = checkedAt || el.dataset.checkedAt;
