@@ -4908,6 +4908,40 @@ min-height: 0;
             }
         }
 
+        /* G.E.D.A. compact institutional panel refinement */
+        #geda-footer-panel {
+            width: min(360px, calc(100vw - 24px));
+            padding: 13px 15px 12px;
+        }
+        .geda-panel-head { gap: 12px; padding-bottom: 9px; }
+        .geda-user-mark { flex-basis: 48px; width: 48px; height: 48px; }
+        .geda-panel-kicker { font-size: .43rem; letter-spacing: .16em; margin-bottom: 3px; }
+        .geda-panel-title { font-size: .72rem; line-height: 1.2; letter-spacing: .055em; }
+        .geda-trademark { display: inline-block; margin-left: 3px; font: 500 .48rem 'DM Mono',monospace; vertical-align: top; color: var(--text-dim); }
+        .geda-panel-ja { margin-top: 3px; font-size: .58rem; }
+        .geda-brand-legal { margin-top: 3px; color: var(--text-dim); font: .39rem 'DM Mono',monospace; letter-spacing: .08em; }
+        .geda-attestation-line { padding: 6px 0; }
+        .geda-observation { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px; padding: 7px 0; }
+        .geda-observation-label { margin: 0; font-size: .4rem; }
+        .geda-observation-time { grid-column: 1 / -1; font-size: .53rem; }
+        .geda-system-line { padding: 7px 0; font-size: .4rem; }
+        .geda-trace-policy { padding: 7px 0; }
+        .geda-trace-policy p { margin-top: 5px; }
+        .geda-policy-details { margin-top: 5px; }
+        .geda-policy-details summary { padding: 5px 0; font-size: .48rem; }
+        .geda-array-details { border-bottom: 1px solid var(--border); }
+        .geda-array-summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; list-style: none; color: var(--text-dim); font: .44rem 'DM Mono',monospace; letter-spacing: .13em; }
+        .geda-array-summary::-webkit-details-marker { display: none; }
+        .geda-array-summary::after { content: '+'; margin-left: auto; color: var(--text-muted); font-size: .75rem; }
+        .geda-array-details[open] .geda-array-summary::after { content: '−'; }
+        .geda-observation-array { padding: 3px 0 8px; border: 0; }
+        .geda-array-head { display: none; }
+        .geda-panel-notice { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; font-size: .41rem; line-height: 1.45; letter-spacing: .06em; }
+        .geda-panel-notice-sub { color: var(--text-dim); font-size: .39rem; letter-spacing: .02em; }
+        @media (max-width: 640px) {
+            #geda-footer-panel { width: min(360px, calc(100vw - 24px)); padding: 12px 14px 11px; }
+        }
+
     </style>
   <!-- Supabase クライアント -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -6914,20 +6948,21 @@ async function qcardConfirmRestoreBackup() {
             <div class="geda-user-mark" aria-label="Qcard user mark"><img id="geda-user-logo" alt="" /></div>
             <div>
                 <div class="geda-panel-kicker">INSTITUTIONAL ARCHIVE SYSTEM</div>
-                <div class="geda-panel-title">GLOBAL EXISTENTIAL DEEP ARCHIVE</div>
+                <div class="geda-panel-title">GLOBAL EXISTENTIAL DEEP ARCHIVE<span class="geda-trademark">™</span></div>
                 <div class="geda-panel-ja">広域実存深層記憶機構</div>
+                <div class="geda-brand-legal">© 2026 G.E.D.A. / QCARD</div>
             </div>
         </div>
         <div class="geda-attestation-line" aria-label="共有データの署名検証状態">
-            <span class="geda-attestation-label">SHARE ATTESTATION</span>
+            <span class="geda-attestation-label">INTEGRITY STATUS</span>
             <span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">対象なし</span>
         </div>
         <div class="geda-observation" aria-live="polite">
             <div class="geda-observation-label">SYSTEM OBSERVATION / LOCAL TIMESTAMP</div>
             <div class="geda-observation-time" id="geda-observation-time">----/--/-- --:--:--.---</div>
-            <div class="geda-observation-note">SYSTEM CLOCK OBSERVED IN REAL TIME · LOCAL ENVIRONMENT</div>
+            
         </div>
-        <div class="geda-system-line"><span>QCARD / QC-01</span><span>LOCAL INSTANCE</span><span>v3.13.1</span></div>
+        <div class="geda-system-line"><span>QCARD / QC-01</span><span>LOCAL INSTANCE</span><span>BUILD 3.13.1</span></div>
         <section class="geda-trace-policy" aria-label="GEDA trace and verification policy">
             <div class="geda-policy-toolbar">
                 <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
@@ -6963,8 +6998,9 @@ async function qcardConfirmRestoreBackup() {
                     <div><b>RESTRICTED</b><span data-lang="en">Sensitive records accessible only under controlled procedures.</span><span data-lang="ja" hidden>慎重な手続きと権限管理のもとで扱う記録。</span></div>
                 </div>
             </details>
+            <details class="geda-array-details">
+            <summary class="geda-array-summary"><span>OBSERVATION ARRAY</span><span>12 / NODES</span></summary>
             <section class="geda-observation-array" aria-label="Observation array">
-                <div class="geda-array-head"><span>OBSERVATION ARRAY</span><span>12 / NODES</span></div>
                 <div class="geda-node-grid">
                     <button type="button" class="geda-node" data-geda-node="identity" aria-label="identity"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="8.1"/><circle cx="12" cy="12" r="3.1"/><path d="M12 1.9v2.0M12 20.1v2.0"/></g></svg></button>
                     <button type="button" class="geda-node" data-geda-node="device" aria-label="device"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="4.1" y="3.2" width="15.8" height="17.6" rx="2.2"/><path d="M8 7.1h8M8 16.9h8"/><circle cx="12" cy="12" r="1.35"/></g></svg></button>
@@ -6981,13 +7017,12 @@ async function qcardConfirmRestoreBackup() {
                 </div>
                 <div class="geda-node-readout" id="geda-node-readout" aria-live="polite"><span class="geda-readout-mark">◈</span><span id="geda-node-readout-text">SELECT A NODE / 素子を選択</span></div>
             </section>
+            </details>
         </section>
         <div class="geda-panel-notice">
-            SYSTEM PROPERTY OF G.E.D.A.<br>
-            AUTHORIZED USE ONLY.<br>
-            Unauthorized reproduction, modification or redistribution of this software is prohibited.
+            <span>SYSTEM PROPERTY OF G.E.D.A. · AUTHORIZED USE ONLY</span>
+            <span class="geda-panel-notice-sub">Unauthorized reproduction, modification or redistribution is prohibited.</span>
         </div>
-        <div class="geda-panel-copy">© 2026 G.E.D.A. / Qcard. ALL RIGHTS RESERVED.</div>
     </div>
 </div>
 
