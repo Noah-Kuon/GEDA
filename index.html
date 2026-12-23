@@ -3568,6 +3568,10 @@ min-height: 0;
         #mob-stage.mob-animating {
             transition: transform 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
         }
+        /* 端点に存在しない前後カードは、レイアウト幅を保ったまま描画だけ隠す */
+        .mob-slide.mob-slide-empty { visibility: hidden; }
+        /* 端点に存在しない前後カードは、レイアウト幅を保ったまま描画だけ隠す */
+        .mob-slide.mob-slide-empty { visibility: hidden; }
         .mob-slide {
             width: 33.3333%;
             flex-shrink: 0;
@@ -21211,6 +21215,8 @@ function rdSaveRate(v) {
         var contentEl = inner.querySelector('.mob-card-content');
         var sentEl    = inner.querySelector('.mob-card-sentences');
         var d = (dataArr && idx >= 0 && idx < dataArr.length) ? dataArr[idx] : null;
+        // 端点の存在しない前後スライドは幅を維持しつつ、カード外観を描画しない。
+        slide.classList.toggle('mob-slide-empty', !d);
         var isEdit  = (appMode === 'edit');
         var isStudy = (appMode === 'study');
 
@@ -21376,32 +21382,30 @@ function rdSaveRate(v) {
             if (imgBackEl)  imgBackEl.style.display  = 'none';
         }
 
-        // 朗読モード：文節分割
+        // 朗読モード：本文欄には本文だけを表示する。
+        // タイトルはタイトル欄にのみ表示し、「タイトルも読む」がONの場合だけ
+        // 読み上げ側の文節インデックスにタイトル分のオフセットを加える。
         if (sentEl) {
             sentEl.innerHTML = '';
             if (d && appMode === 'reading') {
-                var fullText = (d.title ? d.title + '。' : '') + (d.content || '');
-                var parts = fullText.split(/([。、！？\n]+)/);
-                var sentences = [];
-                for (var i = 0; i < parts.length; i += 2) {
-                    var txt = parts[i] + (parts[i+1] || '');
-                    if (txt.trim()) sentences.push(txt);
-                }
-                if (!sentences.length && fullText.trim()) sentences = [fullText];
-                sentences.forEach(function(s, si) {
+                var bodyText = toPlainText(dispContent || '');
+                var bodySentences = rdSplitSentences(bodyText);
+                var titleOffset = (rdReadTitle && d.title)
+                    ? rdSplitSentences(toPlainText(d.title)).length : 0;
+                bodySentences.forEach(function(sentence, si) {
                     var span = document.createElement('span');
                     span.className = 'mob-sentence';
-                    span.textContent = s;
+                    span.textContent = sentence;
                     span.dataset.idx = si;
                     span.addEventListener('click', function() {
-                        var fromIdx = parseInt(this.dataset.idx, 10);
+                        var fromIdx = titleOffset + parseInt(this.dataset.idx, 10);
                         if (window._mobCurrentEl && typeof window.rdStartFrom === 'function') {
                             window.rdStartFrom(window._mobCurrentEl, fromIdx);
                         }
                     });
                     sentEl.appendChild(span);
                 });
-                if (typeof window._mobSentences !== 'undefined') window._mobSentences = sentences;
+                if (typeof window._mobSentences !== 'undefined') window._mobSentences = bodySentences;
             }
         }
     }
