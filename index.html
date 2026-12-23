@@ -1243,9 +1243,11 @@ gtag('config', 'G-N4YT1WL75G', {
         .drag-handle {
             position: absolute; top: 5px; right: 6px;
             color: var(--border2); font-size: 0.9rem;
-            cursor: grab; user-select: none; z-index: 10; transition: color 0.15s;
+            cursor: grab; user-select: none; -webkit-user-select: none;
+            -webkit-user-drag: element; z-index: 10; transition: color 0.15s;
         }
         .drag-handle:hover { color: var(--accent); }
+        .drag-handle:active { cursor: grabbing; }
 
         /* モバイル用タイトルラベル：PC では常に非表示 */
         .mob-title-label { display: none !important; }
@@ -1340,7 +1342,8 @@ gtag('config', 'G-N4YT1WL75G', {
             cursor: pointer; z-index: 5; opacity: 0;
             transition: all 0.15s;
         }
-        .grid-item:hover .field-clear-btn { opacity: 1; }
+        /* ×はカードのホバーでは出さず、対象フィールドが入力フォーカス中だけ表示 */
+        .field-row:focus-within .field-clear-btn { opacity: 1; }
         .field-clear-btn:hover { background: rgba(226,101,122,0.18); color: var(--danger); border-color: var(--danger); }
         .field-row.title-row { padding-right: 18px; }
         .field-row.title-row .field-clear-btn { top: -2px; }
@@ -5316,6 +5319,68 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){#qs-backdrop{transition:none}}
 </style>
+
+<style id="qcard-pc-card-action-rail-v1">
+/* PC編集操作：カード下端に集約。フィールド消去・画像消去・表裏操作は従来の場所を維持。 */
+@media (min-width: 641px) {
+  body.edit-mode-active .grid-item:hover .card-media-add-btn {
+    display: flex !important;
+    left: 8px; right: 8px; bottom: 8px;
+    width: auto; height: 34px; min-height: 34px;
+    z-index: 31;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 4px;
+    background: rgba(10,14,22,.88);
+    box-shadow: 0 3px 12px rgba(0,0,0,.18);
+  }
+  body.edit-mode-active .grid-item.force-editing .card-media-add-btn,
+  body.edit-mode-active .grid-item.clipboard-paste-active .card-media-add-btn {
+    display: none !important;
+  }
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-edit-hint,
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-img-btn,
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-trash-btn {
+    display: flex; flex: 1 1 0; width: auto; min-width: 0; height: 100%;
+    align-items: center; justify-content: center; gap: 6px;
+    padding: 0 7px; border: 0; border-radius: 0;
+    color: rgba(255,255,255,.88); background: transparent;
+    font: inherit; font-size: .68rem; line-height: 1; white-space: nowrap;
+    cursor: pointer;
+  }
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-img-btn,
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-trash-btn {
+    border-left: 1px solid rgba(255,255,255,.14);
+  }
+  body.edit-mode-active .grid-item .card-media-add-btn button:hover {
+    background: rgba(255,255,255,.10); color: #fff;
+  }
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-trash-btn { color: #f0b4bc; }
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-trash-btn:hover {
+    color: #fff; background: rgba(190,55,75,.42);
+  }
+  /* 画像付きカードはカード全体の削除だけを下端右側に表示。画像単体削除は画像右上に残す。 */
+  body.edit-mode-active .grid-item.has-media .card-media-add-btn {
+    left: auto; right: 8px; width: 42px;
+  }
+  body.edit-mode-active .grid-item.has-media .card-media-add-btn .cmab-edit-hint,
+  body.edit-mode-active .grid-item.has-media .card-media-add-btn .cmab-img-btn { display: none !important; }
+  body.edit-mode-active .grid-item.has-media .card-media-add-btn .cmab-trash-btn {
+    flex: 1 1 100%; width: 100%; border-left: 0;
+  }
+  /* カード全体の旧右上ボタンはPCでは隠し、同じ操作の重複と画像削除との衝突を防ぐ。 */
+  body .qcard-card-trash-action { display: none !important; }
+  body.edit-mode-active .grid-item .card-media-add-btn .label { display: inline; }
+  body.edit-mode-active .grid-item.qcard-action-compact .card-media-add-btn { height: 30px; min-height: 30px; }
+  body.edit-mode-active .grid-item.qcard-action-compact .card-media-add-btn .label { display: none !important; }
+  body.edit-mode-active .grid-item.qcard-action-compact .card-media-add-btn .icon { font-size: .95rem; }
+  body.edit-mode-active .grid-item .card-media-add-btn .cmab-img-btn .icon svg { display: block; width: 16px; height: 16px; }
+  body.edit-mode-active .grid-item.qcard-action-compact:not(.has-media) .card-media-add-btn button { padding: 0 3px; }
+  body.edit-mode-active .grid-item.qcard-action-compact.has-media .card-media-add-btn { width: 32px; }
+  /* 画像単体削除は画像の右上、表裏操作は左上のまま分離する。 */
+  body .grid-item.has-media .card-media-remove { left: auto !important; right: 6px !important; top: 6px !important; }
+}
+</style>
+
 </head>
 <body class="edit-mode-active">
 
@@ -14399,10 +14464,35 @@ function addRow() {
     }
 }
 
+var qcardActionRailResizeObserver = null;
+function qcardObserveActionRailSize(item) {
+    if (!item) return;
+    var applySize = function(width) {
+        item.classList.toggle('qcard-action-compact', width > 0 && width < 220);
+    };
+    applySize(item.getBoundingClientRect().width);
+    if (typeof ResizeObserver !== 'undefined') {
+        if (!qcardActionRailResizeObserver) {
+            qcardActionRailResizeObserver = new ResizeObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    applySizeForObservedItem(entry.target, entry.contentRect.width);
+                });
+            });
+        }
+        qcardActionRailResizeObserver.observe(item);
+    }
+}
+function applySizeForObservedItem(item, width) {
+    if (item && item.classList) item.classList.toggle('qcard-action-compact', width > 0 && width < 220);
+}
+
 function createItem(index, d) {
     var item = document.createElement('div');
     item.className     = 'grid-item';
-    item.draggable     = true;
+    // PC編集時はカード本体のドラッグを止め、本文の文字選択を優先する。
+    // スマホは従来のカードドラッグ挙動を維持する。
+    var qcardDedicatedDragHandle = window.matchMedia && window.matchMedia('(min-width: 641px)').matches;
+    item.draggable     = !qcardDedicatedDragHandle;
     item.dataset.index = index;
 
     //  URI/id はカード単位の永続識別子。DOM要素自体に保持し、
@@ -14424,6 +14514,10 @@ function createItem(index, d) {
     var handle = document.createElement('div');
     handle.className = 'drag-handle';
     handle.innerHTML = '✦';
+    handle.draggable = !!qcardDedicatedDragHandle;
+    handle.setAttribute('role', 'button');
+    handle.setAttribute('aria-label', 'ここをドラッグしてカードを並べ替え');
+    handle.title = 'ドラッグしてカードを並べ替え';
 
     var meta  = document.createElement('div');
     meta.className = 'item-meta';
@@ -14563,6 +14657,7 @@ function createItem(index, d) {
             e.stopPropagation();
             if (!t.value) return;
             t.value = '';
+            t.focus();
             saveCurrentGridDataWithIndicator();
             if (currentQuery) applySearch(currentQuery);
             item.classList.toggle('is-blank-card', !titleInput.value.trim() && !contentTextarea.value.trim());
@@ -14584,6 +14679,7 @@ function createItem(index, d) {
             e.stopPropagation();
             if (!c.value) return;
             c.value = '';
+            c.focus();
             saveCurrentGridDataWithIndicator();
             if (currentQuery) applySearch(currentQuery);
             item.classList.toggle('is-blank-card', !titleInput.value.trim() && !contentTextarea.value.trim());
@@ -14673,13 +14769,33 @@ function createItem(index, d) {
     var mediaEditHint = document.createElement('button');
     mediaEditHint.type = 'button';
     mediaEditHint.className = 'cmab-edit-hint';
-    mediaEditHint.innerHTML = '<span class="icon">＋</span><span class="label">カードを編集</span>';
+    mediaEditHint.title = 'カードを編集';
+    mediaEditHint.setAttribute('aria-label', 'カードを編集');
+    mediaEditHint.innerHTML = '<span class="icon" aria-hidden="true">✎</span><span class="label">カードを編集</span>';
     var mediaImgAddBtn = document.createElement('button');
     mediaImgAddBtn.type = 'button';
     mediaImgAddBtn.className = 'cmab-img-btn';
-    mediaImgAddBtn.innerHTML = '<span class="icon">＋</span><span class="label">画像を追加</span>';
+    mediaImgAddBtn.title = '画像を追加';
+    mediaImgAddBtn.setAttribute('aria-label', '画像を追加');
+    mediaImgAddBtn.innerHTML = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 18 18" focusable="false"><rect x="2.25" y="2.75" width="13.5" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="6.1" cy="6.5" r="1.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.4 13.7 7.4 9.8l2.5 2.35 1.65-1.55 3.05 2.95" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.9 1.1v4.1M12.85 3.15h4.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="label">画像を追加</span>';
     mediaAddBtn.appendChild(mediaEditHint);
     mediaAddBtn.appendChild(mediaImgAddBtn);
+
+    // PC編集時のカード操作は下端の同一レールに集約する。
+    // 既存のゴミ箱ボタンはモバイル用として残し、PC用の同機能ボタンを追加する。
+    var mediaTrashBtn = document.createElement('button');
+    mediaTrashBtn.type = 'button';
+    mediaTrashBtn.className = 'cmab-trash-btn';
+    mediaTrashBtn.title = 'カード全体をゴミ箱へ移動';
+    mediaTrashBtn.setAttribute('aria-label', 'カード全体をゴミ箱へ移動');
+    mediaTrashBtn.innerHTML = '<span class="icon" aria-hidden="true">♲</span><span class="label">ゴミ箱</span>';
+    mediaTrashBtn.draggable = false;
+    mediaTrashBtn.addEventListener('mousedown', function(e){ e.stopPropagation(); });
+    mediaTrashBtn.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        qcardTrashCard(item);
+    });
+    mediaAddBtn.appendChild(mediaTrashBtn);
 
     mediaAddBtn.addEventListener('mousedown', function(e){ e.stopPropagation(); });
     mediaEditHint.addEventListener('mousedown', function(e){ e.stopPropagation(); });
@@ -14766,6 +14882,9 @@ function createItem(index, d) {
     item.appendChild(contentRow);
     item.appendChild(mediaAddBtn);
     item.appendChild(mediaLayer);
+
+    // カード個々の実幅でラベル表示／アイコン表示を切り替える（画面幅には依存させない）。
+    qcardObserveActionRailSize(item);
 
     //  初期表示時のステータススロット反映（非表示状態を含む）
     updateItemStatusSlot(item);
