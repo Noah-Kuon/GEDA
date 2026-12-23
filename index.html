@@ -7640,10 +7640,19 @@ function mediaSaveImageFile(cardId, item, file, slot) {
     var mediaLinkField = (slot === 'back') ? 'mediaIdBack' : 'mediaId';
     var previousMediaId = mediaCardMeta ? (mediaCardMeta[mediaLinkField] || '') : '';
     var linkPersisted = false;
+
+    //  重要：新規の空カード／表示枠では、まだCard ID・URIがactive.dataに
+    // 登録されていないため getCardMeta() がnullになることがある。
+    // その場合でも画像の保存キーをDOMへ必ず記録する。
+    // getCurrentGridData() がこのdatasetを読み取り、カード実体とID/URIを
+    // 生成して保存できる。従来は既存カードだけdatasetへ書き込んでいたため、
+    // 新規カードへドロップした画像がIndexedDBには保存されてもカードと結び付かず、
+    // 共有時に画像参照が欠落する可能性があった。
+    if (slot === 'back') item.dataset.mediaIdBack = cardId;
+    else item.dataset.mediaId = cardId;
+
     if (mediaCardMeta) {
         mediaCardMeta[mediaLinkField] = cardId;
-        if (slot === 'back') item.dataset.mediaIdBack = cardId;
-        else item.dataset.mediaId = cardId;
         var activeForMedia = (typeof getActive === 'function') ? getActive() : null;
         if (activeForMedia) activeForMedia.updatedAt = nowMs();
         if (typeof saveScenarios === 'function') {
@@ -7702,6 +7711,11 @@ function mediaSaveImageFile(cardId, item, file, slot) {
             console.log('[Media] STEP 6 DB Save', result.width + 'x' + result.height + ' ' + result.optimizedSize + ' bytes');
             mediaDebugV11Log('STEP 6', result.width + 'x' + result.height + ' ' + mediaDebugV11FormatBytes(result.optimizedSize));
             if (item.dataset[tokenField] !== saveToken) return;
+            // 新規表示枠は事前のgetCardMeta()で取得できないため、
+            // 保存完了後にDOM→カードデータ同期を行い、画像参照を永続化する。
+            if (!mediaCardMeta && typeof saveCurrentGridData === 'function') {
+                saveCurrentGridData();
+            }
 
             // 登録完了後に初めて最適化済みBlobのObjectURLを生成する。
             if (img) {
