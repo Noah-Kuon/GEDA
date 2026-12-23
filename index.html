@@ -11522,7 +11522,11 @@ window.closeCardReceivePreview=function(){qcardPendingSharedCard=null;var m=docu
 // 共有カードのローカル保存成功後に、作成元共有へQcard保存イベントを記録する。
 // 統計記録に失敗しても、すでに完了したローカル保存は取り消さない。
 async function qcardRecordShareSaveEvent(sharedData) {
-    var shareId = sharedData && (sharedData.uri || sharedData.share_id);
+   var shareId = sharedData && (
+    qcardShareIdFromUri(sharedData.uri) ||
+    sharedData.share_id ||
+    null
+);
     if (!shareId) return;
     try {
         var result = await getSB().rpc('record_share_engagement', {
