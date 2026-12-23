@@ -11842,14 +11842,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
             qcardShareStat(encKey, 'image', deckBackRecord.blob.size, 'qcard-media', deckBackPath);
             var deckBackSigned = await sb.storage.from('qcard-media').createSignedUrl(deckBackPath, SHARE_TTL_SEC);
             if (deckBackSigned.error || !deckBackSigned.data || !deckBackSigned.data.signedUrl) {
-                var deckSignedErr = deckBackSigned && deckBackSigned.error ? deckBackSigned.error : null;
-                var deckSignedDetail = deckSignedErr
-                    ? [deckSignedErr.message || 'unknown error', deckSignedErr.statusCode || deckSignedErr.status || ''].filter(Boolean).join(' / ')
-                    : 'signedUrl が応答に含まれていません';
-                console.error('[Scenario Share] createSignedUrl failed', {
-                    path: deckBackPath, error: deckSignedErr, data: deckBackSigned && deckBackSigned.data
-                });
-                throw new Error('共通裏面画像URL発行失敗: ' + deckSignedDetail);
+                throw new Error('共通裏面画像の共有URLを発行できませんでした');
             }
             shareData.deckBackMediaUrl = deckBackSigned.data.signedUrl;
             mediaCount++; shareData.deckBackMime = deckBackRecord.mimeType || 'image/jpeg';
@@ -11886,15 +11879,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 qcardShareStat(encKey, 'image', mediaRecord.blob.size, 'qcard-media', mPath);
                 var mSigned = await sb.storage.from('qcard-media').createSignedUrl(mPath, SHARE_TTL_SEC);
                 if (mSigned.error || !mSigned.data || !mSigned.data.signedUrl) {
-                    var signedErr = mSigned && mSigned.error ? mSigned.error : null;
-                    var signedDetail = signedErr
-                        ? [signedErr.message || 'unknown error', signedErr.statusCode || signedErr.status || ''].filter(Boolean).join(' / ')
-                        : 'signedUrl が応答に含まれていません';
-                    console.error('[Scenario Share] createSignedUrl failed', {
-                        cardIndex: i + 1, path: mPath,
-                        error: signedErr, data: mSigned && mSigned.data
-                    });
-                    throw new Error('カード ' + (i + 1) + ' の表面画像URL発行失敗: ' + signedDetail);
+                    throw new Error('カード ' + (i + 1) + ' の表面画像の共有URLを発行できませんでした');
                 }
                 card.mediaUrl = mSigned.data.signedUrl;
                 mediaCount++; card.mediaMime = mediaRecord.mimeType || 'image/jpeg';
@@ -11920,15 +11905,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 qcardShareStat(encKey, 'image', mediaRecordBack.blob.size, 'qcard-media', mPathBack);
                 var mSignedBack = await sb.storage.from('qcard-media').createSignedUrl(mPathBack, SHARE_TTL_SEC);
                 if (mSignedBack.error || !mSignedBack.data || !mSignedBack.data.signedUrl) {
-                    var signedBackErr = mSignedBack && mSignedBack.error ? mSignedBack.error : null;
-                    var signedBackDetail = signedBackErr
-                        ? [signedBackErr.message || 'unknown error', signedBackErr.statusCode || signedBackErr.status || ''].filter(Boolean).join(' / ')
-                        : 'signedUrl が応答に含まれていません';
-                    console.error('[Scenario Share] createSignedUrl failed', {
-                        cardIndex: i + 1, path: mPathBack,
-                        error: signedBackErr, data: mSignedBack && mSignedBack.data
-                    });
-                    throw new Error('カード ' + (i + 1) + ' の裏面画像URL発行失敗: ' + signedBackDetail);
+                    throw new Error('カード ' + (i + 1) + ' の裏面画像の共有URLを発行できませんでした');
                 }
                 card.mediaUrlBack = mSignedBack.data.signedUrl;
                 mediaCount++; card.mediaMimeBack = mediaRecordBack.mimeType || 'image/jpeg';
@@ -24785,18 +24762,18 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
     window.renderGedaUserLogo = renderGedaUserLogo;
 
     var gedaNodeInfo = {
-        identity:['IDENTITY / LOCAL REFERENCE','仮名的な参照情報。実在人物の証明ではありません。'],
-        device:['DEVICE / LOCAL ENVIRONMENT','端末内の環境情報。物理端末の本人性を証明しません。'],
+        identity:['IDENTITY / LOCAL REFERENCE','仮名的な識別主体の登録状況。実在人物の証明ではありません。'],
+        device:['DEVICE / LOCAL ENVIRONMENT','端末単位の集計データは現在保持していません。'],
         origin:['ORIGIN / DECLARED SOURCE','起点として自己申告された来歴情報。'],
         lineage:['LINEAGE / DERIVATION','親子関係が記録された派生情報。'],
         integrity:['INTEGRITY / SIGNATURE MATERIAL','署名・ハッシュ情報の記録状況。検証完了とは区別されます。'],
         attestation:['ATTESTATION / ED25519','署名証明 / ED25519'],
         temporal:['TEMPORAL / PUBLICATION HISTORY','公開記録と稼働日数。第三者時刻証明ではありません。'],
-        archive:['ARCHIVE / RETENTION','保存と削除の運用状態。恒久保存を意味しません。'],
-        continuity:['CONTINUITY / LOGO RECOVERY','ロゴ復元機能の利用に関する情報。'],
+        archive:['ARCHIVE / RETENTION','共有アーカイブの保存・削除・期限状態。恒久保存を意味しません。'],
+        continuity:['CONTINUITY / RETURN & LINEAGE','再訪・識別主体・共有系譜の継続記録。'],
         contribution:['CONTRIBUTION / RECORDED EVENTS','公開・保存・来歴の記録イベント数。個人の貢献度ではありません。'],
         resonance:['RESONANCE / VIEW & SAVE ACTIVITY','閲覧・保存イベントの集計。作品間の関係性を示すものではありません。'],
-        authority:['AUTHORITY / ACCESS','権限・アクセス']
+        authority:['AUTHORITY / SIGNATURE STATE','署名・検証・保留の記録状態。']
     };
     function selectGedaNode(key) {
         var panel = document.getElementById('geda-footer-panel');
@@ -24813,7 +24790,17 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         var temporal = summary.temporal || {};
         var observation = summary.observation || {};
         var resonance = summary.resonance || {};
+        var identity = summary.identity || {};
+        var device = summary.device || {};
+        var archive = summary.archive || {};
+        var continuity = summary.continuity || {};
+        var authority = summary.authority || {};
         var values = lang === 'ja' ? {
+            identity: summary.identity ? '識別主体 ' + gedaDisplayNumber(identity.total) + ' · 連携 ' + gedaDisplayNumber(identity.linked) + ' · 匿名 ' + gedaDisplayNumber(identity.anonymous) : '—',
+            device: device.available === false ? '端末単位のデータなし' : '—',
+            archive: summary.archive ? '総数 ' + gedaDisplayNumber(archive.total) + ' · 公開中 ' + gedaDisplayNumber(archive.active) + ' · 削除 ' + gedaDisplayNumber(archive.deleted) + ' · 期限切れ ' + gedaDisplayNumber(archive.expired) : '—',
+            continuity: summary.continuity ? '再訪 ' + gedaDisplayNumber(continuity.returns) + ' · 識別主体 ' + gedaDisplayNumber(continuity.identities) + ' · 系譜 ' + gedaDisplayNumber(continuity.lineage_total) : '—',
+            authority: summary.authority ? '署名 ' + gedaDisplayNumber(authority.signed) + ' · 検証 ' + gedaDisplayNumber(authority.verified) + ' · 保留 ' + gedaDisplayNumber(authority.pending) : '—',
             origin: summary.lineage ? gedaDisplayNumber(lineage.self_declared) + '件・自己申告' : '—',
             lineage: summary.lineage ? '親あり ' + gedaDisplayNumber(lineage.with_parent) + ' / ' + gedaDisplayNumber(lineage.total) : '—',
             integrity: summary.attestation ? gedaDisplayNumber(attestation.with_signature) + '件・署名情報' : '—',
@@ -24822,6 +24809,11 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             contribution: summary.observation ? '保存 ' + gedaDisplayNumber(observation.qcard_save) + ' · 公開 ' + gedaDisplayNumber(observation.share_published) + ' · 来歴 ' + gedaDisplayNumber(observation.lineage_recorded) : '—',
             resonance: summary.resonance ? '閲覧 ' + gedaDisplayNumber(resonance.total_views) + ' · 保存 ' + gedaDisplayNumber(resonance.save_events) : '—'
         } : {
+            identity: summary.identity ? gedaDisplayNumber(identity.total) + ' IDENTITIES · ' + gedaDisplayNumber(identity.linked) + ' LINKED · ' + gedaDisplayNumber(identity.anonymous) + ' ANONYMOUS' : '—',
+            device: device.available === false ? 'NO DEVICE-LEVEL DATA' : '—',
+            archive: summary.archive ? gedaDisplayNumber(archive.total) + ' TOTAL · ' + gedaDisplayNumber(archive.active) + ' ACTIVE · ' + gedaDisplayNumber(archive.deleted) + ' DELETED · ' + gedaDisplayNumber(archive.expired) + ' EXPIRED' : '—',
+            continuity: summary.continuity ? gedaDisplayNumber(continuity.returns) + ' RETURNS · ' + gedaDisplayNumber(continuity.identities) + ' IDENTITIES · ' + gedaDisplayNumber(continuity.lineage_total) + ' LINEAGE' : '—',
+            authority: summary.authority ? gedaDisplayNumber(authority.signed) + ' SIGNED · ' + gedaDisplayNumber(authority.verified) + ' VERIFIED · ' + gedaDisplayNumber(authority.pending) + ' PENDING' : '—',
             origin: summary.lineage ? gedaDisplayNumber(lineage.self_declared) + ' DECLARED' : '—',
             lineage: summary.lineage ? gedaDisplayNumber(lineage.with_parent) + ' / ' + gedaDisplayNumber(lineage.total) : '—',
             integrity: summary.attestation ? gedaDisplayNumber(attestation.with_signature) + ' SIGNATURE DATA' : '—',
@@ -24891,6 +24883,10 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             if (gedaSummaryCache.temporal) observed.push('temporal');
             if (gedaSummaryCache.observation) observed.push('contribution');
             if (gedaSummaryCache.resonance) observed.push('resonance');
+            if (gedaSummaryCache.identity) observed.push('identity');
+            if (gedaSummaryCache.archive) observed.push('archive');
+            if (gedaSummaryCache.continuity) observed.push('continuity');
+            if (gedaSummaryCache.authority) observed.push('authority');
             var nodePanel = document.getElementById('geda-footer-panel');
             if (nodePanel) observed.forEach(function(k){ var n=nodePanel.querySelector('[data-geda-node=\"'+k+'\"]'); if(n)n.setAttribute('data-observed','true'); });
             var activeButton = document.querySelector('#geda-footer-panel [data-geda-lang].is-active');
