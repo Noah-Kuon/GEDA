@@ -1787,38 +1787,62 @@ gtag('config', 'G-N4YT1WL75G', {
  background:color-mix(in srgb,var(--accent) 4%,transparent);
 }
 
-        #overlay-title-clear-inline {
+        /* タイトルと本文は同じ2カラム規則で配置する。
+           入力面は常に同じ幅、消去操作は同じ寸法・同じ間隔に統一。 */
+        #overlay-title-wrap {
+            display: flex;
+            width: 100%; min-width: 0;
+            position: relative;
+            align-items: flex-start;
+            gap: 8px;
+            box-sizing: border-box;
+        }
+        #overlay.edit-mode #overlay-title-wrap { display: flex; }
+        #overlay-title {
+            flex: 1 1 0; min-width: 0; width: 0;
+            box-sizing: border-box;
+            margin-bottom: 14px;
+        }
+        #overlay-title[contenteditable="true"] { padding-right: 0; }
+
+        #overlay-title-clear-inline,
+        .overlay-field-clear {
             display: none;
-            position: absolute; top: 0; right: 0;
-            width: 22px; height: 22px;
-            border-radius: 3px;
+            flex: 0 0 28px;
+            width: 28px; height: 28px;
+            box-sizing: border-box;
+            padding: 0;
             border: 1px solid var(--border);
+            border-radius: 3px;
             background: var(--surface2);
             color: var(--text-dim);
-            font-size: 0.8rem;
+            font: inherit;
+            font-size: 0.82rem;
+            line-height: 1;
             cursor: pointer;
-            align-items: center; justify-content: center;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
         }
-        #overlay-title-clear-inline:hover { background: rgba(226,101,122,0.15); border-color: var(--danger); color: var(--danger); }
-        #overlay.edit-mode #overlay-title-clear-inline { display: flex; }
+        #overlay-title-wrap:focus-within #overlay-title-clear-inline,
+        #overlay-edit-row:focus-within .overlay-field-clear { display: flex; }
+        #overlay-title-clear-inline:hover,
+        .overlay-field-clear:hover {
+            background: rgba(226,101,122,0.15);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
 
         .overlay-field-row {
-            display: none; position: relative; align-items: stretch;
-            gap: 6px; margin-bottom: 8px;
+            display: none; position: relative; align-items: flex-start;
+            gap: 8px; margin-bottom: 8px;
+            width: 100%; min-width: 0; box-sizing: border-box;
         }
         .overlay-field-row-grow { flex: 1; margin-bottom: 8px; }
-        .overlay-field-row #overlay-edit { margin-bottom: 0; }
-        .overlay-field-clear {
-            flex-shrink: 0; border: 1px solid var(--border);
-            background: var(--surface2); color: var(--text-dim);
-            border-radius: 3px; width: 30px; height: 30px; cursor: pointer;
-            font-size: 0.9rem; line-height: 1; transition: all 0.15s;
-            align-self: flex-start;
+        .overlay-field-row #overlay-edit {
+            flex: 1 1 0; min-width: 0; width: 0;
+            margin-bottom: 0;
         }
-        /*  本文の✕ボタンをタイトルと同じ小さいサイズに統一。
-           以前はボックスの高さいっぱいに伸びており、新設した下辺のリサイズハンドルの
-           すぐ隣に大きな✕ボタンが位置してしまい、誤って本文を消去しやすい配置になっていた。 */
-        .overlay-field-clear:hover { background: rgba(226,101,122,0.15); border-color: var(--danger); color: var(--danger); }
 
         #close-btn {
             position: absolute; top: 12px; right: 16px;
@@ -6082,7 +6106,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
             <button id="overlay-media-remove-btn"  onclick="overlayMediaRemove()"  data-i18n="btn_media_remove"  data-i18n-title="btn_media_remove"  title="画像を削除">🗑 削除</button>
         </div>
     </div>
-    <div id="overlay-title-wrap" style="position:relative;">
+    <div id="overlay-title-wrap">
         <div id="overlay-title"></div>
         <button type="button" id="overlay-title-clear-inline" class="title-clear-inline" onclick="overlayClearField('title')" title="タイトルを削除">×</button>
     </div>
