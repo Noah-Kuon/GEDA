@@ -11842,7 +11842,14 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
             qcardShareStat(encKey, 'image', deckBackRecord.blob.size, 'qcard-media', deckBackPath);
             var deckBackSigned = await sb.storage.from('qcard-media').createSignedUrl(deckBackPath, SHARE_TTL_SEC);
             if (deckBackSigned.error || !deckBackSigned.data || !deckBackSigned.data.signedUrl) {
-                throw new Error('共通裏面画像の共有URLを発行できませんでした');
+                var deckSignedErr = deckBackSigned && deckBackSigned.error ? deckBackSigned.error : null;
+                var deckSignedDetail = deckSignedErr
+                    ? [deckSignedErr.message || 'unknown error', deckSignedErr.statusCode || deckSignedErr.status || ''].filter(Boolean).join(' / ')
+                    : 'signedUrl が応答に含まれていません';
+                console.error('[Scenario Share] createSignedUrl failed', {
+                    path: deckBackPath, error: deckSignedErr, data: deckBackSigned && deckBackSigned.data
+                });
+                throw new Error('共通裏面画像URL発行失敗: ' + deckSignedDetail);
             }
             shareData.deckBackMediaUrl = deckBackSigned.data.signedUrl;
             mediaCount++; shareData.deckBackMime = deckBackRecord.mimeType || 'image/jpeg';
@@ -11879,7 +11886,15 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 qcardShareStat(encKey, 'image', mediaRecord.blob.size, 'qcard-media', mPath);
                 var mSigned = await sb.storage.from('qcard-media').createSignedUrl(mPath, SHARE_TTL_SEC);
                 if (mSigned.error || !mSigned.data || !mSigned.data.signedUrl) {
-                    throw new Error('カード ' + (i + 1) + ' の表面画像の共有URLを発行できませんでした');
+                    var signedErr = mSigned && mSigned.error ? mSigned.error : null;
+                    var signedDetail = signedErr
+                        ? [signedErr.message || 'unknown error', signedErr.statusCode || signedErr.status || ''].filter(Boolean).join(' / ')
+                        : 'signedUrl が応答に含まれていません';
+                    console.error('[Scenario Share] createSignedUrl failed', {
+                        cardIndex: i + 1, path: mPath,
+                        error: signedErr, data: mSigned && mSigned.data
+                    });
+                    throw new Error('カード ' + (i + 1) + ' の表面画像URL発行失敗: ' + signedDetail);
                 }
                 card.mediaUrl = mSigned.data.signedUrl;
                 mediaCount++; card.mediaMime = mediaRecord.mimeType || 'image/jpeg';
@@ -11905,7 +11920,15 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
                 qcardShareStat(encKey, 'image', mediaRecordBack.blob.size, 'qcard-media', mPathBack);
                 var mSignedBack = await sb.storage.from('qcard-media').createSignedUrl(mPathBack, SHARE_TTL_SEC);
                 if (mSignedBack.error || !mSignedBack.data || !mSignedBack.data.signedUrl) {
-                    throw new Error('カード ' + (i + 1) + ' の裏面画像の共有URLを発行できませんでした');
+                    var signedBackErr = mSignedBack && mSignedBack.error ? mSignedBack.error : null;
+                    var signedBackDetail = signedBackErr
+                        ? [signedBackErr.message || 'unknown error', signedBackErr.statusCode || signedBackErr.status || ''].filter(Boolean).join(' / ')
+                        : 'signedUrl が応答に含まれていません';
+                    console.error('[Scenario Share] createSignedUrl failed', {
+                        cardIndex: i + 1, path: mPathBack,
+                        error: signedBackErr, data: mSignedBack && mSignedBack.data
+                    });
+                    throw new Error('カード ' + (i + 1) + ' の裏面画像URL発行失敗: ' + signedBackDetail);
                 }
                 card.mediaUrlBack = mSignedBack.data.signedUrl;
                 mediaCount++; card.mediaMimeBack = mediaRecordBack.mimeType || 'image/jpeg';
