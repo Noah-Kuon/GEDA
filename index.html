@@ -17124,6 +17124,197 @@ function confirmSortCardsFromHeader() {
 
 
 
+// ===== AI CARD STUDIO / Qcard Interchange Adapter v1.0 =====
+// 中間形式からQcard内部カード形式へ変換する独立アダプター。
+// ID・URI・作成日時・学習状態はAI側から受け取らず、Qcard側で新規発行する。
+function qcardAdaptInterchangeToScenario(interchange) {
+    var errors = [];
+    function cleanText(value, maxLength) {
+        if (typeof value !== 'string') return '';
+        var text = value.trim();
+        return maxLength ? text.slice(0, maxLength) : text;
+    }
+    function isPlainObject(value) {
+        return !!value && typeof value === 'object' && !Array.isArray(value) &&
+            (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+    }
+    function normalizeTags(value, cardIndex) {
+        if (value == null) return [];
+        if (!Array.isArray(value)) {
+            errors.push('カード ' + (cardIndex + 1) + ': tags は配列で指定してください。');
+            return [];
+        }
+        var seen = Object.create(null);
+        return value.slice(0, 50).map(function(tag) {
+            return cleanText(tag, 40);
+        }).filter(function(tag) {
+            var key = tag.toLocaleLowerCase();
+            if (!tag || seen[key]) return false;
+            seen[key] = true;
+            return true;
+        });
+    }
+    function normalizeSourceRefs(value, cardIndex) {
+        if (value == null) return undefined;
+        if (!Array.isArray(value)) {
+            errors.push('カード ' + (cardIndex + 1) + ': sourceRefs は配列で指定してください。');
+            return undefined;
+        }
+        if (value.length > 100) {
+            errors.push('カード ' + (cardIndex + 1) + ': sourceRefs は1カードにつき100件以内にしてください。');
+            return undefined;
+        }
+        var refs = [];
+        value.forEach(function(ref, refIndex) {
+            if (!isPlainObject(ref)) {
+                errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': オブジェクト形式ではありません。');
+                return;
+            }
+            var documentName = cleanText(ref.document, 300);
+            if (!documentName) {
+                errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': document が必要です。');
+                return;
+            }
+            var item = { document: documentName };
+            var section = cleanText(ref.section, 300);
+            var excerpt = cleanText(ref.excerpt, 2000);
+            if (section) item.section = section;
+            if (excerpt) item.excerpt = excerpt;
+            if (ref.page != null && ref.page !== '') {
+                var page = Number(ref.page);
+                if (!Number.isInteger(page) || page < 1) {
+                    errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': page は1以上の整数にしてください。');
+                    return;
+                }
+                item.page = page;
+            }
+            if (ref.line != null && ref.line !== '') {
+                var line = Number(ref.line);
+                if (!Number.isInteger(line) || line < 1) {
+                    errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': line は1以上の整数にしてください。');
+                    return;
+                }
+                item.line = line;
+            }
+            refs.push(item);
+        });
+        return refs;
+    }
+    function normalizeGeneration(value, cardIndex) {
+        if (value == null) return undefined;
+        if (!isPlainObject(value)) {
+            errors.push('カード ' + (cardIndex + 1) + ': generation はオブジェクト形式で指定してください。');
+            return undefined;
+        }
+        var method = cleanText(value.method, 30);
+        if (method !== 'ai') {
+            errors.push('カード ' + (cardIndex + 1) + ': generation.method は ai を指定してください。');
+            return undefined;
+        }
+        var generation = {
+            method: 'ai',
+            provider: cleanText(value.provider, 120),
+            model: cleanText(value.model, 300),
+            modelRevision: cleanText(value.modelRevision, 200),
+            modelLicense: cleanText(value.modelLicense, 200),
+            generatedAt: cleanText(value.generatedAt, 50)
+        };
+        if (generation.generatedAt && !Number.isFinite(Date.parse(generation.generatedAt))) {
+            errors.push('カード ' + (cardIndex + 1) + ': generation.generatedAt が日時形式ではありません。');
+            return undefined;
+        }
+        if (value.parameters != null) {
+            if (!isPlainObject(value.parameters)) {
+                errors.push('カード ' + (cardIndex + 1) + ': generation.parameters はオブジェクト形式で指定してください。');
+                return undefined;
+            }
+            try {
+                var parametersJson = JSON.stringify(value.parameters);
+                if (parametersJson.length > 10000) {
+                    errors.push('カード ' + (cardIndex + 1) + ': generation.parameters は10KB以内にしてください。');
+                    return undefined;
+                }
+                generation.parameters = JSON.parse(parametersJson);
+            } catch (e) {
+                errors.push('カード ' + (cardIndex + 1) + ': generation.parameters をJSON化できません。');
+                return undefined;
+            }
+        }
+        // 不明なモデル情報は空欄のまま保持し、AIに自己申告させない。
+        return generation;
+    }
+
+    if (!isPlainObject(interchange)) {
+        return { ok: false, errors: ['入力データがオブジェクト形式ではありません。'] };
+    }
+    if (!Array.isArray(interchange.cards) || !interchange.cards.length) {
+        return { ok: false, errors: ['cards に1件以上のカードが必要です。'] };
+    }
+    if (interchange.cards.length > 1000) {
+        return { ok: false, errors: ['一度に変換できるカードは1,000件までです。'] };
+    }
+
+    var prepared = [];
+    interchange.cards.forEach(function(sourceCard, index) {
+        if (!isPlainObject(sourceCard)) {
+            errors.push('カード ' + (index + 1) + ': オブジェクト形式ではありません。');
+            return;
+        }
+        var title = cleanText(sourceCard.title, 500);
+        var content = cleanText(sourceCard.content, 100000);
+        if (!title) errors.push('カード ' + (index + 1) + ': title が空です。');
+        if (!content) errors.push('カード ' + (index + 1) + ': content が空です。');
+
+        var sourceUrl = cleanText(sourceCard.sourceUrl, 2000);
+        if (sourceUrl) {
+            try {
+                var parsedUrl = new URL(sourceUrl);
+                if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') throw new Error('scheme');
+                sourceUrl = parsedUrl.href;
+            } catch (e) {
+                errors.push('カード ' + (index + 1) + ': sourceUrl はHTTPまたはHTTPSのURLにしてください。');
+            }
+        }
+        var tags = normalizeTags(sourceCard.tags, index);
+        var generation = normalizeGeneration(sourceCard.generation, index);
+        var sourceRefs = normalizeSourceRefs(sourceCard.sourceRefs, index);
+        prepared.push({
+            title: title,
+            content: content,
+            tags: tags,
+            source: cleanText(sourceCard.source, 1000),
+            sourceUrl: sourceUrl,
+            note: cleanText(sourceCard.note, 20000),
+            generation: generation,
+            sourceRefs: sourceRefs
+        });
+    });
+
+    // 1件でも不正があれば全件中止。部分的な取り込みは行わない。
+    if (errors.length) return { ok: false, errors: errors };
+
+    var scenarioTitle = cleanText(interchange.title || (interchange.scenario && interchange.scenario.title), 200) || 'AI CARD STUDIO';
+    var scenario = newScenarioMeta(scenarioTitle);
+    scenario.title = scenarioTitle;
+    scenario.description = cleanText(interchange.description || (interchange.scenario && interchange.scenario.description), 2000);
+    scenario.data = prepared.map(function(item) {
+        var card = newCardMeta(item.title, item.content);
+        card.tags = item.tags;
+        card.source = item.source;
+        card.sourceUrl = item.sourceUrl;
+        card.note = item.note;
+        card.hidden = false;
+        card.studyStatus = '';
+        card.studyCount = 0;
+        card.links = [];
+        if (item.generation) card.generation = item.generation;
+        if (item.sourceRefs) card.sourceRefs = item.sourceRefs;
+        return card;
+    });
+    scenario.updatedAt = nowMs();
+    return { ok: true, scenario: scenario, importedCount: scenario.data.length };
+}
+
 // ===== QCF v1.0 エクスポート =====
 
 // SHA-256ハッシュ（cards配列対象）
@@ -17211,7 +17402,7 @@ async function buildQCFv2(s) {
         var backPkgId  = await packageImage(card.mediaIdBack);
         var audioInfo  = await packageAudio(card);
 
-        cards.push({
+        var exportCard = {
             id:           card.id           || cardUid(),
             uri:          card.uri          || cardUri(),
             title:        card.title        || '',
@@ -17231,7 +17422,13 @@ async function buildQCFv2(s) {
             links:        Array.isArray(card.links) ? card.links : [],
             media: { front: frontPkgId || null, back: backPkgId || null },
             audio: audioInfo
-        });
+        };
+        // 拡張メタデータは存在するカードだけに追加し、旧カードのJSON構造とハッシュを維持する。
+        if (card.generation && typeof card.generation === 'object' && !Array.isArray(card.generation)) {
+            exportCard.generation = card.generation;
+        }
+        if (Array.isArray(card.sourceRefs)) exportCard.sourceRefs = card.sourceRefs;
+        cards.push(exportCard);
     }
 
     var hash = await qcfHash(cards);
@@ -18409,7 +18606,7 @@ async function qcfV2ToScenario(json, zip) {
         var backId  = card.media ? await restoreImage(card.media.back)  : null;
         var audio   = await restoreAudio(card.audio);
 
-        cards.push({
+        var importedCard = {
             id:           card.id           || cardUid(),
             uri:          card.uri          || cardUri(),
             title:        card.title        || '',
@@ -18431,7 +18628,13 @@ async function qcfV2ToScenario(json, zip) {
             mediaIdBack:  backId  || undefined,
             audioSource:  audio.audioSource,
             itvId:        audio.itvId || undefined
-        });
+        };
+        // AI生成情報・出典参照はカード単位で保持する。旧QCFには空項目を補わない。
+        if (card.generation && typeof card.generation === 'object' && !Array.isArray(card.generation)) {
+            importedCard.generation = card.generation;
+        }
+        if (Array.isArray(card.sourceRefs)) importedCard.sourceRefs = card.sourceRefs;
+        cards.push(importedCard);
     }
 
     return {
@@ -18463,7 +18666,7 @@ async function qcfV2ToScenario(json, zip) {
 function qcfToScenario(qcf) {
     var now = nowMs();
     var cards = (qcf.cards || []).map(function(card) {
-        return {
+        var restoredCard = {
             id:           card.id           || cardUid(),
             uri:          card.uri          || cardUri(), // 永続URI: 存在すれば必ず保持
             title:        card.title        || '',
@@ -18488,6 +18691,12 @@ function qcfToScenario(qcf) {
             mediaUrlBack: card.mediaUrlBack || null,  // 画像CDN URL（裏・表裏カード機能）
             audioUrl:     card.audioUrl     || null   // 音声CDN URL
         };
+        // 追加メタデータは元データに存在する場合のみ復元し、旧QCFのハッシュ互換性を保つ。
+        if (card.generation && typeof card.generation === 'object' && !Array.isArray(card.generation)) {
+            restoredCard.generation = card.generation;
+        }
+        if (Array.isArray(card.sourceRefs)) restoredCard.sourceRefs = card.sourceRefs;
+        return restoredCard;
     });
     return {
         id:            scnUid(),
