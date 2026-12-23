@@ -24528,11 +24528,11 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         lineage:['LINEAGE / DERIVATION','親子関係が記録された派生情報。'],
         integrity:['INTEGRITY / SIGNATURE MATERIAL','署名・ハッシュ情報の記録状況。検証完了とは区別されます。'],
         attestation:['ATTESTATION / ED25519','署名証明 / ED25519'],
-        temporal:['TEMPORAL / RECORDED TIME','記録された時刻。第三者時刻証明ではありません。'],
+        temporal:['TEMPORAL / PUBLICATION HISTORY','公開記録と稼働日数。第三者時刻証明ではありません。'],
         archive:['ARCHIVE / RETENTION','保存と削除の運用状態。恒久保存を意味しません。'],
         continuity:['CONTINUITY / LOGO RECOVERY','ロゴ復元機能の利用に関する情報。'],
-        contribution:['CONTRIBUTION / PARTICIPATION','参加・寄与'],
-        resonance:['RESONANCE / RELATION','作品間の関係'],
+        contribution:['CONTRIBUTION / RECORDED EVENTS','公開・保存・来歴の記録イベント数。個人の貢献度ではありません。'],
+        resonance:['RESONANCE / VIEW & SAVE ACTIVITY','閲覧・保存イベントの集計。作品間の関係性を示すものではありません。'],
         authority:['AUTHORITY / ACCESS','権限・アクセス']
     };
     function selectGedaNode(key) {
@@ -24547,16 +24547,25 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         var summary = gedaSummaryCache || {};
         var lineage = summary.lineage || {};
         var attestation = summary.attestation || {};
+        var temporal = summary.temporal || {};
+        var observation = summary.observation || {};
+        var resonance = summary.resonance || {};
         var values = lang === 'ja' ? {
             origin: summary.lineage ? gedaDisplayNumber(lineage.self_declared) + '件・自己申告' : '—',
             lineage: summary.lineage ? '親あり ' + gedaDisplayNumber(lineage.with_parent) + ' / ' + gedaDisplayNumber(lineage.total) : '—',
             integrity: summary.attestation ? gedaDisplayNumber(attestation.with_signature) + '件・署名情報' : '—',
-            attestation: summary.attestation ? '署名済 ' + gedaDisplayNumber(attestation.signed) + ' · 保留 ' + gedaDisplayNumber(attestation.pending) : '—'
+            attestation: summary.attestation ? '署名済 ' + gedaDisplayNumber(attestation.signed) + ' · 保留 ' + gedaDisplayNumber(attestation.pending) : '—',
+            temporal: summary.temporal ? '公開 ' + gedaDisplayNumber(temporal.publication_events) + ' · 稼働 ' + gedaDisplayNumber(temporal.active_publication_days) + '日' : '—',
+            contribution: summary.observation ? '保存 ' + gedaDisplayNumber(observation.qcard_save) + ' · 公開 ' + gedaDisplayNumber(observation.share_published) + ' · 来歴 ' + gedaDisplayNumber(observation.lineage_recorded) : '—',
+            resonance: summary.resonance ? '閲覧 ' + gedaDisplayNumber(resonance.total_views) + ' · 保存 ' + gedaDisplayNumber(resonance.save_events) : '—'
         } : {
             origin: summary.lineage ? gedaDisplayNumber(lineage.self_declared) + ' DECLARED' : '—',
             lineage: summary.lineage ? gedaDisplayNumber(lineage.with_parent) + ' / ' + gedaDisplayNumber(lineage.total) : '—',
             integrity: summary.attestation ? gedaDisplayNumber(attestation.with_signature) + ' SIGNATURE DATA' : '—',
-            attestation: summary.attestation ? gedaDisplayNumber(attestation.signed) + ' SIGNED · ' + gedaDisplayNumber(attestation.pending) + ' PENDING' : '—'
+            attestation: summary.attestation ? gedaDisplayNumber(attestation.signed) + ' SIGNED · ' + gedaDisplayNumber(attestation.pending) + ' PENDING' : '—',
+            temporal: summary.temporal ? gedaDisplayNumber(temporal.publication_events) + ' EVENTS · ' + gedaDisplayNumber(temporal.active_publication_days) + ' ACTIVE DAYS' : '—',
+            contribution: summary.observation ? gedaDisplayNumber(observation.qcard_save) + ' SAVES · ' + gedaDisplayNumber(observation.share_published) + ' SHARES · ' + gedaDisplayNumber(observation.lineage_recorded) + ' LINEAGE' : '—',
+            resonance: summary.resonance ? gedaDisplayNumber(resonance.total_views) + ' VIEWS · ' + gedaDisplayNumber(resonance.save_events) + ' SAVES' : '—'
         };
         var metric = values[key] && values[key] !== '—' ? '  /  ' + values[key] : '';
         if (out) out.textContent = (lang === 'ja' ? info[1] : info[0]) + metric;
@@ -24613,7 +24622,12 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             if (result.error) throw result.error;
             if (!result.data || typeof result.data !== 'object') throw new Error('GEDA summary response is empty');
             gedaSummaryCache = result.data;
-            var observed = ['origin','lineage','integrity','attestation'];
+            var observed = [];
+            if (gedaSummaryCache.lineage) observed.push('origin','lineage');
+            if (gedaSummaryCache.attestation) observed.push('integrity','attestation');
+            if (gedaSummaryCache.temporal) observed.push('temporal');
+            if (gedaSummaryCache.observation) observed.push('contribution');
+            if (gedaSummaryCache.resonance) observed.push('resonance');
             var nodePanel = document.getElementById('geda-footer-panel');
             if (nodePanel) observed.forEach(function(k){ var n=nodePanel.querySelector('[data-geda-node=\"'+k+'\"]'); if(n)n.setAttribute('data-observed','true'); });
             var activeButton = document.querySelector('#geda-footer-panel [data-geda-lang].is-active');
@@ -24644,6 +24658,7 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         renderGedaSummary(lang);
+        if (gedaActiveNodeKey) selectGedaNode(gedaActiveNodeKey);
     }
 
     document.addEventListener('click', function(e) {
