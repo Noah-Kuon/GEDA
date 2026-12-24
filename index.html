@@ -4275,6 +4275,17 @@ min-height: 0;
         color: #8b7ff0;
         font-weight: 700;
     }
+    #rd-rate-popover { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 190px; gap: 5px; }
+    #rd-rate-popover.open { display: grid; }
+    #rd-rate-popover .rd-rate-btn { min-height: 34px; padding: 7px 4px; text-align: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    #rd-rate-popover .rd-rate-btn.combo-armed,
+    #rd-rate-popover .rd-rate-btn.combo-partner { background: rgba(139,127,240,0.20); border-color: #8b7ff0; color: #8b7ff0; font-weight: 700; }
+    #rd-rate-popover .rd-rate-btn.combo-armed { box-shadow: inset 0 0 0 1px #8b7ff0; }
+    #rd-rate-combo-hint { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.62rem; line-height: 1.45; padding: 3px 2px 1px; text-align: center; }
+    #rd-rate-combo-hint.active { color: #8b7ff0; }
+    .qs-playback-rate-help { padding: 9px 12px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-muted); font-size: 0.76rem; line-height: 1.6; }
+    .qs-playback-rate-help summary { cursor: pointer; color: var(--text); }
+    .qs-playback-rate-help p { margin: 7px 0 0; }
     /* 朗読モード時はカード単体読み上げUIを非表示 */
     body.reading-mode #mob-speech-area { display: none !important; }
 
@@ -5934,12 +5945,13 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
     <!-- 閲覧・朗読・録音共通 -->
     <div id="mob-speech-area">
         <button id="mob-speech-btn" onclick="mobSpeechToggle()" data-i18n="mob_speech_btn">▶ このカードを読む</button>
-        <select id="mob-speech-rate" onchange="mobSpeechRateChange(this.value)">
-            <option value="0.7">0.7x</option>
-            <option value="1.0" selected>1.0x</option>
-            <option value="1.3">1.3x</option>
-            <option value="1.6">1.6x</option>
-            <option value="2.0">2.0x</option>
+        <select id="mob-speech-rate" onchange="mobSpeechRateChange(this.value)" title="再生速度">
+            <option value="0.75">0.75×</option>
+            <option value="1.0">1.0×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2.0">2.0×</option>
+            <option value="3.0">3.0×</option>
         </select>
     </div>
     <!-- 録音モード：録音履歴 -->
@@ -6004,15 +6016,13 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
         <button id="rd-rate-trigger" onclick="rdToggleRatePopover(event)" title="読み上げ速度">
             <span id="rd-rate-current">1.0x</span> ⏷
         </button>
-        <div id="rd-rate-popover">
-            <button class="rd-rate-btn" data-rate="0.7"  onclick="rdSetRate(this)">0.7x</button>
-            <button class="rd-rate-btn" data-rate="1.0"  onclick="rdSetRate(this)" data-default>1.0x</button>
-            <button class="rd-rate-btn" data-rate="1.5"  onclick="rdSetRate(this)">1.5x</button>
-            <button class="rd-rate-btn" data-rate="2.0"  onclick="rdSetRate(this)">2.0x</button>
-            <button class="rd-rate-btn" data-rate="2.5"  onclick="rdSetRate(this)">2.5x</button>
-            <button class="rd-rate-btn" data-rate="3.0"  onclick="rdSetRate(this)">3.0x</button>
-            <button class="rd-rate-btn" data-rate="4.0"  onclick="rdSetRate(this)">4.0x</button>
-            <button class="rd-rate-btn" data-rate="5.0"  onclick="rdSetRate(this)">5.0x</button>
+        <div id="rd-rate-popover" aria-label="再生速度">
+            <button type="button" class="rd-rate-btn" data-rate="0.75" onclick="rdSetRate(this)">0.75×</button>
+            <button type="button" class="rd-rate-btn" data-rate="1.0" onclick="rdSetRate(this)" data-default>1.0×</button>
+            <button type="button" class="rd-rate-btn" data-rate="1.25" onclick="rdSetRate(this)">1.25×</button>
+            <button type="button" class="rd-rate-btn" data-rate="1.5" onclick="rdSetRate(this)">1.5×</button>
+            <button type="button" class="rd-rate-btn" data-rate="2.0" onclick="rdSetRate(this)">2.0×</button>
+            <button type="button" class="rd-rate-btn" data-rate="3.0" onclick="rdSetRate(this)">3.0×</button>
         </div>
     </div>
     <span id="rd-hint" data-i18n="rd_hint">カードをクリック → そこから連続再生</span>
@@ -6131,16 +6141,13 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
         <button class="speech-btn" id="speech-stop-btn"  onclick="speechStop()"  title="停止" disabled>■</button>
         <button class="speech-btn" id="speech-clicklock-btn" onclick="toggleSpeechClickMode()" title="本文クリックでの朗読開始のON/OFF">🔒</button>
         <div id="speech-status"></div>
-        <select id="speech-rate" onchange="speechUpdateRate()" title="読み上げ速度">
-            <option value="0.6">0.6x</option>
-            <option value="0.8">0.8x</option>
-            <option value="1.0" selected>1.0x</option>
-            <option value="1.2">1.2x</option>
-            <option value="1.5">1.5x</option>
-            <option value="1.8">1.8x</option>
-            <option value="2.0">2.0x</option>
-            <option value="2.5">2.5x</option>
-            <option value="3.0">3.0x</option>
+        <select id="speech-rate" onchange="speechUpdateRate()" title="再生速度">
+            <option value="0.75">0.75×</option>
+            <option value="1.0">1.0×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2.0">2.0×</option>
+            <option value="3.0">3.0×</option>
         </select>
     </div>
     <!-- 録音モード：録音ステータスバー -->
@@ -8619,7 +8626,7 @@ const I18N = {
         qs_title: '設定', qs_close: '設定を閉じる', qs_back: 'カテゴリー一覧へ戻る', qs_nav: '設定カテゴリー', qs_open: '設定を開く',
         qs_cat_display: '表示・レイアウト', qs_cat_learning: '学習・操作', qs_cat_app: 'アプリ設定', qs_cat_support: 'データ管理・ヘルプ',
         qs_desc_display: '文字・幅・高さ・比率・画像・共通裏面', qs_desc_learning: '出題方向・タイマー・学習操作', qs_desc_app: 'テーマ・ロゴ・言語', qs_desc_support: 'データ管理・ゴミ箱・ヘルプ',
-        qs_row_grid: '行 × 列', qs_row_hide: '非表示カード', qs_row_media: '画像表示', qs_row_timer: 'タイマー', qs_row_theme: 'テーマ', qs_row_lang: '言語',
+        qs_row_grid: '行 × 列', qs_row_hide: '非表示カード', qs_row_media: '画像表示', qs_row_timer: 'タイマー', qs_row_playback_rate: '音声再生速度', qs_row_theme: 'テーマ', qs_row_lang: '言語',
         label_rows:         '行',
         label_cols:         '列',
         label_font:         '文字',
@@ -8855,7 +8862,7 @@ const I18N = {
         qs_title: 'Settings', qs_close: 'Close settings', qs_back: 'Back to categories', qs_nav: 'Setting categories', qs_open: 'Open settings',
         qs_cat_display: 'Display & layout', qs_cat_learning: 'Study & controls', qs_cat_app: 'App settings', qs_cat_support: 'Data & help',
         qs_desc_display: 'Text, size, ratio, images, shared card back', qs_desc_learning: 'Quiz direction, timer, study tools', qs_desc_app: 'Theme, logo, language', qs_desc_support: 'Data, trash, help',
-        qs_row_grid: 'Rows × columns', qs_row_hide: 'Hidden cards', qs_row_media: 'Images', qs_row_timer: 'Timer', qs_row_theme: 'Theme', qs_row_lang: 'Language',
+        qs_row_grid: 'Rows × columns', qs_row_hide: 'Hidden cards', qs_row_media: 'Images', qs_row_timer: 'Timer', qs_row_playback_rate: 'Playback speed', qs_row_theme: 'Theme', qs_row_lang: 'Language',
         label_rows:         'Rows',
         label_cols:         'Cols',
         label_font:         'Font',
@@ -15964,10 +15971,45 @@ var qcardActiveAudioSource = null;
 var qcardActiveAudioObjectUrl = null;
 
 function qcardGetRate() {
-    var el = document.getElementById('speech-rate');
-    var v = el ? parseFloat(el.value) : 1.0;
+    var v = parseFloat(localStorage.getItem('qcard_playback_rate'));
+    if (!isFinite(v)) v = parseFloat(localStorage.getItem('rd_rate'));
+    if (!isFinite(v) || v <= 0) v = 1.0;
+    return Math.max(0.75, Math.min(6.0, v));
+}
+function qcardSaveRate(value) {
+    if (typeof rdRateLastCombo !== 'undefined') rdRateLastCombo = null;
+    var v = parseFloat(value);
     if (!isFinite(v)) v = 1.0;
-    return Math.max(0.6, Math.min(3.0, v));
+    v = Math.max(0.75, Math.min(6.0, v));
+    localStorage.setItem('qcard_playback_rate', String(v));
+    // 旧バージョンとの互換性を保つ
+    localStorage.setItem('rd_rate', String(v));
+    speechRate = v;
+    rdRate = v;
+    [document.getElementById('speech-rate'), document.getElementById('mob-speech-rate'), document.getElementById('qcard-settings-playback-rate')].forEach(function(sel) {
+        if (!sel) return;
+        var value = String(v);
+        // 以前の組み合わせ倍率の候補を整理し、今回の値だけを残す。
+        Array.from(sel.options).forEach(function(o){ if (o.dataset.generatedRate === '1' && o.value !== value) o.remove(); });
+        var option = Array.from(sel.options).find(function(o){ return o.value === value; });
+        // 組み合わせで生まれた倍率も各セレクトに表示し、空欄にしない。
+        if (!option) {
+            option = document.createElement('option');
+            option.value = value;
+            option.textContent = value + '×';
+            option.dataset.generatedRate = '1';
+            sel.appendChild(option);
+        }
+        sel.value = value;
+    });
+    if (typeof rdSyncRateUI === 'function') rdSyncRateUI();
+    if (qcardActiveAudio) qcardActiveAudio.playbackRate = v;
+    // HTMLAudioElementは再生中に即時変更。音声合成は現在位置から新倍率で再開する。
+    if (speechState === 'playing' || speechState === 'paused') speechRestartAtCurrentRate();
+    if (typeof mobSpeechRestartAtCurrentRate === 'function') mobSpeechRestartAtCurrentRate();
+    if (typeof rdRestartAtCurrentRate === 'function') rdRestartAtCurrentRate();
+    if (typeof window.studyApplyPlaybackRate === 'function') window.studyApplyPlaybackRate(v);
+    return v;
 }
 
 function qcardSetAudioButtons(state) {
@@ -20128,7 +20170,11 @@ function exitEditMode() {
 var speechUtterance = null;
 var speechState     = 'stopped';
 var speechText      = '';
-var speechRate      = 1.0;
+var speechCharIndex = 0;
+var speechRate      = qcardGetRate();
+var mobSpeechUtterance = null;
+var mobSpeechText = '';
+var mobSpeechCharIndex = 0;
 var speechClickLocked = localStorage.getItem('kp_speech_clicklock') !== 'off'; // デフォルトON（誤発話防止）
 
 function applySpeechClickLockUI() {
@@ -20334,24 +20380,39 @@ function speechUpdateUI() {
     }
 }
 
-function speechSpeak(text) {
+function speechSpeak(text, startOffset) {
     if (!text.trim()) return;
     speechStop();
     speechText = text;
-    speechUtterance          = new SpeechSynthesisUtterance(speechText);
-    speechUtterance.lang     = 'ja-JP';
-    speechUtterance.rate     = speechRate;
-    speechUtterance.pitch    = 1.0;
-    speechUtterance.onstart  = function() { speechState = 'playing';  speechUpdateUI(); };
-    speechUtterance.onend    = function() {
-        speechState = 'stopped';  speechUpdateUI(); clearSpeechHighlight();
-        //  録音モード：読み上げ終了後に自動録音開始
+    speechCharIndex = Math.max(0, Math.min(text.length, startOffset || 0));
+    var segment = text.slice(speechCharIndex);
+    speechUtterance = new SpeechSynthesisUtterance(segment);
+    speechUtterance.lang = 'ja-JP';
+    speechUtterance.rate = speechRate;
+    speechUtterance.pitch = 1.0;
+    speechUtterance.onboundary = function(e) {
+        if (typeof e.charIndex === 'number') speechCharIndex = Math.min(speechText.length, (startOffset || 0) + e.charIndex);
+    };
+    speechUtterance.onstart = function() { speechState = 'playing'; speechUpdateUI(); };
+    speechUtterance.onend = function() {
+        speechState = 'stopped'; speechCharIndex = speechText.length; speechUpdateUI(); clearSpeechHighlight();
         if (appMode === 'interview' && editCardItem) { itvStartRecording(); }
     };
-    speechUtterance.onerror  = function() { speechState = 'stopped';  speechUpdateUI(); clearSpeechHighlight(); };
-    speechUtterance.onpause  = function() { speechState = 'paused';   speechUpdateUI(); };
-    speechUtterance.onresume = function() { speechState = 'playing';  speechUpdateUI(); };
+    speechUtterance.onerror = function(e) {
+        if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+        speechState = 'stopped'; speechUpdateUI(); clearSpeechHighlight();
+    };
+    speechUtterance.onpause = function() { speechState = 'paused'; speechUpdateUI(); };
+    speechUtterance.onresume = function() { speechState = 'playing'; speechUpdateUI(); };
     window.speechSynthesis.speak(speechUtterance);
+}
+function speechRestartAtCurrentRate() {
+    if (!speechText || (speechState !== 'playing' && speechState !== 'paused')) return;
+    var wasPaused = speechState === 'paused';
+    var offset = speechCharIndex;
+    window.speechSynthesis.cancel();
+    speechSpeak(speechText, offset);
+    if (wasPaused) { setTimeout(function(){ if (window.speechSynthesis.speaking) window.speechSynthesis.pause(); }, 30); }
 }
 
 function speechPlay() {
@@ -20428,10 +20489,8 @@ function speechStop() {
 
 function speechUpdateRate() {
     var rateSelect = document.getElementById('speech-rate');
-    speechRate = qcardGetRate();
-    if (rateSelect) rateSelect.value = String(speechRate);
-    if (speechUtterance) speechUtterance.rate = speechRate;
-    if (qcardActiveAudio) qcardActiveAudio.playbackRate = speechRate;
+    if (rateSelect) qcardSaveRate(rateSelect.value);
+    else qcardSaveRate(speechRate);
 }
 
 function speechReset() {
@@ -21028,10 +21087,9 @@ function itvClearRecMarks() {
 }
 
 // ===== 読み上げ速度（カード単体・連続朗読で共通／永続化） =====
-var rdRate = parseFloat(localStorage.getItem('rd_rate')) || 1.0;
+var rdRate = qcardGetRate();
 function rdSaveRate(v) {
-    rdRate = v;
-    localStorage.setItem('rd_rate', String(v));
+    return qcardSaveRate(v);
 }
 
 // ===== MOBILE SWIPE =====
@@ -22040,6 +22098,7 @@ function rdSaveRate(v) {
 
     // ── 音声 ──
     function mobSpeakStop() {
+        mobSpeechUtterance = null; mobSpeechText = ''; mobSpeechCharIndex = 0;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         mobSpeaking = false;
         var btn = document.getElementById('mob-speech-btn');
@@ -22073,15 +22132,32 @@ function rdSaveRate(v) {
             : ((d.title   ? d.title   + '。' : '') + (d.content || ''));
         var text = toPlainText(rawText);
         if (!text.trim()) return;
+        mobSpeechText = text; mobSpeechCharIndex = 0;
         var utt = new SpeechSynthesisUtterance(text);
+        mobSpeechUtterance = utt;
         utt.lang = 'ja-JP'; utt.rate = (typeof rdRate !== 'undefined') ? rdRate : 1.0;
+        utt.onboundary = function(e) { if (typeof e.charIndex === 'number') mobSpeechCharIndex = Math.min(mobSpeechText.length, e.charIndex); };
         utt.onstart = function() {
             mobSpeaking = true;
             var btn = document.getElementById('mob-speech-btn');
             if (btn) { btn.textContent = '⏹ 停止'; btn.classList.add('speaking'); }
         };
-        utt.onend = utt.onerror = function() { mobSpeakStop(); };
+        utt.onend = utt.onerror = function() { if (mobSpeechUtterance !== utt) return; mobSpeechUtterance = null; mobSpeechText = ''; mobSpeechCharIndex = 0; mobSpeakStop(); };
         window.speechSynthesis.speak(utt);
+    };
+
+    window.mobSpeechRestartAtCurrentRate = function() {
+        if (!mobSpeechUtterance || !mobSpeechText || !mobSpeaking) return;
+        var offset = mobSpeechCharIndex;
+        var text = mobSpeechText;
+        window.speechSynthesis.cancel();
+        mobSpeechUtterance = null;
+        var next = new SpeechSynthesisUtterance(text.slice(offset));
+        next.lang = 'ja-JP'; next.rate = qcardGetRate();
+        mobSpeechUtterance = next; mobSpeechCharIndex = offset;
+        next.onboundary = function(e) { if (typeof e.charIndex === 'number') mobSpeechCharIndex = Math.min(text.length, offset + e.charIndex); };
+        next.onend = next.onerror = function() { if (mobSpeechUtterance !== next) return; mobSpeechUtterance = null; mobSpeechText = ''; mobSpeechCharIndex = 0; mobSpeakStop(); };
+        window.speechSynthesis.speak(next);
     };
 
     window.mobSpeechRateChange = function(v) {
@@ -22153,6 +22229,7 @@ var rdPaused   = false;
 var rdReadTitle = (localStorage.getItem('rd_read_title') !== '0'); // デフォルトtrue
 var rdSentences  = [];  // 現在カードの文節配列
 var rdSentIdx    = 0;   // 現在カード内での文節インデックス（一時停止再開用）
+var rdCurrentCharOffset = 0; // 現在の読み上げ文内の文字位置（速度変更時の再開用）
 
 function rdGetCards() {
     return Array.from(grid.querySelectorAll('.grid-item')).filter(function(el) {
@@ -22318,7 +22395,7 @@ function rdPlayCardAudio(cardEl, source) {
 }
 var rdCurrentCardAudio = null; // 朗読モードで再生中の音声（録音/アップロード）。停止時に止める対象
 
-function rdSpeakFromSentence(startSentIdx) {
+function rdSpeakFromSentence(startSentIdx, resumeCharOffset) {
     if (!rdRunning || rdPaused) return;
     var d = rdItems[rdIdx];
     if (!d) { rdStop(); showToast(t('toast_rd_done')); return; }
@@ -22345,11 +22422,14 @@ function rdSpeakFromSentence(startSentIdx) {
     if (startSentIdx !== undefined) rdSentIdx = startSentIdx;
 
     var remaining = rdSentences.slice(rdSentIdx).join('');
+    var utteranceOffset = Math.max(0, resumeCharOffset || 0);
+    if (utteranceOffset) remaining = remaining.slice(utteranceOffset);
     if (!remaining.trim()) {
         // このカードは読み終わり：次のカードへ
         rdIdx++;
         rdSentences = [];
         rdSentIdx = 0;
+        rdCurrentCharOffset = 0;
         rdSpeakFromSentence(0);
         return;
     }
@@ -22369,11 +22449,13 @@ function rdSpeakFromSentence(startSentIdx) {
     // boundary イベントで「今読んでいる文節」を追跡（対応ブラウザのみ）
     utt.onboundary = function(e) {
         if (e.charIndex === undefined) return;
+        var absoluteCharIndex = utteranceOffset + e.charIndex;
+        rdCurrentCharOffset = absoluteCharIndex;
         // 最初のboundaryイベントは文節の先頭（charIndex≒0）を指すはずなので、
         // タップ/クリックで指定した開始文節(baseSentIdx)を上書きしない
         if (!firstBoundaryFired) {
             firstBoundaryFired = true;
-            if (e.charIndex < (rdSentences[baseSentIdx] || '').length) {
+            if (absoluteCharIndex < (rdSentences[baseSentIdx] || '').length) {
                 rdSentIdx = baseSentIdx;
                 if (typeof rdHighlightMobSentence === 'function') rdHighlightMobSentence();
                 return;
@@ -22383,7 +22465,7 @@ function rdSpeakFromSentence(startSentIdx) {
         var charCount = 0;
         for (var i = baseSentIdx; i < rdSentences.length; i++) {
             charCount += rdSentences[i].length;
-            if (e.charIndex < charCount) {
+            if (absoluteCharIndex < charCount) {
                 rdSentIdx = i;
                 break;
             }
@@ -22396,6 +22478,7 @@ function rdSpeakFromSentence(startSentIdx) {
         rdIdx++;
         rdSentences = [];
         rdSentIdx = 0;
+        rdCurrentCharOffset = 0;
         rdSpeakFromSentence(0);
     };
     utt.onerror = function(e) {
@@ -22426,6 +22509,7 @@ function rdBuildItems(fromEl) {
     }
     rdSentences = [];
     rdSentIdx = 0;
+    rdCurrentCharOffset = 0;
 }
 
 window.rdStartFrom = function(fromEl, fromSentIdx) {
@@ -22490,6 +22574,7 @@ window.rdStop = function() {
     rdIdx       = 0;
     rdSentences = [];
     rdSentIdx   = 0;
+    rdCurrentCharOffset = 0;
     // 注意：window._mobCurrentElはクリアしない。
     // 停止後に再生を押した時、表示中のカードの頭から再開できるようにするため。
     window._mobIdx = undefined;
@@ -22502,17 +22587,64 @@ window.rdStop = function() {
 
 window.rdRateChange = function(v) { rdSaveRate(parseFloat(v)); rdSyncRateUI(); };
 
-window.rdSetRate = function(btn) {
-    rdSaveRate(parseFloat(btn.dataset.rate));
+var rdRateComboArmed = null;
+var rdRateLastCombo = null;
+var rdRateComboTimer = null;
+var rdRateSuppressClick = false;
+function rdRateClearCombo() {
+    rdRateComboArmed = null;
+    document.querySelectorAll('#rd-rate-popover .rd-rate-btn').forEach(function(b){
+        b.classList.remove('combo-armed','combo-partner');
+    });
+    var hint = document.getElementById('rd-rate-combo-hint');
+    if (hint) { hint.classList.remove('active'); hint.textContent = ''; }
+}
+function rdRestartAtCurrentRate() {
+    if (!rdRunning || rdPaused || !rdItems.length) return;
+    var offset = rdCurrentCharOffset || 0;
+    window.speechSynthesis.cancel();
+    setTimeout(function(){ if (rdRunning && !rdPaused) rdSpeakFromSentence(rdSentIdx, offset); }, 60);
+}
+function rdRateApply(v, combo) {
+    if (combo) rdRateLastCombo = combo;
+    rdSaveRate(v);
     rdSyncRateUI();
+}
+window.rdSetRate = function(btn) {
+    if (rdRateSuppressClick) { rdRateSuppressClick = false; return; }
+    var v = parseFloat(btn.dataset.rate);
+    if (rdRateComboArmed && rdRateComboArmed !== btn) {
+        var first = parseFloat(rdRateComboArmed.dataset.rate);
+        rdRateClearCombo();
+        rdRateApply(Math.max(0.75, Math.min(6.0, Math.round(first * v * 1000) / 1000)), [first, v]);
+    } else if (rdRateComboArmed === btn) {
+        // 同じボタン同士は組み合わせず、通常の単独選択として扱う
+        rdRateClearCombo();
+        rdRateApply(v);
+    } else {
+        rdRateClearCombo();
+        rdRateApply(v);
+    }
     var pop = document.getElementById('rd-rate-popover');
     if (pop) pop.classList.remove('open');
-    // 朗読中なら現カードを再生し直し（速度即反映）
-    if (rdRunning && !rdPaused) {
-        window.speechSynthesis.cancel();
-        setTimeout(function(){ rdSpeakCurrent(); }, 80);
-    }
 };
+// 500ms長押しで1つ目の倍率を待機。PC・タッチ端末で同じ操作にする。
+document.addEventListener('pointerdown', function(e) {
+    var btn = e.target.closest && e.target.closest('#rd-rate-popover .rd-rate-btn');
+    if (!btn || e.button !== 0) return;
+    clearTimeout(rdRateComboTimer);
+    rdRateComboTimer = setTimeout(function() {
+        rdRateComboArmed = btn;
+        btn.classList.add('combo-armed');
+        var hint = document.getElementById('rd-rate-combo-hint');
+        if (hint) { hint.textContent = parseFloat(btn.dataset.rate).toFixed(2).replace(/0+$/,'').replace(/\.$/,'') + '× を選択中。別の速度をタップしてください。'; hint.classList.add('active'); }
+        rdRateSuppressClick = true;
+        if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+    }, 500);
+});
+document.addEventListener('pointerup', function(){ clearTimeout(rdRateComboTimer); setTimeout(function(){ rdRateSuppressClick = false; }, 0); });
+document.addEventListener('pointercancel', function(){ clearTimeout(rdRateComboTimer); });
+document.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('#rd-rate-popover .rd-rate-btn')) e.preventDefault(); });
 
 // 速度ポップオーバーの開閉
 window.rdToggleRatePopover = function(e) {
@@ -22548,19 +22680,36 @@ window.addEventListener('resize', function() {
 
 // 速度UIを全箇所（READING BAR・モバイル単体読み上げ）で同期
 function rdSyncRateUI() {
+    var comboActive = Array.isArray(rdRateLastCombo) && Math.abs(rdRateLastCombo[0] * rdRateLastCombo[1] - rdRate) < 0.0005;
     document.querySelectorAll('.rd-rate-btn').forEach(function(b){
-        b.classList.toggle('selected', parseFloat(b.dataset.rate) === rdRate);
+        var value = parseFloat(b.dataset.rate);
+        b.classList.toggle('selected', !comboActive && value === rdRate);
+        b.classList.toggle('combo-armed', comboActive && value === rdRateLastCombo[0]);
+        b.classList.toggle('combo-partner', comboActive && value === rdRateLastCombo[1]);
     });
+    var comboHint = document.getElementById('rd-rate-combo-hint');
+    if (comboHint) {
+        if (comboActive) {
+            comboHint.textContent = rdRateLastCombo[0] + '× × ' + rdRateLastCombo[1] + '× = ' + rdRate + '×';
+            comboHint.classList.add('active');
+        } else {
+            comboHint.textContent = ''; 
+            comboHint.classList.remove('active');
+        }
+    }
     var mobSel = document.getElementById('mob-speech-rate');
     //  String(1.0) は "1" になり、<option value="1.0"> と一致せず選択状態が空白になっていた。
     // toFixed(1) で常に "1.0" / "2.0" のような小数第1位まりの文字列に揃えて一致させる。
-    if (mobSel) mobSel.value = rdRate.toFixed(1);
+    if (mobSel) mobSel.value = String(rdRate);
+    var pcSel = document.getElementById('speech-rate');
+    if (pcSel) pcSel.value = String(rdRate);
     var trigger = document.getElementById('rd-rate-current');
-    if (trigger) trigger.textContent = rdRate.toFixed(1) + 'x';
+    if (trigger) trigger.textContent = (Number.isInteger(rdRate) ? String(rdRate) : String(parseFloat(rdRate.toFixed(3)))) + '×';
 }
 
 // 初期状態の復元
 window.addEventListener('load', function() {
+    qcardSaveRate(qcardGetRate());
     rdSyncRateUI();
     var titleCheckbox = document.getElementById('rd-title-toggle');
     if (titleCheckbox) titleCheckbox.checked = rdReadTitle;
@@ -23739,6 +23888,8 @@ window.addEventListener('load', function() {
     // --- 音声再生 ---
     var studyCurrentAudio   = null;  // 再生中のHTMLAudioElement（録音/アップロード）
     var studyCurrentUtt     = null;  // 再生中のSpeechSynthesisUtterance
+    var studyCurrentUttText = '';
+    var studyCurrentUttOffset = 0;
 
     // 一時停止・停止ボタンの表示を切り替える
     function studySetAudioBtns(visible) {
@@ -23755,11 +23906,13 @@ window.addEventListener('load', function() {
         if (source === 'speech' || source === 'speech-title') {
             if (!('speechSynthesis' in window)) return;
             var text = (source === 'speech-title' ? d.title : (d.title ? d.title + '。' : '') + (d.content || ''));
+            studyCurrentUttText = text; studyCurrentUttOffset = 0;
             var utt = new SpeechSynthesisUtterance(text);
             utt.lang = 'ja-JP';
             utt.rate = rdRate || 1.0;
-            utt.onend   = function() { studyCurrentUtt = null; studySetAudioBtns(false); };
-            utt.onerror = function() { studyCurrentUtt = null; studySetAudioBtns(false); };
+            utt.onboundary = function(e) { if (typeof e.charIndex === 'number') studyCurrentUttOffset = Math.min(studyCurrentUttText.length, e.charIndex); };
+            utt.onend   = function() { studyCurrentUtt = null; studyCurrentUttText = ''; studyCurrentUttOffset = 0; studySetAudioBtns(false); };
+            utt.onerror = function(e) { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; studyCurrentUtt = null; studyCurrentUttText = ''; studyCurrentUttOffset = 0; studySetAudioBtns(false); };
             studyCurrentUtt = utt;
             window.speechSynthesis.speak(utt);
             studySetAudioBtns(true);
@@ -23789,6 +23942,24 @@ window.addEventListener('load', function() {
         }
     }
 
+    // 再生中の倍率変更：現在位置から新しいUtteranceを開始する。
+    window.studyApplyPlaybackRate = function(rate) {
+        if (studyCurrentAudio) { studyCurrentAudio.playbackRate = rate; return; }
+        if (!studyCurrentUtt || !studyCurrentUttText || !('speechSynthesis' in window)) return;
+        var offset = studyCurrentUttOffset;
+        var text = studyCurrentUttText;
+        var wasPaused = !!window.speechSynthesis.paused;
+        window.speechSynthesis.cancel();
+        var next = new SpeechSynthesisUtterance(text.slice(offset));
+        next.lang = 'ja-JP'; next.rate = rate;
+        studyCurrentUtt = next; studyCurrentUttOffset = offset;
+        next.onboundary = function(e) { if (typeof e.charIndex === 'number') studyCurrentUttOffset = Math.min(text.length, offset + e.charIndex); };
+        next.onend = function() { studyCurrentUtt = null; studyCurrentUttText = ''; studyCurrentUttOffset = 0; studySetAudioBtns(false); };
+        next.onerror = function(e) { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; studyCurrentUtt = null; studyCurrentUttText = ''; studyCurrentUttOffset = 0; studySetAudioBtns(false); };
+        window.speechSynthesis.speak(next);
+        if (wasPaused) setTimeout(function(){ if (studyCurrentUtt === next && window.speechSynthesis.speaking) window.speechSynthesis.pause(); }, 30);
+    };
+
     // 一時停止
     window.studyPauseAudio = function() {
         if (studyCurrentAudio && !studyCurrentAudio.paused) {
@@ -23814,6 +23985,7 @@ window.addEventListener('load', function() {
         }
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         studyCurrentUtt = null;
+        studyCurrentUttText = ''; studyCurrentUttOffset = 0;
         studySetAudioBtns(false);
     };
 
@@ -25821,6 +25993,22 @@ async function qcardPurgeAllTrash(){
     if(g.media)add('display',newRow('qs_row_media',g.media));
     // 4) 学習・操作
     add('learning',g.dir);add('learning',g.popup);
+    // 音声速度はアプリ全体の共通値。設定画面は同じ値を操作する入口のみ提供する。
+    var rateSelect=document.createElement('select');
+    rateSelect.id='qcard-settings-playback-rate';
+    rateSelect.setAttribute('aria-label',T('qs_row_playback_rate'));
+    ['0.75','1.0','1.25','1.5','2.0','3.0'].forEach(function(v){
+      var o=document.createElement('option');o.value=v;o.textContent=v+'×';rateSelect.appendChild(o);
+    });
+    rateSelect.value=String(typeof qcardGetRate==='function'?qcardGetRate():1.0);
+    rateSelect.addEventListener('change',function(){if(typeof qcardSaveRate==='function')qcardSaveRate(this.value)});
+    var rateRow=newRow('qs_row_playback_rate',rateSelect);
+    rateRow.classList.add('qs-playback-rate-row');
+    add('learning',rateRow);
+    var rateHelp=document.createElement('details');
+    rateHelp.className='qs-playback-rate-help';
+    rateHelp.innerHTML='<summary>詳細</summary><p>再生速度は、朗読モードの速度ボタンを組み合わせて設定することもできます。2つの異なる倍率を組み合わせると、その積が再生速度になります。例：1.5×と2.0×を組み合わせると3.0×です。組み合わせた速度も、すべての再生画面で共有・保存されます。同じボタン同士の組み合わせには対応していません。</p>';
+    add('learning',rateHelp);
     if(g.timer){g.timer.insertBefore(mkLabel('qs_row_timer'),g.timer.firstChild);add('learning',g.timer);}
     var drawer=$('mob-drawer');
     var study=$('mob-study-section'); if(study)add('learning',study);
