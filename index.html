@@ -11200,8 +11200,15 @@ window.copyCardShareUrl = async function(){ var u=window._qcardLastCardShareUrl;
 // 本番の公開オリジン。独自ドメインへ移行したら、この1行だけ差し替えればよい。
 var QCARD_PUBLIC_ORIGIN = 'https://qcard-pro.vercel.app';
 function qcardPublicOrigin() {
+    var protocol = String(window.location.protocol || '').toLowerCase();
     var h = String(window.location.hostname || '');
-    return /\.vercel\.app$/i.test(h) ? QCARD_PUBLIC_ORIGIN : window.location.origin;
+    // A file:// page has no web origin. Never build share links against file:///.
+    // Keep the currently verified public deployment as the fallback until the
+    // custom domain has passed Vercel's domain configuration check.
+    if (protocol !== 'http:' && protocol !== 'https:') return QCARD_PUBLIC_ORIGIN;
+    // Use the stable public URL rather than deployment-specific Vercel URLs.
+    if (/\.vercel\.app$/i.test(h)) return QCARD_PUBLIC_ORIGIN;
+    return window.location.origin;
 }
 var QCARD_EMBED_MAX_URL_BYTES   = 600;        // QR化するURL全体の上限（QR Version 19 / 誤り訂正M 以内）
 var QCARD_EMBED_MAX_BODY_CHARS  = 4000;       // 受信側：base64url本文の上限
@@ -13988,6 +13995,14 @@ function getCurrentGridData() {
         entry.source    = (prev && prev.source)    || '';
         entry.sourceUrl = (prev && prev.sourceUrl) || '';
         entry.note      = (prev && prev.note)      || '';
+        // AI CARD STUDIO metadata must survive ordinary grid edits/saves.
+        if (prev && ['ai','human','mixed','unknown'].includes(prev.origin)) {
+            // Human edits to an AI-origin card change the declared origin to mixed;
+            // generation metadata remains as provenance of the AI contribution.
+            entry.origin = (changed && prev.origin === 'ai') ? 'mixed' : prev.origin;
+        }
+        if (prev && prev.generation && typeof prev.generation === 'object' && !Array.isArray(prev.generation)) entry.generation = prev.generation;
+        if (prev && Array.isArray(prev.sourceRefs)) entry.sourceRefs = prev.sourceRefs;
         entry.hidden    = item.classList.contains('is-hidden') ? true : false;
         //  Card Link v0.1：既存のlinksを維持（このタイミングでは編集しない）
         entry.links     = (prev && Array.isArray(prev.links)) ? prev.links : [];
@@ -15434,7 +15449,10 @@ function cardClipboardCopyFromData(meta) {
         mediaIdBack:meta.mediaIdBack||'',
         audioSource:meta.audioSource||'speech',
         itvId:meta.itvId||'',
-        links:Array.isArray(meta.links) ? JSON.parse(JSON.stringify(meta.links)) : []
+        links:Array.isArray(meta.links) ? JSON.parse(JSON.stringify(meta.links)) : [],
+        origin: ['ai','human','mixed','unknown'].includes(meta.origin) ? meta.origin : undefined,
+        generation: meta.generation && typeof meta.generation === 'object' ? JSON.parse(JSON.stringify(meta.generation)) : undefined,
+        sourceRefs: Array.isArray(meta.sourceRefs) ? JSON.parse(JSON.stringify(meta.sourceRefs)) : undefined
     };
     updateCardClipboardUI();
     showToast('📋 「'+(cardClipboard.title||'無題のカード')+'」をコピーしました。複数のカードに貼り付けできます。');
@@ -15456,6 +15474,11 @@ function cardClipboardApplyToData(meta) {
     meta.sourceUrl=cardClipboard.sourceUrl;
     meta.note=cardClipboard.note;
     meta.links=Array.isArray(cardClipboard.links) ? JSON.parse(JSON.stringify(cardClipboard.links)) : [];
+    // Replacing card content also replaces its declared origin/generation/source references.
+    delete meta.origin; delete meta.generation; delete meta.sourceRefs;
+    if (['ai','human','mixed','unknown'].includes(cardClipboard.origin)) meta.origin=cardClipboard.origin;
+    if (cardClipboard.generation && typeof cardClipboard.generation === 'object') meta.generation=JSON.parse(JSON.stringify(cardClipboard.generation));
+    if (Array.isArray(cardClipboard.sourceRefs)) meta.sourceRefs=JSON.parse(JSON.stringify(cardClipboard.sourceRefs));
     return true;
 }
 
@@ -15479,6 +15502,9 @@ async function cardClipboardPaste() {
     card.note=clipboard.note;
     card.originCardId=clipboard.originUri||'';
     card.links=Array.isArray(clipboard.links) ? JSON.parse(JSON.stringify(clipboard.links)) : [];
+    if (['ai','human','mixed','unknown'].includes(clipboard.origin)) card.origin=clipboard.origin;
+    if (clipboard.generation && typeof clipboard.generation === 'object') card.generation=JSON.parse(JSON.stringify(clipboard.generation));
+    if (Array.isArray(clipboard.sourceRefs)) card.sourceRefs=JSON.parse(JSON.stringify(clipboard.sourceRefs));
 
     try {
         var mediaAudio=await qcardClipboardDuplicateMedia(clipboard, card, false);
@@ -17349,190 +17375,144 @@ function confirmSortCardsFromHeader() {
 // ID・URI・作成日時・学習状態はAI側から受け取らず、Qcard側で新規発行する。
 function qcardAdaptInterchangeToScenario(interchange) {
     var errors = [];
-    function cleanText(value, maxLength) {
-        if (typeof value !== 'string') return '';
-        var text = value.trim();
-        return maxLength ? text.slice(0, maxLength) : text;
-    }
+    var allowedOrigins = ['ai','human','mixed','unknown'];
     function isPlainObject(value) {
-        return !!value && typeof value === 'object' && !Array.isArray(value) &&
-            (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+        var proto = Object.getPrototypeOf(value);
+        return proto === Object.prototype || proto === null;
     }
-    function normalizeTags(value, cardIndex) {
-        if (value == null) return [];
-        if (!Array.isArray(value)) {
-            errors.push('カード ' + (cardIndex + 1) + ': tags は配列で指定してください。');
-            return [];
-        }
-        var seen = Object.create(null);
-        return value.slice(0, 50).map(function(tag) {
-            return cleanText(tag, 40);
-        }).filter(function(tag) {
-            var key = tag.toLocaleLowerCase();
-            if (!tag || seen[key]) return false;
-            seen[key] = true;
-            return true;
+    function checkKeys(obj, allowed, label) {
+        Object.keys(obj).forEach(function(key) {
+            if (allowed.indexOf(key) === -1) errors.push(label + ': 未知の項目「' + key + '」です。');
         });
     }
-    function normalizeSourceRefs(value, cardIndex) {
-        if (value == null) return undefined;
-        if (!Array.isArray(value)) {
-            errors.push('カード ' + (cardIndex + 1) + ': sourceRefs は配列で指定してください。');
-            return undefined;
-        }
-        if (value.length > 100) {
-            errors.push('カード ' + (cardIndex + 1) + ': sourceRefs は1カードにつき100件以内にしてください。');
-            return undefined;
-        }
-        var refs = [];
-        value.forEach(function(ref, refIndex) {
-            if (!isPlainObject(ref)) {
-                errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': オブジェクト形式ではありません。');
-                return;
-            }
-            var documentName = cleanText(ref.document, 300);
-            if (!documentName) {
-                errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': document が必要です。');
-                return;
-            }
-            var item = { document: documentName };
-            var section = cleanText(ref.section, 300);
-            var excerpt = cleanText(ref.excerpt, 2000);
-            if (section) item.section = section;
-            if (excerpt) item.excerpt = excerpt;
-            if (ref.page != null && ref.page !== '') {
-                var page = Number(ref.page);
-                if (!Number.isInteger(page) || page < 1) {
-                    errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': page は1以上の整数にしてください。');
-                    return;
-                }
-                item.page = page;
-            }
-            if (ref.line != null && ref.line !== '') {
-                var line = Number(ref.line);
-                if (!Number.isInteger(line) || line < 1) {
-                    errors.push('カード ' + (cardIndex + 1) + ' 出典 ' + (refIndex + 1) + ': line は1以上の整数にしてください。');
-                    return;
-                }
-                item.line = line;
-            }
-            refs.push(item);
-        });
-        return refs;
+    function requiredText(value, max, label, allowUnknown) {
+        if (typeof value !== 'string') { errors.push(label + ' は文字列で指定してください。'); return ''; }
+        var result = value.trim();
+        if (!result) { errors.push(label + ' が空です。'); return ''; }
+        if (result.length > max) { errors.push(label + ' は' + max + '文字以内にしてください。'); return ''; }
+        return result;
     }
-    function normalizeGeneration(value, cardIndex) {
-        if (value == null) return undefined;
-        if (!isPlainObject(value)) {
-            errors.push('カード ' + (cardIndex + 1) + ': generation はオブジェクト形式で指定してください。');
-            return undefined;
-        }
-        var method = cleanText(value.method, 30);
-        if (method !== 'ai') {
-            errors.push('カード ' + (cardIndex + 1) + ': generation.method は ai を指定してください。');
-            return undefined;
-        }
-        var generation = {
-            method: 'ai',
-            provider: cleanText(value.provider, 120),
-            model: cleanText(value.model, 300),
-            modelRevision: cleanText(value.modelRevision, 200),
-            modelLicense: cleanText(value.modelLicense, 200),
-            generatedAt: cleanText(value.generatedAt, 50)
-        };
-        if (generation.generatedAt && !Number.isFinite(Date.parse(generation.generatedAt))) {
-            errors.push('カード ' + (cardIndex + 1) + ': generation.generatedAt が日時形式ではありません。');
-            return undefined;
-        }
-        if (value.parameters != null) {
-            if (!isPlainObject(value.parameters)) {
-                errors.push('カード ' + (cardIndex + 1) + ': generation.parameters はオブジェクト形式で指定してください。');
-                return undefined;
-            }
-            try {
-                var parametersJson = JSON.stringify(value.parameters);
-                if (parametersJson.length > 10000) {
-                    errors.push('カード ' + (cardIndex + 1) + ': generation.parameters は10KB以内にしてください。');
-                    return undefined;
-                }
-                generation.parameters = JSON.parse(parametersJson);
-            } catch (e) {
-                errors.push('カード ' + (cardIndex + 1) + ': generation.parameters をJSON化できません。');
-                return undefined;
-            }
-        }
-        // 不明なモデル情報は空欄のまま保持し、AIに自己申告させない。
-        return generation;
+    function optionalText(value, max, label) {
+        if (value == null) return '';
+        if (typeof value !== 'string') { errors.push(label + ' は文字列で指定してください。'); return ''; }
+        if (value.length > max) { errors.push(label + ' は' + max + '文字以内にしてください。'); return ''; }
+        return value.trim();
     }
+    function validHttpUrl(value, label) {
+        if (value == null || value === '') return '';
+        if (typeof value !== 'string' || value.length > 2000) { errors.push(label + ' は2,000文字以内のURLにしてください。'); return ''; }
+        try {
+            var u = new URL(value);
+            if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password) throw new Error('invalid');
+            return u.href;
+        } catch (e) { errors.push(label + ' は認証情報を含まないHTTP/HTTPS URLにしてください。'); return ''; }
+    }
+    if (!isPlainObject(interchange)) return { ok:false, errors:['入力データがオブジェクト形式ではありません。'] };
+    checkKeys(interchange, ['format','version','title','description','cards'], 'ルート');
+    if (interchange.format !== 'GEDA-CARD') errors.push('format は GEDA-CARD である必要があります。');
+    if (interchange.version !== '1.0') errors.push('対応していないversionです。GEDA-CARD 1.0のみ読み込めます。');
+    var scenarioTitle = requiredText(interchange.title, 200, 'title');
+    var description = optionalText(interchange.description, 2000, 'description');
+    if (!Array.isArray(interchange.cards) || !interchange.cards.length) errors.push('cards に1件以上のカードが必要です。');
+    if (Array.isArray(interchange.cards) && interchange.cards.length > 500) errors.push('カード数は暫定上限500件以内にしてください。');
 
-    if (!isPlainObject(interchange)) {
-        return { ok: false, errors: ['入力データがオブジェクト形式ではありません。'] };
-    }
-    if (!Array.isArray(interchange.cards) || !interchange.cards.length) {
-        return { ok: false, errors: ['cards に1件以上のカードが必要です。'] };
-    }
-    if (interchange.cards.length > 1000) {
-        return { ok: false, errors: ['一度に変換できるカードは1,000件までです。'] };
-    }
-
+    var seenKeys = Object.create(null);
     var prepared = [];
-    interchange.cards.forEach(function(sourceCard, index) {
-        if (!isPlainObject(sourceCard)) {
-            errors.push('カード ' + (index + 1) + ': オブジェクト形式ではありません。');
-            return;
-        }
-        var title = cleanText(sourceCard.title, 500);
-        var content = cleanText(sourceCard.content, 100000);
-        if (!title) errors.push('カード ' + (index + 1) + ': title が空です。');
-        if (!content) errors.push('カード ' + (index + 1) + ': content が空です。');
+    (Array.isArray(interchange.cards) ? interchange.cards : []).forEach(function(sourceCard, index) {
+        var n = index + 1;
+        if (!isPlainObject(sourceCard)) { errors.push('カード ' + n + ': オブジェクト形式ではありません。'); return; }
+        checkKeys(sourceCard, ['key','title','content','tags','origin','generation','sourceRefs'], 'カード ' + n);
+        var key = requiredText(sourceCard.key, 100, 'カード ' + n + ' key');
+        if (key) { if (seenKeys[key]) errors.push('カード ' + n + ': key「' + key + '」が重複しています。'); seenKeys[key] = true; }
+        var title = requiredText(sourceCard.title, 500, 'カード ' + n + ' title');
+        if (typeof sourceCard.content !== 'string' || !sourceCard.content.trim()) errors.push('カード ' + n + ': content は空でない文字列が必要です。');
+        if (typeof sourceCard.content === 'string' && sourceCard.content.length > 100000) errors.push('カード ' + n + ': content は100,000文字以内にしてください。');
+        var content = typeof sourceCard.content === 'string' ? sourceCard.content : '';
+        var origin = sourceCard.origin;
+        if (allowedOrigins.indexOf(origin) === -1) errors.push('カード ' + n + ': origin は ai/human/mixed/unknown のいずれかが必要です。');
 
-        var sourceUrl = cleanText(sourceCard.sourceUrl, 2000);
-        if (sourceUrl) {
-            try {
-                var parsedUrl = new URL(sourceUrl);
-                if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') throw new Error('scheme');
-                sourceUrl = parsedUrl.href;
-            } catch (e) {
-                errors.push('カード ' + (index + 1) + ': sourceUrl はHTTPまたはHTTPSのURLにしてください。');
+        var generation;
+        if (sourceCard.generation != null) {
+            if (!isPlainObject(sourceCard.generation)) errors.push('カード ' + n + ': generation はオブジェクト形式で指定してください。');
+            else {
+                checkKeys(sourceCard.generation, ['method','provider','model','generatedAt'], 'カード ' + n + ' generation');
+                var method = sourceCard.generation.method;
+                if (method !== 'ai') errors.push('カード ' + n + ': generation.method は ai である必要があります。');
+                var provider = requiredText(sourceCard.generation.provider, 120, 'カード ' + n + ' generation.provider');
+                var model = requiredText(sourceCard.generation.model, 300, 'カード ' + n + ' generation.model');
+                var generatedAt = requiredText(sourceCard.generation.generatedAt, 50, 'カード ' + n + ' generation.generatedAt');
+                if (generatedAt && (!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(generatedAt) || !Number.isFinite(Date.parse(generatedAt)))) errors.push('カード ' + n + ': generatedAt はタイムゾーン付きISO 8601日時にしてください。');
+                generation = { method:'ai', provider:provider, model:model, generatedAt:generatedAt };
             }
         }
-        var tags = normalizeTags(sourceCard.tags, index);
-        var generation = normalizeGeneration(sourceCard.generation, index);
-        var sourceRefs = normalizeSourceRefs(sourceCard.sourceRefs, index);
-        prepared.push({
-            title: title,
-            content: content,
-            tags: tags,
-            source: cleanText(sourceCard.source, 1000),
-            sourceUrl: sourceUrl,
-            note: cleanText(sourceCard.note, 20000),
-            generation: generation,
-            sourceRefs: sourceRefs
-        });
+        if ((origin === 'ai' || origin === 'mixed') && !generation) errors.push('カード ' + n + ': origin が ' + origin + ' の場合 generation が必要です。');
+        if ((origin === 'human' || origin === 'unknown') && generation) errors.push('カード ' + n + ': origin が ' + origin + ' の場合 generation は指定できません。');
+
+        var tags = [];
+        if (sourceCard.tags != null) {
+            if (!Array.isArray(sourceCard.tags)) errors.push('カード ' + n + ': tags は配列で指定してください。');
+            else {
+                if (sourceCard.tags.length > 50) errors.push('カード ' + n + ': tags は50件以内にしてください。');
+                var tagSeen = Object.create(null);
+                sourceCard.tags.forEach(function(tag, ti) {
+                    if (typeof tag !== 'string' || !tag.trim() || tag.length > 40) { errors.push('カード ' + n + ': tag ' + (ti + 1) + ' は1〜40文字の文字列にしてください。'); return; }
+                    var t = tag.trim(), k = t.toLocaleLowerCase();
+                    if (tagSeen[k]) errors.push('カード ' + n + ': tags に重複があります（' + t + '）。');
+                    else { tagSeen[k] = true; tags.push(t); }
+                });
+            }
+        }
+
+        var sourceRefs = [];
+        if (sourceCard.sourceRefs != null) {
+            if (!Array.isArray(sourceCard.sourceRefs)) errors.push('カード ' + n + ': sourceRefs は配列で指定してください。');
+            else {
+                if (sourceCard.sourceRefs.length > 20) errors.push('カード ' + n + ': sourceRefs は20件以内にしてください。');
+                sourceCard.sourceRefs.forEach(function(ref, ri) {
+                    var label = 'カード ' + n + ' 出典 ' + (ri + 1);
+                    if (!isPlainObject(ref)) { errors.push(label + ': オブジェクト形式ではありません。'); return; }
+                    checkKeys(ref, ['type','title','url','section','quote'], label);
+                    var type = ref.type;
+                    if (['web','document','book','other'].indexOf(type) === -1) errors.push(label + ': type が不正です。');
+                    var doc = requiredText(ref.title, 300, label + ' title');
+                    var url = validHttpUrl(ref.url, label + ' url');
+                    var section = optionalText(ref.section, 300, label + ' section');
+                    var quote = optionalText(ref.quote, 2000, label + ' quote');
+                    var item = { type:type, document:doc };
+                    if (url) item.url = url;
+                    if (section) item.section = section;
+                    if (quote) item.excerpt = quote;
+                    sourceRefs.push(item);
+                });
+            }
+        }
+        prepared.push({ key:key, title:title, content:content, tags:tags, origin:origin, generation:generation, sourceRefs:sourceRefs });
     });
 
-    // 1件でも不正があれば全件中止。部分的な取り込みは行わない。
-    if (errors.length) return { ok: false, errors: errors };
+    // v1.0の交換データは10MiB以内。入力文字数ではなくUTF-8バイト数で判定する。
+    try {
+        if (new TextEncoder().encode(JSON.stringify(interchange)).length > 10 * 1024 * 1024) errors.push('GEDA-CARDファイルは10MB以内にしてください。');
+    } catch (e) { errors.push('入力データを安全にJSON化できません。'); }
+    if (errors.length) return { ok:false, errors:errors };
 
-    var scenarioTitle = cleanText(interchange.title || (interchange.scenario && interchange.scenario.title), 200) || 'AI CARD STUDIO';
     var scenario = newScenarioMeta(scenarioTitle);
     scenario.title = scenarioTitle;
-    scenario.description = cleanText(interchange.description || (interchange.scenario && interchange.scenario.description), 2000);
+    scenario.description = description;
     scenario.data = prepared.map(function(item) {
         var card = newCardMeta(item.title, item.content);
         card.tags = item.tags;
-        card.source = item.source;
-        card.sourceUrl = item.sourceUrl;
-        card.note = item.note;
         card.hidden = false;
         card.studyStatus = '';
         card.studyCount = 0;
         card.links = [];
+        card.origin = item.origin;
         if (item.generation) card.generation = item.generation;
-        if (item.sourceRefs) card.sourceRefs = item.sourceRefs;
+        if (item.sourceRefs.length) card.sourceRefs = item.sourceRefs;
         return card;
     });
     scenario.updatedAt = nowMs();
-    return { ok: true, scenario: scenario, importedCount: scenario.data.length };
+    return { ok:true, scenario:scenario, importedCount:scenario.data.length };
 }
 
 // ===== QCF v1.0 エクスポート =====
@@ -17644,6 +17624,7 @@ async function buildQCFv2(s) {
             audio: audioInfo
         };
         // 拡張メタデータは存在するカードだけに追加し、旧カードのJSON構造とハッシュを維持する。
+        if (['ai','human','mixed','unknown'].includes(card.origin)) exportCard.origin = card.origin;
         if (card.generation && typeof card.generation === 'object' && !Array.isArray(card.generation)) {
             exportCard.generation = card.generation;
         }
@@ -18850,6 +18831,7 @@ async function qcfV2ToScenario(json, zip) {
             itvId:        audio.itvId || undefined
         };
         // AI生成情報・出典参照はカード単位で保持する。旧QCFには空項目を補わない。
+        if (['ai','human','mixed','unknown'].includes(card.origin)) importedCard.origin = card.origin;
         if (card.generation && typeof card.generation === 'object' && !Array.isArray(card.generation)) {
             importedCard.generation = card.generation;
         }
@@ -18912,6 +18894,7 @@ function qcfToScenario(qcf) {
             audioUrl:     card.audioUrl     || null   // 音声CDN URL
         };
         // 追加メタデータは元データに存在する場合のみ復元し、旧QCFのハッシュ互換性を保つ。
+        if (['ai','human','mixed','unknown'].includes(card.origin)) restoredCard.origin = card.origin;
         if (card.generation && typeof card.generation === 'object' && !Array.isArray(card.generation)) {
             restoredCard.generation = card.generation;
         }
@@ -18988,7 +18971,10 @@ function normalizeImportedScenarios(parsed) {
                         sourceUrl:  card.sourceUrl  || '',
                         note:       card.note       || '',
                         studyStatus: card.studyStatus || '',
-                        studyCount:  card.studyCount  || 0
+                        studyCount:  card.studyCount  || 0,
+                        origin:      ['ai','human','mixed','unknown'].includes(card.origin) ? card.origin : undefined,
+                        generation:  card.generation && typeof card.generation === 'object' ? card.generation : undefined,
+                        sourceRefs:  Array.isArray(card.sourceRefs) ? card.sourceRefs : undefined
                     };
                 })
             };
@@ -19077,6 +19063,22 @@ async function importQCFv2FromArrayBuffer(file, buf) {
 async function importJSONFromText(file, text) {
     try {
         var parsed = JSON.parse(text);
+        if (parsed && parsed.format === 'GEDA-CARD') {
+            var adapted = qcardAdaptInterchangeToScenario(parsed);
+            if (!adapted.ok) {
+                var previewErrors = adapted.errors.slice(0, 8).join('\n');
+                if (adapted.errors.length > 8) previewErrors += '\nほか ' + (adapted.errors.length - 8) + ' 件';
+                showToast('GEDA-CARD検証エラー：' + previewErrors);
+                return;
+            }
+            var gedaScenario = adapted.scenario;
+            var gedaName = gedaScenario.title || gedaScenario.name || 'GEDA-CARD';
+            if (!confirm('GEDA-CARD v1.0\n「' + gedaName + '」\n' + adapted.importedCount + '枚のカードを新しいシナリオとして追加します。\n\n既存データは置き換えません。続行しますか？')) return;
+            scenarios.push(gedaScenario);
+            afterImport(gedaScenario.id, [gedaScenario]);
+            showToast('GEDA-CARD v1.0を読み込みました');
+            return;
+        }
         var normalized = normalizeImportedScenarios(parsed);
             if (!normalized) { showToast(t('toast_unsupported')); return; }
 
