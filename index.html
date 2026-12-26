@@ -2764,67 +2764,72 @@ gtag('config', 'G-N4YT1WL75G', {
         .qcard-share-preview-image img[data-enc-url]:not([src]) { display: none !important; }
         .qcard-enc-ph { padding: 18px 10px; text-align: center; font-size: .78rem; color: var(--text-muted); border: 1px dashed var(--border2); border-radius: 8px; }
         .qcard-enc-ph button { margin-top: 6px; }
-        /* ── 共有履歴の画面（全幅） ── */
-        #qcard-sh-modal { display: none; position: fixed; inset: 0; z-index: 2147483002; align-items: center; justify-content: center; background: rgba(5,7,11,0.6); }
-        #qcard-sh-modal.open { display: flex; }
-        .qsh-panel { width: min(94vw, 560px); max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; box-sizing: border-box;
-            background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 12px;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.45); overflow: hidden; }
-        .qsh-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 3px; }
-        .qsh-title { font-weight: 700; font-size: 1rem; }
-        .qsh-x { min-width: 36px; height: 36px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
-        .qsh-note { padding: 0 12px 5px; font-size: .68rem; line-height: 1.45; color: var(--text-muted); }
-        .qsh-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px 8px; font-size: .72rem; color: var(--text-dim); }
-
-        .qsh-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px 10px 7px; }
-        .qsh-summary-card { min-width:0; padding:6px 8px; border:1px solid var(--border2); border-radius:6px; background:var(--surface2); }
-        .qsh-summary-label { font-size:.61rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .qsh-summary-value { margin-top:1px; font-family:'DM Mono',monospace; font-size:1.08rem; line-height:1.25; font-weight:700; overflow-wrap:anywhere; }
-        .qsh-summary-note { font-size:.66rem; line-height:1.45; color:var(--text-dim); padding:5px 2px 0; }
-        .qsh-info { grid-column:1/-1; font-size:.62rem; color:var(--text-dim); }
-        .qsh-info summary { width:max-content; cursor:pointer; list-style:none; color:var(--text-muted); user-select:none; }
+        /* ── MY SPACE：ヘッダー／フッター固定、本文スクロールは1か所 ── */
+        #qcard-sh-modal { display:none; position:fixed; inset:0; z-index:2147483002; align-items:center; justify-content:center; background:rgba(5,7,11,.6); }
+        #qcard-sh-modal.open { display:flex; }
+        .qsh-panel { width:min(94vw,560px); height:min(92vh,92dvh); display:flex; flex-direction:column; box-sizing:border-box; background:var(--surface); color:var(--text); border:1px solid var(--border2); border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,.45); overflow:hidden; }
+        .qsh-head { flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:7px 12px 5px; border-bottom:1px solid var(--border); }
+        .qsh-title { font-weight:700; font-size:1rem; margin-right:auto; }
+        .qsh-x { flex:0 0 36px; width:36px; height:34px; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:1rem; cursor:pointer; }
+        .qsh-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; padding:5px 0 2px; }
+        .qsh-info { position:relative; display:inline-flex; align-items:center; flex:0 0 auto; font-size:.62rem; color:var(--text-dim); }
+        .qsh-info summary { display:block; width:18px; height:20px; line-height:20px; text-align:center; cursor:pointer; list-style:none; color:var(--text-muted); user-select:none; }
         .qsh-info summary::-webkit-details-marker { display:none; }
         .qsh-info summary::before { content:'ⓘ'; font-size:.78rem; }
-        .qsh-info[open] summary { margin-bottom:2px; }
-        .qsh-storage { margin:0 10px 7px; padding:8px 9px; border:1px solid var(--border2); border-radius:7px; background:var(--surface2); max-height:27vh; overflow:auto; flex:0 1 auto; }
+        .qsh-pop-note { position:absolute; z-index:5; top:23px; left:0; width:min(270px,75vw); padding:9px 10px; border:1px solid var(--border2); border-radius:7px; background:var(--surface); box-shadow:0 5px 18px rgba(0,0,0,.18); font-size:.68rem; line-height:1.5; color:var(--text-muted); }
+        .qsh-summary { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:3px 10px 7px; }
+        .qsh-summary-card { min-width:0; padding:5px 8px; border:1px solid var(--border2); border-radius:6px; background:var(--surface2); }
+        .qsh-summary-label { font-size:.61rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .qsh-summary-value { margin-top:1px; font-family:'DM Mono',monospace; font-size:1.04rem; line-height:1.2; font-weight:700; overflow-wrap:anywhere; }
+        .qsh-summary-info { position:absolute; top:-1px; right:10px; z-index:2; }
+        .qsh-summary-note { font-size:.66rem; line-height:1.45; color:var(--text-dim); }
+        .qsh-storage { margin:0 10px 6px; padding:7px 9px; border:1px solid var(--border2); border-radius:7px; background:var(--surface2); }
         .qsh-storage-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; }
         .qsh-storage-title { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.12em; color:var(--text-muted); }
         .qsh-storage-total { font-family:'DM Mono',monospace; font-size:1.02rem; font-weight:700; font-variant-numeric:tabular-nums; }
-        .qsh-storage-track { display:flex; height:9px; overflow:hidden; border-radius:99px; background:var(--border); }
+        .qsh-storage-track { display:flex; height:8px; overflow:hidden; border-radius:99px; background:var(--border); }
         .qsh-storage-used { height:100%; background:var(--accent); transition:width .25s ease; }
-        .qsh-storage-meta { display:flex; justify-content:space-between; gap:8px; margin-top:5px; color:var(--text-dim); font-size:.65rem; }
-        .qsh-storage-section { margin-top:7px; }
-        .qsh-storage-section-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; font-size:.67rem; font-weight:650; }
-        .qsh-storage-legend { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 4px; color:var(--text-dim); font-size:.6rem; }
+        .qsh-storage-meta { display:flex; justify-content:space-between; gap:8px; margin-top:5px; color:var(--text-dim); font-size:.63rem; }
+        .qsh-storage-section { margin-top:6px; }
+        .qsh-storage-section-title { display:flex; align-items:center; gap:6px; margin-bottom:4px; font-size:.67rem; font-weight:650; }
+        .qsh-storage-sort { margin-left:auto; color:var(--text-dim); font-size:.61rem; font-weight:400; }
+        .qsh-storage-legend { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 3px; color:var(--text-dim); font-size:.6rem; }
         .qsh-storage-legend span { display:inline-flex; align-items:center; gap:4px; }
         .qsh-storage-legend i { display:inline-block; width:7px; height:7px; border-radius:2px; }
-        .qsh-storage-row { padding:5px 0; border-top:1px solid var(--border); }
-        .qsh-storage-row-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:.73rem; }
+        .qsh-storage-row { padding:4px 0; border-top:1px solid var(--border); }
+        .qsh-storage-row-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:.71rem; }
         .qsh-storage-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .qsh-storage-size { flex:0 0 auto; font-family:'DM Mono',monospace; font-variant-numeric:tabular-nums; }
-        .qsh-storage-sub { margin-top:2px; color:var(--text-dim); font-size:.58rem; line-height:1.35; }
-        .qsh-storage-row-track { display:flex; height:4px; margin-top:6px; overflow:hidden; border-radius:99px; background:var(--border); }
+        .qsh-storage-sub { margin-top:1px; color:var(--text-dim); font-size:.57rem; line-height:1.3; }
+        .qsh-storage-row-track { display:flex; height:3px; margin-top:4px; overflow:hidden; border-radius:99px; background:var(--border); }
         .qsh-storage-row-json { background:var(--accent); }
         .qsh-storage-row-media { background:#28a58b; }
         .qsh-storage-row-audio { background:#d5a34c; }
-        .qsh-storage-note { margin-top:5px; color:var(--text-dim); font-size:.61rem; line-height:1.45; }
-
-        .qsh-list { overflow: auto; padding: 0 10px 7px; flex: 1; min-height:0; }
-        @media (max-width: 380px) { .qsh-summary { gap:4px; padding:4px 8px 6px; } .qsh-summary-card { padding:5px 6px; } .qsh-summary-label { font-size:.56rem; } .qsh-summary-value { font-size:.98rem; } .qsh-storage { max-height:24vh; } }
-        .qsh-empty { padding: 28px 8px; text-align: center; font-size: .85rem; color: var(--text-muted); }
-        .qsh-item { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); }
-        .qsh-item.expired { opacity: .7; }
-        .qsh-item-head { display: flex; align-items: center; gap: 8px; }
-        .qsh-badge { flex-shrink: 0; padding: 1px 7px; border-radius: 10px; font-size: .68rem; border: 1px solid var(--border2); color: var(--text-muted); }
-        .qsh-item-title { font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
-        .qsh-meta { margin-top: 4px; font-size: .72rem; color: var(--text-muted); }
-        .qsh-stats { margin-top: 4px; font-family: 'DM Mono', monospace; font-size: .85rem; }
-        .qsh-detail { margin-top: 2px; font-size: .7rem; color: var(--text-dim); overflow-wrap: anywhere; }
-        .qsh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-        .qsh-btn { min-height: 36px; padding: 4px 12px; border-radius: 6px; font-size: .8rem; cursor: pointer; border: 1px solid var(--border2); background: var(--surface); color: var(--text); }
-        .qsh-btn.danger { color: #e06c6c; border-color: #e06c6c; }
-        .qsh-foot { padding: 6px 16px 12px; text-align: right; }
-        .qsh-link { background: none; border: none; padding: 4px; font-size: .72rem; color: var(--text-dim); text-decoration: underline; cursor: pointer; }
+        .qsh-bar { display:flex; align-items:center; gap:8px; padding:0 10px 6px; font-size:.68rem; color:var(--text-dim); }
+        .qsh-list { padding:0 10px 7px; }
+        .qsh-empty { padding:20px 8px; text-align:center; font-size:.85rem; color:var(--text-muted); }
+        .qsh-item { margin-bottom:6px; padding:7px 9px; border:1px solid var(--border2); border-radius:8px; background:var(--surface2); }
+        .qsh-item.expired { opacity:.7; }
+        .qsh-item-head { display:flex; align-items:center; gap:6px; min-width:0; }
+        .qsh-badge { flex:0 0 auto; padding:1px 6px; border-radius:10px; font-size:.63rem; border:1px solid var(--border2); color:var(--text-muted); }
+        .qsh-item-title { min-width:0; font-weight:600; font-size:.82rem; overflow-wrap:anywhere; }
+        .qsh-meta { margin-top:2px; font-size:.66rem; color:var(--text-muted); }
+        .qsh-stats { margin-top:3px; font-family:'DM Mono',monospace; font-size:.76rem; line-height:1.35; }
+        .qsh-detail { margin-top:2px; font-size:.65rem; color:var(--text-dim); overflow-wrap:anywhere; }
+        .qsh-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
+        .qsh-btn { min-height:32px; padding:3px 10px; border-radius:6px; font-size:.74rem; cursor:pointer; border:1px solid var(--border2); background:var(--surface); color:var(--text); }
+        .qsh-btn.danger { color:#e06c6c; border-color:#e06c6c; }
+        .qsh-foot { flex:0 0 auto; padding:4px 12px 8px; text-align:right; border-top:1px solid var(--border); background:var(--surface); }
+        .qsh-link { background:none; border:0; padding:4px; font-size:.68rem; color:var(--text-dim); text-decoration:underline; cursor:pointer; }
+        @media (max-width:380px) {
+          .qsh-panel { width:96vw; height:94vh; height:94dvh; }
+          .qsh-summary { gap:4px; padding:3px 8px 6px; }
+          .qsh-summary-card { padding:4px 6px; }
+          .qsh-summary-label { font-size:.56rem; }
+          .qsh-summary-value { font-size:.98rem; }
+          .qsh-storage { margin-left:8px; margin-right:8px; }
+          .qsh-list { padding-left:8px; padding-right:8px; }
+        }
         /* ═══ 全幅（PC・スマホ共通）のオーバーレイ／ダイアログ用スタイル ═══
            ※ 以前はスマホ用 @media (max-width: 640px) の中に置かれていたため、PCでは効いていなかった。 */
         /* ── 受信などの長時間処理：進捗オーバーレイ（操作ブロック） ── */
@@ -10045,12 +10050,13 @@ function qcardShBuild() {
     el.id = 'qcard-sh-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'MY SPACE');
     el.innerHTML =
         '<div class="qsh-panel">' +
-          '<div class="qsh-head"><div class="qsh-title">MY SPACE</div><button type="button" class="qsh-x" data-act="close" aria-label="閉じる">✕</button></div>' +
-          '<details class="qsh-info qsh-note-info"><summary aria-label="MY SPACEについて"></summary><div class="qsh-summary-note">作成数はこの端末に保存された現在のデータを集計します。共有履歴と作成者情報もこの端末に保存されています。共有リンク（復号キー付き）を含むため、公共のパソコンや共有端末では使わないでください。</div></details>' +
-          '<div class="qsh-summary" id="qsh-summary"></div>' +
-          '<section class="qsh-storage" id="qsh-storage" aria-label="ストレージ使用状況"><div class="qsh-storage-head"><span class="qsh-storage-title">LOCAL STORAGE</span><span class="qsh-storage-total">計測中…</span></div><div class="qsh-storage-track"><div class="qsh-storage-used" style="width:0%"></div></div><div class="qsh-storage-meta"><span>使用量を確認しています</span><span>—</span></div><div class="qsh-storage-section"><div class="qsh-storage-section-title"><span>シナリオ別容量</span><span class="qsh-storage-sort">容量が大きい順</span></div><div class="qsh-storage-legend"><span><i style="background:var(--accent)"></i>本文・設定</span><span><i style="background:#28a58b"></i>画像</span><span><i style="background:#d5a34c"></i>音声</span></div><div class="qsh-storage-rows"></div></div><details class="qsh-info qsh-storage-info"><summary aria-label="容量表示について"></summary><div class="qsh-storage-note">ブラウザの容量は推定値です。シナリオ別容量は本文と紐付いたメディアから算出した概算で、ブラウザ全体の使用量とは一致しません。</div></details></section>' +
-          '<div class="qsh-bar"><button type="button" class="qsh-btn" data-act="refresh">更新</button><span class="qsh-status"></span></div>' +
-          '<div class="qsh-list"></div>' +
+          '<div class="qsh-head"><div class="qsh-title">MY SPACE</div><details class="qsh-info qsh-note-info"><summary aria-label="MY SPACEについて"></summary><div class="qsh-pop-note">作成数はこの端末に保存された現在のデータを集計します。共有履歴と作成者情報もこの端末に保存されています。共有リンク（復号キー付き）を含むため、公共のパソコンや共有端末では使わないでください。</div></details><button type="button" class="qsh-x" data-act="close" aria-label="閉じる">✕</button></div>' +
+          '<div class="qsh-scroll">' +
+            '<div class="qsh-summary" id="qsh-summary"></div>' +
+            '<section class="qsh-storage" id="qsh-storage" aria-label="ストレージ使用状況"><div class="qsh-storage-head"><span class="qsh-storage-title">LOCAL STORAGE</span><span class="qsh-storage-total">計測中…</span></div><div class="qsh-storage-track"><div class="qsh-storage-used" style="width:0%"></div></div><div class="qsh-storage-meta"><span>使用量を確認しています</span><span>—</span></div><div class="qsh-storage-section"><div class="qsh-storage-section-title"><span>シナリオ別容量</span><span class="qsh-storage-sort">容量が大きい順</span><details class="qsh-info qsh-storage-info"><summary aria-label="容量表示について"></summary><div class="qsh-pop-note">ブラウザの容量は推定値です。シナリオ別容量は本文と紐付いたメディアから算出した概算で、ブラウザ全体の使用量とは一致しません。</div></details></div><div class="qsh-storage-legend"><span><i style="background:var(--accent)"></i>本文・設定</span><span><i style="background:#28a58b"></i>画像</span><span><i style="background:#d5a34c"></i>音声</span></div><div class="qsh-storage-rows"></div></div></section>' +
+            '<div class="qsh-bar"><button type="button" class="qsh-btn" data-act="refresh">更新</button><span class="qsh-status"></span></div>' +
+            '<div class="qsh-list"></div>' +
+          '</div>' +
           '<div class="qsh-foot"><button type="button" class="qsh-link" data-act="clear">この端末の履歴をすべて消去</button></div>' +
         '</div>';
     el.addEventListener('click', function(e) {
@@ -10106,7 +10112,7 @@ function qcardMySpaceRenderSummary(list) {
     metric('保存', saves);
     metric('統計取得済', knownStats);
     var info = document.createElement('details');
-    info.className = 'qsh-info';
+    info.className = 'qsh-info qsh-summary-info';
     var infoLabel = document.createElement('summary');
     infoLabel.setAttribute('aria-label', '数値について');
     var note = document.createElement('div');
@@ -10239,9 +10245,10 @@ function qcardShRender() {
                   : expired ? '期限切れ' : '期限まで あと ' + qcardFmtRemain(it.expiresAt - now);
         row.appendChild(el('div', 'qsh-meta', '作成 ' + qcardFmtDateTime(it.createdAt) + ' ・ ' + state));
         var s = it.stats;
-        var stats = s ? '閲覧 ' + (s.viewCount || 0) + '回 ・ 推定閲覧者 ' + (s.uniqueViewers || 0) + '人 ・ Qcard保存 ' + (s.qcardSaveCount || 0) + '回' + (s.fetchedAt ? '（' + qcardFmtDateTime(s.fetchedAt) + ' 時点）' : '')
-                      : (expired ? '統計を取得できません（期限切れ）' : '閲覧・保存統計：—');
+        var stats = s ? '閲覧 ' + (s.viewCount || 0) + ' ・ 推定閲覧者 ' + (s.uniqueViewers || 0) + ' ・ 保存 ' + (s.qcardSaveCount || 0)
+                      : (expired ? '統計未取得（期限切れ）' : '閲覧・保存 —');
         row.appendChild(el('div', 'qsh-stats', stats));
+        if (s && s.fetchedAt) row.appendChild(el('div', 'qsh-detail', qcardFmtDateTime(s.fetchedAt) + ' 時点'));
         if (s && s.daily && s.daily.length) {                                         // 詳細表示（関門が開いている場合のみ）
             row.appendChild(el('div', 'qsh-detail', '日別：' + s.daily.map(function(d) { return d.day + ' ' + d.views + '回'; }).join(' / ')));
         }
