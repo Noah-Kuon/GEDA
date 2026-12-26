@@ -8586,22 +8586,43 @@ window.updateItemMediaBadges = updateItemMediaBadges;
 function mediaRemoveCard(cardId, item, slot) {
     slot = (slot === 'back') ? 'back' : 'front';
     mediaDB.remove(cardId).then(function() {
+        // IndexedDBの実体を削除したら、DOMとシナリオデータの参照も同時に解除する。
+        // IDを残すと、次回の共有時に削除済み画像を再アップロードしようとして失敗する。
+        var meta = (typeof getCardMeta === 'function') ? getCardMeta(item) : null;
         if (slot === 'front') {
-            item.classList.remove('has-media', 'media-ready');
+            delete item.dataset.mediaId;
+            delete item.dataset.mediaUrl;
+            if (meta) {
+                delete meta.mediaId;
+                delete meta.mediaUrl;
+            }
+            item.classList.remove('has-media', 'media-ready', 'media-processing');
             var img = item.querySelector('.card-media-layer img');
             if (img) {
                 if (img.dataset.mediaObjectUrl) { try { URL.revokeObjectURL(img.dataset.mediaObjectUrl); } catch (_) {} delete img.dataset.mediaObjectUrl; }
                 img.src = '';
             }
         } else {
+            delete item.dataset.mediaIdBack;
+            delete item.dataset.mediaUrlBack;
+            if (meta) {
+                delete meta.mediaIdBack;
+                delete meta.mediaUrlBack;
+            }
             item.classList.remove('has-media-back');
         }
+        var activeAfterMediaRemove = (typeof getActive === 'function') ? getActive() : null;
+        if (activeAfterMediaRemove) activeAfterMediaRemove.updatedAt = nowMs();
+        if (typeof saveScenarios === 'function') saveScenarios();
         showToast(t('toast_img_removed'));
         //  このカードがオーバーレイで表示中なら、オーバーレイ側の画像も即時非表示
         if (typeof editCardItem !== 'undefined' && editCardItem === item) {
             overlayShowMediaForCard(item);
         }
         if (typeof window.studyRefreshMediaForCurrentCard === 'function') window.studyRefreshMediaForCurrentCard();
+    }).catch(function(e) {
+        console.warn('[Media] remove failed', e);
+        showToast('画像を削除できませんでした。再度お試しください。');
     });
 }
 
