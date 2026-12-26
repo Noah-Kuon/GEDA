@@ -8581,8 +8581,8 @@ window.updateItemMediaBadges = updateItemMediaBadges;
 
 // 画像を削除
 //  slot: 'front'（既定）または 'back'。back削除はグリッドの表画像に触れない。
-//  元の挙動を踏襲し、mediaId自体（スロットの参照キー）は消さない。
-//        再度その面に画像を登録した際に同じキーを再利用できるようにするため。
+//  IndexedDBの実体を削除した後、対応するmediaIdも解除する。
+//  削除済みIDを残すと、次回の共有時に存在しない画像を再アップロードしようとして失敗する。
 function mediaRemoveCard(cardId, item, slot) {
     slot = (slot === 'back') ? 'back' : 'front';
     mediaDB.remove(cardId).then(function() {
@@ -12031,9 +12031,60 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     var active = getActive();
     if (!active) { showToast('シナリオがありません'); return; }
 
-    // 共有用のdeep clone（本体データを変更しない）
+    // 共有用のdeep cloneを作成する。
+    // IndexedDBに実体がない古いメディア参照は、共有処理の前に整理する。
+    // 画像のない空カードは対象外のまま、実体のないmediaIdだけを除去する。
     var shareData = JSON.parse(JSON.stringify(active));
     var cards = shareData.data || [];
+    var staleMediaRefsRemoved = false;
+    if (!(opts && opts.textOnly)) {
+        try {
+            var sourceCards = Array.isArray(active.data) ? active.data : [];
+            for (var mi = 0; mi < cards.length; mi++) {
+                var shareCard = cards[mi];
+                var sourceCardForMedia = sourceCards[mi];
+                if (!shareCard) continue;
+                var mediaSlots = [
+                    { idKey: 'mediaId', urlKey: 'mediaUrl', label: 'front' },
+                    { idKey: 'mediaIdBack', urlKey: 'mediaUrlBack', label: 'back' }
+                ];
+                for (var ms = 0; ms < mediaSlots.length; ms++) {
+                    var slotInfo = mediaSlots[ms];
+                    var staleId = shareCard[slotInfo.idKey];
+                    if (!staleId) continue;
+                    // IndexedDBの読み取り自体が失敗した場合は、欠損と決めつけず共有を中止する。
+                    var storedMedia = await mediaDB.get(staleId);
+                    if (storedMedia && storedMedia.blob && storedMedia.blob.size > 0) continue;
+                    delete shareCard[slotInfo.idKey];
+                    delete shareCard[slotInfo.urlKey];
+                    if (sourceCardForMedia) {
+                        delete sourceCardForMedia[slotInfo.idKey];
+                        delete sourceCardForMedia[slotInfo.urlKey];
+                    }
+                    staleMediaRefsRemoved = true;
+                    console.warn('[Scenario Share] removed stale media reference:', mi + 1, slotInfo.label);
+                }
+            }
+            if (shareData.deckBackMediaId) {
+                var storedDeckBack = await mediaDB.get(shareData.deckBackMediaId);
+                if (!storedDeckBack || !storedDeckBack.blob || !storedDeckBack.blob.size) {
+                    delete shareData.deckBackMediaId;
+                    delete shareData.deckBackMediaUrl;
+                    delete shareData.deckBackMime;
+                    delete active.deckBackMediaId;
+                    delete active.deckBackMediaUrl;
+                    delete active.deckBackMime;
+                    staleMediaRefsRemoved = true;
+                    console.warn('[Scenario Share] removed stale deck-back media reference');
+                }
+            }
+            if (staleMediaRefsRemoved) saveScenarios();
+        } catch (mediaCheckError) {
+            console.warn('[Scenario Share] local media preflight failed:', mediaCheckError);
+            showToast('端末内の画像データを確認できなかったため、共有を中止しました。再度お試しください。');
+            return;
+        }
+    }
     var scenarioLineageHash = await qcardLineageScenarioHash(shareData);
     delete shareData.qcardLineage;
     var scenarioLineage = active.qcardLineage || null;
