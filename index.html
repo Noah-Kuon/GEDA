@@ -2767,44 +2767,50 @@ gtag('config', 'G-N4YT1WL75G', {
         /* ── 共有履歴の画面（全幅） ── */
         #qcard-sh-modal { display: none; position: fixed; inset: 0; z-index: 2147483002; align-items: center; justify-content: center; background: rgba(5,7,11,0.6); }
         #qcard-sh-modal.open { display: flex; }
-        .qsh-panel { width: min(94vw, 560px); max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box;
+        .qsh-panel { width: min(94vw, 560px); max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; box-sizing: border-box;
             background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 12px;
             box-shadow: 0 12px 40px rgba(0,0,0,0.45); overflow: hidden; }
-        .qsh-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; }
+        .qsh-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 3px; }
         .qsh-title { font-weight: 700; font-size: 1rem; }
         .qsh-x { min-width: 36px; height: 36px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
-        .qsh-note { padding: 0 16px 8px; font-size: .72rem; line-height: 1.55; color: var(--text-muted); }
+        .qsh-note { padding: 0 12px 5px; font-size: .68rem; line-height: 1.45; color: var(--text-muted); }
         .qsh-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px 8px; font-size: .72rem; color: var(--text-dim); }
 
-        .qsh-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:8px 12px 10px; }
-        .qsh-summary-card { min-width:0; padding:10px 12px; border:1px solid var(--border2); border-radius:8px; background:var(--surface2); }
-        .qsh-summary-label { font-size:.68rem; color:var(--text-muted); }
-        .qsh-summary-value { margin-top:3px; font-family:'DM Mono',monospace; font-size:1.25rem; font-weight:700; overflow-wrap:anywhere; }
-        .qsh-summary-note { grid-column:1/-1; font-size:.68rem; line-height:1.5; color:var(--text-dim); padding:0 2px; }
-        .qsh-storage { margin:0 12px 10px; padding:12px; border:1px solid var(--border2); border-radius:8px; background:var(--surface2); max-height:38vh; overflow:auto; flex:0 0 auto; }
-        .qsh-storage-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+        .qsh-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px 10px 7px; }
+        .qsh-summary-card { min-width:0; padding:6px 8px; border:1px solid var(--border2); border-radius:6px; background:var(--surface2); }
+        .qsh-summary-label { font-size:.61rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .qsh-summary-value { margin-top:1px; font-family:'DM Mono',monospace; font-size:1.08rem; line-height:1.25; font-weight:700; overflow-wrap:anywhere; }
+        .qsh-summary-note { font-size:.66rem; line-height:1.45; color:var(--text-dim); padding:5px 2px 0; }
+        .qsh-info { grid-column:1/-1; font-size:.62rem; color:var(--text-dim); }
+        .qsh-info summary { width:max-content; cursor:pointer; list-style:none; color:var(--text-muted); user-select:none; }
+        .qsh-info summary::-webkit-details-marker { display:none; }
+        .qsh-info summary::before { content:'ⓘ'; font-size:.78rem; }
+        .qsh-info[open] summary { margin-bottom:2px; }
+        .qsh-storage { margin:0 10px 7px; padding:8px 9px; border:1px solid var(--border2); border-radius:7px; background:var(--surface2); max-height:27vh; overflow:auto; flex:0 1 auto; }
+        .qsh-storage-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; }
         .qsh-storage-title { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.12em; color:var(--text-muted); }
-        .qsh-storage-total { font-family:'DM Mono',monospace; font-size:1.15rem; font-weight:700; font-variant-numeric:tabular-nums; }
+        .qsh-storage-total { font-family:'DM Mono',monospace; font-size:1.02rem; font-weight:700; font-variant-numeric:tabular-nums; }
         .qsh-storage-track { display:flex; height:9px; overflow:hidden; border-radius:99px; background:var(--border); }
         .qsh-storage-used { height:100%; background:var(--accent); transition:width .25s ease; }
         .qsh-storage-meta { display:flex; justify-content:space-between; gap:8px; margin-top:5px; color:var(--text-dim); font-size:.65rem; }
-        .qsh-storage-section { margin-top:12px; }
-        .qsh-storage-section-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; font-size:.7rem; font-weight:650; }
+        .qsh-storage-section { margin-top:7px; }
+        .qsh-storage-section-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; font-size:.67rem; font-weight:650; }
         .qsh-storage-legend { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 4px; color:var(--text-dim); font-size:.6rem; }
         .qsh-storage-legend span { display:inline-flex; align-items:center; gap:4px; }
         .qsh-storage-legend i { display:inline-block; width:7px; height:7px; border-radius:2px; }
-        .qsh-storage-row { padding:8px 0; border-top:1px solid var(--border); }
+        .qsh-storage-row { padding:5px 0; border-top:1px solid var(--border); }
         .qsh-storage-row-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:.73rem; }
         .qsh-storage-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .qsh-storage-size { flex:0 0 auto; font-family:'DM Mono',monospace; font-variant-numeric:tabular-nums; }
-        .qsh-storage-sub { margin-top:3px; color:var(--text-dim); font-size:.62rem; }
+        .qsh-storage-sub { margin-top:2px; color:var(--text-dim); font-size:.58rem; line-height:1.35; }
         .qsh-storage-row-track { display:flex; height:4px; margin-top:6px; overflow:hidden; border-radius:99px; background:var(--border); }
         .qsh-storage-row-json { background:var(--accent); }
         .qsh-storage-row-media { background:#28a58b; }
         .qsh-storage-row-audio { background:#d5a34c; }
-        .qsh-storage-note { margin-top:8px; color:var(--text-dim); font-size:.62rem; line-height:1.5; }
+        .qsh-storage-note { margin-top:5px; color:var(--text-dim); font-size:.61rem; line-height:1.45; }
 
-        .qsh-list { overflow: auto; padding: 0 12px 8px; flex: 1; }
+        .qsh-list { overflow: auto; padding: 0 10px 7px; flex: 1; min-height:0; }
+        @media (max-width: 380px) { .qsh-summary { gap:4px; padding:4px 8px 6px; } .qsh-summary-card { padding:5px 6px; } .qsh-summary-label { font-size:.56rem; } .qsh-summary-value { font-size:.98rem; } .qsh-storage { max-height:24vh; } }
         .qsh-empty { padding: 28px 8px; text-align: center; font-size: .85rem; color: var(--text-muted); }
         .qsh-item { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); }
         .qsh-item.expired { opacity: .7; }
@@ -10040,9 +10046,9 @@ function qcardShBuild() {
     el.innerHTML =
         '<div class="qsh-panel">' +
           '<div class="qsh-head"><div class="qsh-title">MY SPACE</div><button type="button" class="qsh-x" data-act="close" aria-label="閉じる">✕</button></div>' +
-          '<div class="qsh-note">作成数はこの端末に保存された現在のデータを集計します。共有履歴と作成者情報もこの端末に保存されています。共有リンク（復号キー付き）を含むため、公共のパソコンや共有端末では使わないでください。</div>' +
+          '<details class="qsh-info qsh-note-info"><summary aria-label="MY SPACEについて"></summary><div class="qsh-summary-note">作成数はこの端末に保存された現在のデータを集計します。共有履歴と作成者情報もこの端末に保存されています。共有リンク（復号キー付き）を含むため、公共のパソコンや共有端末では使わないでください。</div></details>' +
           '<div class="qsh-summary" id="qsh-summary"></div>' +
-          '<section class="qsh-storage" id="qsh-storage" aria-label="ストレージ使用状況"><div class="qsh-storage-head"><span class="qsh-storage-title">LOCAL STORAGE</span><span class="qsh-storage-total">計測中…</span></div><div class="qsh-storage-track"><div class="qsh-storage-used" style="width:0%"></div></div><div class="qsh-storage-meta"><span>使用量を確認しています</span><span>—</span></div><div class="qsh-storage-section"><div class="qsh-storage-section-title"><span>シナリオ別容量</span><span class="qsh-storage-sort">容量が大きい順</span></div><div class="qsh-storage-legend"><span><i style="background:var(--accent)"></i>本文・設定</span><span><i style="background:#28a58b"></i>画像</span><span><i style="background:#d5a34c"></i>音声</span></div><div class="qsh-storage-rows"></div></div><div class="qsh-storage-note">ブラウザの容量は推定値です。シナリオ別容量は本文と紐付いたメディアから算出した概算で、ブラウザ全体の使用量とは一致しません。</div></section>' +
+          '<section class="qsh-storage" id="qsh-storage" aria-label="ストレージ使用状況"><div class="qsh-storage-head"><span class="qsh-storage-title">LOCAL STORAGE</span><span class="qsh-storage-total">計測中…</span></div><div class="qsh-storage-track"><div class="qsh-storage-used" style="width:0%"></div></div><div class="qsh-storage-meta"><span>使用量を確認しています</span><span>—</span></div><div class="qsh-storage-section"><div class="qsh-storage-section-title"><span>シナリオ別容量</span><span class="qsh-storage-sort">容量が大きい順</span></div><div class="qsh-storage-legend"><span><i style="background:var(--accent)"></i>本文・設定</span><span><i style="background:#28a58b"></i>画像</span><span><i style="background:#d5a34c"></i>音声</span></div><div class="qsh-storage-rows"></div></div><details class="qsh-info qsh-storage-info"><summary aria-label="容量表示について"></summary><div class="qsh-storage-note">ブラウザの容量は推定値です。シナリオ別容量は本文と紐付いたメディアから算出した概算で、ブラウザ全体の使用量とは一致しません。</div></details></section>' +
           '<div class="qsh-bar"><button type="button" class="qsh-btn" data-act="refresh">更新</button><span class="qsh-status"></span></div>' +
           '<div class="qsh-list"></div>' +
           '<div class="qsh-foot"><button type="button" class="qsh-link" data-act="clear">この端末の履歴をすべて消去</button></div>' +
@@ -10094,17 +10100,21 @@ function qcardMySpaceRenderSummary(list) {
         card.appendChild(l); card.appendChild(v); box.appendChild(card);
     }
     metric('シナリオ', scenarioCount);
-    metric('記入済みカード', populatedCards);
-    metric('共有作品', sharedCount);
-    metric('共有閲覧数', views);
-    metric('Qcard保存数', saves);
-    metric('統計取得済み共有', knownStats);
+    metric('記入済', populatedCards);
+    metric('共有', sharedCount);
+    metric('閲覧', views);
+    metric('保存', saves);
+    metric('統計取得済', knownStats);
+    var info = document.createElement('details');
+    info.className = 'qsh-info';
+    var infoLabel = document.createElement('summary');
+    infoLabel.setAttribute('aria-label', '数値について');
     var note = document.createElement('div');
     note.className = 'qsh-summary-note';
     note.textContent = knownStats
-        ? '共有閲覧数・Qcard保存数は統計を取得できた ' + knownStats + ' 件分の合計です。推定閲覧者数は共有ごとに表示します（共有間で同じ人が重複する可能性があるため、全体合計にはしていません）。Qcard保存数は保存イベント数であり、保存した実人数ではありません。'
-        : '共有統計はMY SPACEを開いたとき、または「更新」を押したときに取得します。共有履歴はこの端末に保存されたものが対象です。';
-    box.appendChild(note);
+        ? '閲覧・保存は統計取得済み ' + knownStats + ' 件分の合計です。閲覧者数は共有間で重複する可能性があるため合算していません。保存数は実人数ではなく保存イベント数です。'
+        : '共有統計は画面を開いたとき、または「更新」を押したときに取得します。共有履歴はこの端末に保存されたものが対象です。';
+    info.appendChild(infoLabel); info.appendChild(note); box.appendChild(info);
 }
 
 function qcardStorageFormatBytes(bytes) {
