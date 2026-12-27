@@ -19405,7 +19405,17 @@ async function importJSONFromText(file, text) {
 // ===== 取り込み時の保存失敗対策（保存先・データ形式は変更しない）=====
 // localStorage.setItem は1キー単位で書き込まれるため、失敗しても保存済みの既存データは変わらない。
 // 失敗した場合は、メモリ上に追加した分を取り消し、画面と保存内容が食い違う状態を残さない。
-function qcardSnapshotScenarios() { return { list: scenarios.slice(), activeId: activeScenarioId }; }
+function qcardSnapshotScenarios() {
+    // 深いコピー。structuredClone 非対応の古いブラウザでは JSON 経由にフォールバックする
+    // （シナリオは JSON として保存できる値だけで構成されている）。
+    var copy = (typeof structuredClone === 'function')
+        ? structuredClone(scenarios)
+        : JSON.parse(JSON.stringify(scenarios));
+    return { list: copy, activeId: activeScenarioId };
+}
+function qcardIsQuotaError(err) {
+    return !!err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014);
+}
 function qcardRollbackScenarioAdd(added, snapshot, prevActiveId) {
     if (snapshot) { scenarios = snapshot.list; activeScenarioId = snapshot.activeId; }
     else if (Array.isArray(added)) {
@@ -19413,30 +19423,18 @@ function qcardRollbackScenarioAdd(added, snapshot, prevActiveId) {
         if (prevActiveId !== undefined) activeScenarioId = prevActiveId;
     }
     // 保存前にIndexedDBへ書き込まれた添付データ（QCF v2の画像・音声）を、ベストエフォートで片付ける
-    if (Array.isArray(added)) {
+    if (Array.isArray(added) && typeof qcardPurgeLocalAttachments === 'function') {
         added.forEach(function(s) {
-            // カード単位の画像・音声を片付ける。
-            if (typeof qcardPurgeLocalAttachments === 'function') {
-                ((s && s.data) || []).forEach(function(card) {
-                    try {
-                        Promise.resolve(qcardPurgeLocalAttachments(card)).catch(function(e) {
-                            console.warn('[Import rollback] カード添付データの後片付けに失敗:', e);
-                        });
-                    } catch (e) {
-                        console.warn('[Import rollback] カード添付データの後片付けに失敗:', e);
-                    }
-                });
-            }
-            // シナリオ共通裏面画像も、既存データから参照されていない場合だけ片付ける。
-            if (s && typeof qcardPurgeLocalScenarioAttachments === 'function') {
-                try {
-                    Promise.resolve(qcardPurgeLocalScenarioAttachments(s)).catch(function(e) {
-                        console.warn('[Import rollback] シナリオ添付データの後片付けに失敗:', e);
-                    });
-                } catch (e) {
-                    console.warn('[Import rollback] シナリオ添付データの後片付けに失敗:', e);
-                }
-            }
+            ((s && s.data) || []).forEach(function(card) {
+                try { Promise.resolve(qcardPurgeLocalAttachments(card)).catch(function(){}); } catch (e) {}
+            });
+        });
+    }
+    // シナリオ単位の添付（共通裏面画像）。関数が存在する場合のみ実行する（別パッチで追加）。
+    if (Array.isArray(added) && typeof qcardPurgeLocalScenarioAttachments === 'function') {
+        added.forEach(function(s) {
+            try { Promise.resolve(qcardPurgeLocalScenarioAttachments(s)).catch(function(e) { console.warn('[Import rollback] シナリオ添付の後片付けに失敗:', e); }); }
+            catch (e) { console.warn('[Import rollback] シナリオ添付の後片付けに失敗:', e); }
         });
     }
 }
@@ -26016,30 +26014,15 @@ function qcardRenderTrash(){
  entries.forEach(function(row){var e=row.entry,sc=row.scenario;var wrap=document.createElement('div');wrap.className='qtrash-row';var info=document.createElement('div');info.className='qtrash-info';var name=document.createElement('div');name.className='qtrash-name';name.textContent=(e.card&&e.card.title)||((e.card&&e.card.content)||'').slice(0,48)||'タイトルのないカード';var meta=document.createElement('div');meta.className='qtrash-meta';meta.textContent=(sc.name||'シナリオ')+' ・ '+new Date(e.deletedAt||Date.now()).toLocaleString();info.append(name,meta);var actions=document.createElement('div');actions.className='qtrash-actions';var restore=document.createElement('button');restore.type='button';restore.textContent='復元';restore.onclick=function(){qcardRestoreTrashEntry(sc.id,e);};var purge=document.createElement('button');purge.type='button';purge.className='qtrash-purge';purge.textContent='完全削除';purge.onclick=function(){qcardPurgeTrashEntry(sc.id,e);};actions.append(restore,purge);wrap.append(info,actions);list.appendChild(wrap);});
 }
 function qcardRestoreTrashEntry(sid,entry){var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i<0)return;bin.splice(i,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);sc.updatedAt=nowMs();saveScenarios();if(activeScenarioId===sid)updateGrid();qcardRenderTrash();showToast('カードを復元しました');}
-async function qcardPurgeLocalScenarioAttachments(scenario){
- var mediaId=scenario&&scenario.deckBackMediaId;
- if(!mediaId)return;
- // 既存シナリオ・カード・ゴミ箱のいずれかが同じ画像を参照していれば削除しない。
- var referenced=scenarios.some(function(sc){
-  if(!sc)return false;
-  if(sc.deckBackMediaId===mediaId)return true;
-  var live=(sc.data||[]).some(function(c){return c&&(c.mediaId===mediaId||c.mediaIdBack===mediaId);});
-  var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&(c.mediaId===mediaId||c.mediaIdBack===mediaId);});
-  return live||trashed;
- });
- if(referenced)return;
- await mediaDB.remove(mediaId);
-}
 async function qcardPurgeLocalAttachments(card){
  var mediaIds=[card.mediaId,card.mediaIdBack].filter(function(v,i,a){return !!v&&a.indexOf(v)===i;});
  var audioKey=card.itvId||'';var mediaToRemove=[],uploadRecord=null,recordingRecords=[];
  function referencedElsewhere(field,value){
   if(!value)return false;
   return scenarios.some(function(sc){
-   var deckBack=(field==='mediaId'||field==='mediaIdBack')&&sc.deckBackMediaId===value;
    var live=(sc.data||[]).some(function(c){return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
    var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
-   return deckBack||live||trashed;
+   return live||trashed;
   });
  }
  try{
