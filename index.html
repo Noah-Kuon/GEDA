@@ -18851,10 +18851,12 @@ async function importObsidian(e) {
         var capacity = 8 - scenarios.length;
         if (capacity <= 0) { showToast('シナリオ上限（8個）に達しています'); return; }
         var obsImported = imported.slice(0, capacity);
+        var obsSnap = qcardSnapshotScenarios();
         obsImported.forEach(function(s){ scenarios.push(s); });
         activeScenarioId = imported[0].id;
         var obsAutoSwitched = applyBulkImportDisplayDefaults(obsImported);
-        saveScenarios(); renderScenarioTabs();
+        if (!qcardSaveOrRollback(obsImported, obsSnap)) return;
+        renderScenarioTabs();
         document.getElementById('colsInput').value = getActiveCols();
         updateGrid();
         showToast('ObsidianのMarkdownを ' + Math.min(imported.length, capacity) + ' シナリオ読み込みました' +
@@ -18884,12 +18886,14 @@ function importFromPaste() {
     }
 
     var pasteImported = [];
+    var pasteSnap = qcardSnapshotScenarios();
     result.scenarios.forEach(function(s) {
         if (scenarios.length < 8) { scenarios.push(s); pasteImported.push(s); }
     });
     activeScenarioId = result.activeId || result.scenarios[0].id;
     var pasteAutoSwitched = applyBulkImportDisplayDefaults(pasteImported);
-    saveScenarios(); renderScenarioTabs();
+    if (!qcardSaveOrRollback(pasteImported, pasteSnap)) return;
+    renderScenarioTabs();
     document.getElementById('colsInput').value = getActiveCols();
     updateGrid();
     ta.value = '';
@@ -18908,12 +18912,14 @@ function importMD(e) {
             showToast(t('toast_no_data')); return;
         }
         var mdImported = [];
+        var mdSnap = qcardSnapshotScenarios();
         result.scenarios.forEach(function(s) {
             if (scenarios.length < 8) { scenarios.push(s); mdImported.push(s); }
         });
         activeScenarioId = result.activeId || result.scenarios[0].id;
         var mdAutoSwitched = applyBulkImportDisplayDefaults(mdImported);
-        saveScenarios(); renderScenarioTabs();
+        if (!qcardSaveOrRollback(mdImported, mdSnap)) return;
+        renderScenarioTabs();
         document.getElementById('colsInput').value = getActiveCols();
         updateGrid();
         showToast(t('toast_md_file') + (mdAutoSwitched ? '（枚数が多いため表示を自動モードに切替）' : '')); closeDataModal();
@@ -19260,12 +19266,13 @@ async function importQCFv2FromArrayBuffer(file, buf) {
     if (!confirm(typeLabel + '「' + (list[0].title || list[0].name) + (list.length > 1 ? '」他 ' + (list.length - 1) + '件' : '」') + ' を新規シナリオとして追加しますか？')) {
         return;
     }
+    var v2Snap = qcardSnapshotScenarios();
     list.forEach(function(s) {
         var ex = scenarios.find(function(x){ return x.qcfId && x.qcfId === s.qcfId; });
         if (ex) { s.qcfId = qcfUid(); s.id = scnUid(); s.name = (s.title || s.name) + ' (インポート)'; }
         scenarios.push(s);
     });
-    afterImport(list[0].id, list);
+    if (!afterImport(list[0].id, list, v2Snap)) return;
     showToast('✅ ' + typeLabel + 'を読み込みました');
 }
 
@@ -19283,8 +19290,9 @@ async function importJSONFromText(file, text) {
             var gedaScenario = adapted.scenario;
             var gedaName = gedaScenario.title || gedaScenario.name || 'GEDA-CARD';
             if (!confirm('GEDA-CARD v1.0\n「' + gedaName + '」\n' + adapted.importedCount + '枚のカードを新しいシナリオとして追加します。\n\n既存データは置き換えません。続行しますか？')) return;
+            var gedaSnap = qcardSnapshotScenarios();
             scenarios.push(gedaScenario);
-            afterImport(gedaScenario.id, [gedaScenario]);
+            if (!afterImport(gedaScenario.id, [gedaScenario], gedaSnap)) return;
             showToast('GEDA-CARD v1.0を読み込みました');
             return;
         }
@@ -19377,30 +19385,83 @@ async function importJSONFromText(file, text) {
             document.getElementById('imp-cancel').onclick = close;
 
             document.getElementById('imp-add').onclick = function() {
+                var addSnap = qcardSnapshotScenarios();
                 list.forEach(function(s) {
                     var ex = scenarios.find(function(x){ return x.qcfId && x.qcfId === s.qcfId; });
                     if (ex) { s.qcfId = qcfUid(); s.id = scnUid(); s.name = (s.title || s.name) + ' (インポート)'; }
                     scenarios.push(s);
                 });
-                afterImport(list[0] ? list[0].id : null, list); close();
+                if (afterImport(list[0] ? list[0].id : null, list, addSnap)) close();   // 失敗時は画面を残し、取り消し済みのまま再試行・キャンセルできる
             };
             document.getElementById('imp-replace').onclick = function() {
                 if (!confirm(t('confirm_replace'))) return;
+                var replaceSnap = qcardSnapshotScenarios();
                 scenarios = list; activeScenarioId = activeId || list[0].id;
-                afterImport(null, list); close();
+                if (afterImport(null, list, replaceSnap)) close();
             };
         } catch(err) { showToast('読み込み失敗：' + err.message); }
 }
 
-function afterImport(focusId, newScenarios) {
+// ===== 取り込み時の保存失敗対策（保存先・データ形式は変更しない）=====
+// localStorage.setItem は1キー単位で書き込まれるため、失敗しても保存済みの既存データは変わらない。
+// 失敗した場合は、メモリ上に追加した分を取り消し、画面と保存内容が食い違う状態を残さない。
+function qcardSnapshotScenarios() { return { list: scenarios.slice(), activeId: activeScenarioId }; }
+function qcardRollbackScenarioAdd(added, snapshot, prevActiveId) {
+    if (snapshot) { scenarios = snapshot.list; activeScenarioId = snapshot.activeId; }
+    else if (Array.isArray(added)) {
+        added.forEach(function(s) { var i = scenarios.indexOf(s); if (i >= 0) scenarios.splice(i, 1); });
+        if (prevActiveId !== undefined) activeScenarioId = prevActiveId;
+    }
+    // 保存前にIndexedDBへ書き込まれた添付データ（QCF v2の画像・音声）を、ベストエフォートで片付ける
+    if (Array.isArray(added)) {
+        added.forEach(function(s) {
+            // カード単位の画像・音声を片付ける。
+            if (typeof qcardPurgeLocalAttachments === 'function') {
+                ((s && s.data) || []).forEach(function(card) {
+                    try {
+                        Promise.resolve(qcardPurgeLocalAttachments(card)).catch(function(e) {
+                            console.warn('[Import rollback] カード添付データの後片付けに失敗:', e);
+                        });
+                    } catch (e) {
+                        console.warn('[Import rollback] カード添付データの後片付けに失敗:', e);
+                    }
+                });
+            }
+            // シナリオ共通裏面画像も、既存データから参照されていない場合だけ片付ける。
+            if (s && typeof qcardPurgeLocalScenarioAttachments === 'function') {
+                try {
+                    Promise.resolve(qcardPurgeLocalScenarioAttachments(s)).catch(function(e) {
+                        console.warn('[Import rollback] シナリオ添付データの後片付けに失敗:', e);
+                    });
+                } catch (e) {
+                    console.warn('[Import rollback] シナリオ添付データの後片付けに失敗:', e);
+                }
+            }
+        });
+    }
+}
+function qcardSaveOrRollback(added, snapshot, prevActiveId) {
+    try { saveScenarios(); return true; }
+    catch (err) {
+        console.error('[Import] 保存に失敗したため取り込みを取り消しました:', err);
+        qcardRollbackScenarioAdd(added, snapshot, prevActiveId);
+        showToast('保存できませんでした。ブラウザの保存容量不足、または保存機能が制限されている可能性があります。今回の取り込みは取り消しました。');
+        return false;
+    }
+}
+
+function afterImport(focusId, newScenarios, snapshot) {
+    var prevActiveId = activeScenarioId;
     if (focusId) activeScenarioId = focusId;
     //  大量インポート対策①：新規シナリオが多いなら自動モードへ一時的に切替
     var autoSwitched = newScenarios ? applyBulkImportDisplayDefaults(newScenarios) : false;
-    saveScenarios(); renderScenarioTabs();
+    if (!qcardSaveOrRollback(newScenarios, snapshot, snapshot ? undefined : prevActiveId)) return false;
+    renderScenarioTabs();
     document.getElementById('colsInput').value = getActiveCols();
     updateGrid();
     showToast(t('toast_import_done') + (autoSwitched ? '（枚数が多いため表示を自動モードに切替）' : ''));
     closeDataModal();
+    return true;
 }
 
 function importCSV(e) {
@@ -25955,15 +26016,30 @@ function qcardRenderTrash(){
  entries.forEach(function(row){var e=row.entry,sc=row.scenario;var wrap=document.createElement('div');wrap.className='qtrash-row';var info=document.createElement('div');info.className='qtrash-info';var name=document.createElement('div');name.className='qtrash-name';name.textContent=(e.card&&e.card.title)||((e.card&&e.card.content)||'').slice(0,48)||'タイトルのないカード';var meta=document.createElement('div');meta.className='qtrash-meta';meta.textContent=(sc.name||'シナリオ')+' ・ '+new Date(e.deletedAt||Date.now()).toLocaleString();info.append(name,meta);var actions=document.createElement('div');actions.className='qtrash-actions';var restore=document.createElement('button');restore.type='button';restore.textContent='復元';restore.onclick=function(){qcardRestoreTrashEntry(sc.id,e);};var purge=document.createElement('button');purge.type='button';purge.className='qtrash-purge';purge.textContent='完全削除';purge.onclick=function(){qcardPurgeTrashEntry(sc.id,e);};actions.append(restore,purge);wrap.append(info,actions);list.appendChild(wrap);});
 }
 function qcardRestoreTrashEntry(sid,entry){var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i<0)return;bin.splice(i,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);sc.updatedAt=nowMs();saveScenarios();if(activeScenarioId===sid)updateGrid();qcardRenderTrash();showToast('カードを復元しました');}
+async function qcardPurgeLocalScenarioAttachments(scenario){
+ var mediaId=scenario&&scenario.deckBackMediaId;
+ if(!mediaId)return;
+ // 既存シナリオ・カード・ゴミ箱のいずれかが同じ画像を参照していれば削除しない。
+ var referenced=scenarios.some(function(sc){
+  if(!sc)return false;
+  if(sc.deckBackMediaId===mediaId)return true;
+  var live=(sc.data||[]).some(function(c){return c&&(c.mediaId===mediaId||c.mediaIdBack===mediaId);});
+  var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&(c.mediaId===mediaId||c.mediaIdBack===mediaId);});
+  return live||trashed;
+ });
+ if(referenced)return;
+ await mediaDB.remove(mediaId);
+}
 async function qcardPurgeLocalAttachments(card){
  var mediaIds=[card.mediaId,card.mediaIdBack].filter(function(v,i,a){return !!v&&a.indexOf(v)===i;});
  var audioKey=card.itvId||'';var mediaToRemove=[],uploadRecord=null,recordingRecords=[];
  function referencedElsewhere(field,value){
   if(!value)return false;
   return scenarios.some(function(sc){
+   var deckBack=(field==='mediaId'||field==='mediaIdBack')&&sc.deckBackMediaId===value;
    var live=(sc.data||[]).some(function(c){return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
    var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
-   return live||trashed;
+   return deckBack||live||trashed;
   });
  }
  try{
