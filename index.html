@@ -5388,6 +5388,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
  .qs-grid-slot #grid-size-bar .num{width:54px;min-height:36px;font-size:1rem}
  .qs-grid-slot #grid-size-bar .gs-icon{font-size:1rem}
 }
+.qs-note{margin:-2px 0 14px;font-size:.76rem;line-height:1.55;color:var(--text-dim)}
 @media(prefers-reduced-motion:reduce){#qs-backdrop{transition:none}}
 </style>
 
@@ -7593,8 +7594,44 @@ var IMG_OPT = {
     probeMaxEdge:  1536,
     desktopMaxEdge:1600,
     webpQuality:   0.80,
-    jpegQuality:   0.82
+    jpegQuality:   0.82,
+    // 上限以下で、かつこのサイズ以下の画像は再変換せずそのまま保存する（拡大・再圧縮の劣化と時間を避ける）
+    bypassBytes:   200 * 1024
 };
+
+// 画像の保存サイズ（長辺の上限）。ユーザーが設定画面で選ぶ。端末ごと（ブラウザ内）の設定。
+var QCARD_IMAGE_SIZE_LEVELS = [640, 800, 1024, 1280, 1600];
+var QCARD_IMAGE_SIZE_DEFAULT = 1024;
+function qcardGetImageMaxEdge() {
+    try {
+        var v = parseInt(localStorage.getItem('kp_image_max_edge'), 10);
+        if (QCARD_IMAGE_SIZE_LEVELS.indexOf(v) >= 0) return v;
+    } catch (e) {}
+    return QCARD_IMAGE_SIZE_DEFAULT;
+}
+function qcardSetImageMaxEdge(v) {
+    v = parseInt(v, 10);
+    if (QCARD_IMAGE_SIZE_LEVELS.indexOf(v) < 0) return false;
+    try { localStorage.setItem('kp_image_max_edge', String(v)); return true; } catch (e) { return false; }
+}
+// 画像の元サイズだけを、デコードせずに調べる（取得できなければ [0, 0]）
+function mediaProbeNaturalSize(file) {
+    return new Promise(function(resolve) {
+        var url = null, img = new Image(), settled = false;
+        function fin(w, h) {
+            if (settled) return;
+            settled = true;
+            try { if (url) URL.revokeObjectURL(url); } catch (_) {}
+            img.onload = null; img.onerror = null; img.src = '';
+            resolve([w || 0, h || 0]);
+        }
+        try { url = URL.createObjectURL(file); } catch (e) { fin(0, 0); return; }
+        img.onload = function() { fin(img.naturalWidth, img.naturalHeight); };
+        img.onerror = function() { fin(0, 0); };
+        setTimeout(function() { fin(0, 0); }, 4000);
+        img.src = url;
+    });
+}
 
 /**
  * 画像を「巨大な元画像を何枚もメモリ上に保持しない」方式で軽量化する。
@@ -7605,10 +7642,10 @@ var IMG_OPT = {
  *  3. 処理終了時に Image / ImageBitmap / Canvas / ObjectURL を明示的に解放する。
  *  4. 変換に失敗しても元ファイルへ無条件フォールバックせず、可能なら小さなJPEGを試す。
  */
-async function optimizeImageToWebP(file) {
+async function optimizeImageToWebP(file, options) {
     var isMobile = (typeof mediaIsMobileDevice === 'function') && mediaIsMobileDevice();
-    var maxEdge = isMobile ? IMG_OPT.maxEdge : IMG_OPT.desktopMaxEdge;
-    var probeMaxEdge = Math.max(maxEdge, IMG_OPT.probeMaxEdge || 1536);
+    var maxEdge = (options && options.maxEdge) || qcardGetImageMaxEdge();   // 設定画面（または取り込み前の確認画面）で選んだ長辺の上限
+    var probeMaxEdge = maxEdge;
     var originalSize = file && file.size ? file.size : 0;
     var bitmap = null;
     var canvas = null;
@@ -7636,14 +7673,29 @@ async function optimizeImageToWebP(file) {
 
     logStep('STEP 1 File', (file.name || '(unnamed)') + ' ' + originalSize + ' bytes');
 
+    // 元のサイズを先に調べる。上限より小さい画像は拡大しない。
+    var natural = await mediaProbeNaturalSize(file);
+    var nEdge = Math.max(natural[0], natural[1]);
+    // 上限以下で十分小さいJPEG/PNG/WebPは、再変換せずそのまま保存する（時間と画質劣化を避ける）。GIFは従来どおり変換する。
+    if (nEdge > 0 && nEdge <= maxEdge && originalSize > 0 && originalSize <= (IMG_OPT.bypassBytes || 0) &&
+        /^image\/(jpeg|png|webp)$/.test(file.type || '')) {
+        logStep('STEP 2 Bypass', natural[0] + 'x' + natural[1] + ' ' + originalSize + ' bytes');
+        return makeResult(file, file.type, natural[0], natural[1], natural[0], natural[1]);
+    }
+
     if (typeof createImageBitmap === 'function') {
         try {
             // STEP 2: 原寸probeは禁止。resizeWidthのみを指定し、アスペクト比を維持する。
             // probeそのものを最終処理に再利用するため、同じFileを二度デコードしない。
-            bitmap = await createImageBitmap(file, {
-                resizeWidth: probeMaxEdge,
-                resizeQuality: 'high'
-            });
+            var bmpOpts = null;
+            if (nEdge === 0) {
+                bmpOpts = { resizeWidth: probeMaxEdge, resizeQuality: 'high' };            // サイズ不明（従来動作）
+            } else if (nEdge > maxEdge) {
+                bmpOpts = (natural[0] >= natural[1])
+                    ? { resizeWidth: maxEdge, resizeQuality: 'high' }
+                    : { resizeHeight: maxEdge, resizeQuality: 'high' };                     // 長辺を上限まで縮小する
+            }
+            bitmap = bmpOpts ? await createImageBitmap(file, bmpOpts) : await createImageBitmap(file);
             logStep('STEP 2 Probe', bitmap.width + 'x' + bitmap.height);
 
             var ow = bitmap.width;
@@ -7666,15 +7718,15 @@ async function optimizeImageToWebP(file) {
                 canvas.toBlob(resolve, 'image/webp', IMG_OPT.webpQuality);
             });
 
-            if (webpBlob) return makeResult(webpBlob, 'image/webp', tw, th, ow, oh);
+            if (webpBlob) return makeResult(webpBlob, 'image/webp', tw, th, natural[0] || ow, natural[1] || oh);
 
             // WebP非対応時だけJPEGへフォールバック。
             var jpegBlob = await new Promise(function(resolve) {
                 canvas.toBlob(resolve, 'image/jpeg', IMG_OPT.jpegQuality);
             });
-            if (jpegBlob) return makeResult(jpegBlob, 'image/jpeg', tw, th, ow, oh);
+            if (jpegBlob) return makeResult(jpegBlob, 'image/jpeg', tw, th, natural[0] || ow, natural[1] || oh);
 
-            return makeResult(file, file.type || 'image/jpeg', tw, th, ow, oh);
+            return makeResult(file, file.type || 'image/jpeg', tw, th, natural[0] || ow, natural[1] || oh);
         } catch (e) {
             console.warn('[Media] createImageBitmap optimization failed:', e);
             // ここで原寸createImageBitmapへフォールバックしない。
@@ -8684,6 +8736,11 @@ const I18N = {
         qs_cat_display: '表示・レイアウト', qs_cat_learning: '学習・操作', qs_cat_app: 'アプリ設定', qs_cat_support: 'データ管理・ヘルプ',
         qs_desc_display: '文字・幅・高さ・比率・画像・共通裏面', qs_desc_learning: '出題方向・タイマー・学習操作', qs_desc_app: 'テーマ・ロゴ・言語', qs_desc_support: 'データ管理・ゴミ箱・ヘルプ',
         qs_row_grid: '行 × 列', qs_row_hide: '非表示カード', qs_row_media: '画像表示', qs_row_timer: 'タイマー', qs_row_playback_rate: '音声再生速度', qs_row_theme: 'テーマ', qs_row_lang: '言語',
+        qs_row_imgsize: '画像の保存サイズ', qs_note_imgsize: '変更後に取り込む画像に適用されます。保存済みの画像は変わりません。小さい画像は拡大しません。文字を含む画像は大きめを選んでください。',
+        qs_img_640: '超軽量（640px）', qs_img_800: '軽量（800px）', qs_img_1024: '標準（1024px）', qs_img_1280: '高画質（1280px）', qs_img_1600: '最大（1600px）',
+        qs_imgd_640: '容量を最優先。文字を含む画像には不向き', qs_imgd_800: '大量の取り込み向け', qs_imgd_1024: 'ほとんどの用途に最適', qs_imgd_1280: '一覧の画質を重視', qs_imgd_1600: '図表や細かい文字向け',
+        anki_dlg_title: 'Ankiデータの取り込み', anki_dlg_summary: 'カード {c}枚、画像 {i}枚を取り込みます。', anki_dlg_eta: '処理時間の目安：約{t}', anki_dlg_eta_measuring: '処理時間を測定中…', anki_dlg_eta_sec: '{n}秒', anki_dlg_eta_min: '{n}分',
+        anki_dlg_note: '取り込み中は、右下の「中止」でいつでも止められます。ここでの選択は、この取り込みだけに使われます（設定の既定値は変わりません）。', anki_dlg_cancel: 'キャンセル', anki_dlg_start: '取り込む',
         label_rows:         '行',
         label_cols:         '列',
         label_font:         '文字',
@@ -8920,6 +8977,11 @@ const I18N = {
         qs_cat_display: 'Display & layout', qs_cat_learning: 'Study & controls', qs_cat_app: 'App settings', qs_cat_support: 'Data & help',
         qs_desc_display: 'Text, size, ratio, images, shared card back', qs_desc_learning: 'Quiz direction, timer, study tools', qs_desc_app: 'Theme, logo, language', qs_desc_support: 'Data, trash, help',
         qs_row_grid: 'Rows × columns', qs_row_hide: 'Hidden cards', qs_row_media: 'Images', qs_row_timer: 'Timer', qs_row_playback_rate: 'Playback speed', qs_row_theme: 'Theme', qs_row_lang: 'Language',
+        qs_row_imgsize: 'Image size', qs_note_imgsize: 'Applies to images imported after this change. Saved images are not changed. Small images are never enlarged. For images with text, choose a larger size.',
+        qs_img_640: 'Extra light (640px)', qs_img_800: 'Light (800px)', qs_img_1024: 'Standard (1024px)', qs_img_1280: 'High quality (1280px)', qs_img_1600: 'Maximum (1600px)',
+        qs_imgd_640: 'Smallest files. Not for images with text', qs_imgd_800: 'Good for large imports', qs_imgd_1024: 'Best for most uses', qs_imgd_1280: 'Sharper card list', qs_imgd_1600: 'For diagrams and fine text',
+        anki_dlg_title: 'Import Anki data', anki_dlg_summary: 'Importing {c} cards and {i} images.', anki_dlg_eta: 'Estimated time: about {t}', anki_dlg_eta_measuring: 'Measuring processing time…', anki_dlg_eta_sec: '{n} sec', anki_dlg_eta_min: '{n} min',
+        anki_dlg_note: 'You can stop at any time with the Stop button at the bottom right. This choice applies to this import only (your default setting is unchanged).', anki_dlg_cancel: 'Cancel', anki_dlg_start: 'Import',
         label_rows:         'Rows',
         label_cols:         'Cols',
         label_font:         'Font',
@@ -14349,6 +14411,28 @@ function clearBulkImportRatioOverride() {
 //  大量インポート中の画像読み込み進捗を、消えるトーストの代わりに
 // 常時見える控えめなバッジで表示する（右下固定・完了後は少し待ってフェードアウト）。
 var _bulkProgressEl = null;
+var _bulkCancelHandler = null;   // 中止ボタンが押された時に呼ぶ関数（設定されている間だけボタンを表示する）
+var _bulkCancelling = false;
+var _bulkStartedAt = 0;
+function bulkProgressSetCancel(fn) {
+    _bulkCancelHandler = (typeof fn === 'function') ? fn : null;
+    _bulkCancelling = false;
+    var cb = document.getElementById('bulk-import-progress-cancel');
+    if (cb) { cb.disabled = false; cb.style.display = _bulkCancelHandler ? 'inline-block' : 'none'; }
+}
+function bulkProgressCancelling() {
+    _bulkCancelling = true;
+    var cb = document.getElementById('bulk-import-progress-cancel');
+    if (cb) { cb.disabled = true; cb.style.display = 'none'; }
+    var labelEl = document.getElementById('bulk-import-progress-label');
+    if (labelEl) labelEl.textContent = '中止しています…（処理中の画像が終わるまで少しお待ちください）';
+}
+function bulkProgressEtaText(done, total) {
+    if (!_bulkStartedAt || done < 5 || done >= total) return '';
+    var remain = (Date.now() - _bulkStartedAt) / done * (total - done) / 1000;
+    var txt = remain >= 90 ? Math.ceil(remain / 60) + '分' : Math.max(5, Math.round(remain / 5) * 5) + '秒';
+    return '（残り約' + txt + '）';
+}
 function bulkProgressShow(done, total) {
     if (!_bulkProgressEl) {
         _bulkProgressEl = document.createElement('div');
@@ -14370,22 +14454,36 @@ function bulkProgressShow(done, total) {
         label.style.whiteSpace = 'nowrap';
         _bulkProgressEl.appendChild(bar);
         _bulkProgressEl.appendChild(label);
+        var cancelBtn = document.createElement('button');
+        cancelBtn.id = 'bulk-import-progress-cancel';
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = '中止';
+        cancelBtn.setAttribute('aria-label', '画像の読み込みを中止');
+        cancelBtn.style.cssText = 'display:none;flex-shrink:0;border:1px solid var(--border2);background:var(--surface2);color:var(--text);border-radius:4px;padding:3px 10px;font:inherit;cursor:pointer;';
+        cancelBtn.onclick = function() { if (typeof _bulkCancelHandler === 'function' && !_bulkCancelling) _bulkCancelHandler(); };
+        _bulkProgressEl.appendChild(cancelBtn);
         document.body.appendChild(_bulkProgressEl);
     }
+    if (done === 0 || !_bulkStartedAt) _bulkStartedAt = Date.now();
+    var cancelEl = document.getElementById('bulk-import-progress-cancel');
+    if (cancelEl) cancelEl.style.display = (_bulkCancelHandler && !_bulkCancelling) ? 'inline-block' : 'none';
     _bulkProgressEl.style.display = 'flex';
     _bulkProgressEl.style.opacity = '1';
     var pct = total > 0 ? Math.round(done / total * 100) : 0;
     var fillEl  = document.getElementById('bulk-import-progress-fill');
     var labelEl = document.getElementById('bulk-import-progress-label');
     if (fillEl)  fillEl.style.width = pct + '%';
-    if (labelEl) labelEl.textContent = '画像を読み込み中… ' + done + ' / ' + total;
+    if (labelEl && !_bulkCancelling) labelEl.textContent = '画像を読み込み中… ' + done + ' / ' + total + bulkProgressEtaText(done, total);
 }
-function bulkProgressDone(total) {
+function bulkProgressDone(total, message) {
     if (!_bulkProgressEl) return;
+    _bulkCancelHandler = null; _bulkCancelling = false; _bulkStartedAt = 0;
+    var cancelEl = document.getElementById('bulk-import-progress-cancel');
+    if (cancelEl) cancelEl.style.display = 'none';
     var fillEl  = document.getElementById('bulk-import-progress-fill');
     var labelEl = document.getElementById('bulk-import-progress-label');
-    if (fillEl)  fillEl.style.width = '100%';
-    if (labelEl) labelEl.textContent = '画像の読み込みが完了しました（' + total + '枚）';
+    if (fillEl && !message)  fillEl.style.width = '100%';
+    if (labelEl) labelEl.textContent = message || ('画像の読み込みが完了しました（' + total + '枚）');
     setTimeout(function() {
         if (!_bulkProgressEl) return;
         _bulkProgressEl.style.opacity = '0';
@@ -19712,9 +19810,9 @@ function patchGridItemMedia(scenario, cardIndex, mediaId) {
     if (img && typeof mediaLoadForCard === 'function') mediaLoadForCard(mediaId, item, img);
 }
 
-function ankiSaveImageBlob(mediaId, bytes, filename) {
+function ankiSaveImageBlob(mediaId, bytes, filename, maxEdge) {
     var blob = new Blob([bytes], { type: ankiGuessMime(filename) });
-    return optimizeImageToWebP(blob).then(function(result) {
+    return optimizeImageToWebP(blob, maxEdge ? { maxEdge: maxEdge } : undefined).then(function(result) {
         var record = {
             cardId: mediaId,
             type: 'image',
@@ -19736,6 +19834,91 @@ function ankiSaveImageBlob(mediaId, bytes, filename) {
         };
         return mediaDB.save(record);
     }).catch(function(err) { console.error('[ankiSaveImageBlob]', err); });
+}
+
+// 取り込み中の画像の紐付け先カードを、永続URI(uri)で「今のシナリオの中から」探し直す。
+// 取り込み中にカードへマウスを乗せる（ホバープレビュー）とグリッド同期が走り、カードオブジェクトが作り直される。
+// 取り込み開始時に保持した参照へ書き込み続けると、紐付けが失われて画像が外れるため。
+function ankiResolveImportCard(item) {
+    var data = (item.scenario && item.scenario.data) || [];
+    var uri = item.card && item.card.uri, id = item.card && item.card.id, found = null;
+    for (var i = 0; i < data.length; i++) {
+        var c = data[i];
+        if (c && ((uri && c.uri === uri) || (!uri && id && c.id === id))) { found = c; break; }
+    }
+    if (!found) found = data[item.cardIndex] || item.card;
+    item.card = found;
+    return found;
+}
+
+// ===== Ankiの取り込み前の確認（画像の保存サイズ・処理時間の目安）=====
+var ANKI_CONFIRM_MIN_IMAGES = 20;   // 画像がこの枚数以上のデッキだけ確認画面を出す
+function ankiAskImageSize(pendingImages, zip, totalCards) {
+    var current = qcardGetImageMaxEdge();
+    if (!pendingImages || pendingImages.length < ANKI_CONFIRM_MIN_IMAGES) return Promise.resolve({ maxEdge: current });
+    return new Promise(function(resolve) {
+        var selected = current, token = 0;
+        var wrap = document.createElement('div');
+        wrap.id = 'anki-size-dialog';
+        wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'anki-size-title');
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:10100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,16,.55);';
+        var box = document.createElement('div');
+        box.style.cssText = 'width:min(480px,100%);max-height:92dvh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:14px;padding:20px 22px;box-shadow:0 24px 80px rgba(0,0,0,.45);font-size:.9rem;line-height:1.5;';
+        var levels = QCARD_IMAGE_SIZE_LEVELS.map(function(v) {
+            return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;cursor:pointer;">' +
+                '<input type="radio" name="anki-size" value="' + v + '" style="margin-top:3px;">' +
+                '<span><b>' + t('qs_img_' + v) + '</b><br><span style="font-size:.78rem;color:var(--text-muted);">' + t('qs_imgd_' + v) + '</span></span></label>';
+        }).join('');
+        box.innerHTML =
+            '<h3 id="anki-size-title" style="margin:0 0 8px;font-size:1.05rem;">' + t('anki_dlg_title') + '</h3>' +
+            '<p style="margin:0 0 14px;color:var(--text-muted);">' + t('anki_dlg_summary').replace('{c}', totalCards).replace('{i}', pendingImages.length) + '</p>' +
+            '<div style="font-weight:600;margin-bottom:8px;">' + t('qs_row_imgsize') + '</div>' + levels +
+            '<div id="anki-size-eta" aria-live="polite" style="margin:10px 0 4px;font-weight:600;"></div>' +
+            '<p style="margin:0 0 16px;font-size:.78rem;color:var(--text-dim);">' + t('anki_dlg_note') + '</p>' +
+            '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+            '<button type="button" id="anki-size-cancel" style="min-height:42px;padding:8px 18px;border-radius:9px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;cursor:pointer;">' + t('anki_dlg_cancel') + '</button>' +
+            '<button type="button" id="anki-size-ok" style="min-height:42px;padding:8px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;cursor:pointer;">' + t('anki_dlg_start') + '</button></div>';
+        wrap.appendChild(box); document.body.appendChild(wrap);
+        function close(result) {
+            document.removeEventListener('keydown', onKey, true);
+            token++; wrap.remove();
+            // フォーカスは元に戻さない。カード入力欄に戻すと、詳細表示→グリッド再保存が走り、取り込み中の画像の紐付けが外れるため。
+            resolve(result);
+        }
+        function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } }
+        document.addEventListener('keydown', onKey, true);
+        // 処理時間の目安：全体から数枚（先頭・中間・末尾）を選んで、実際に変換して測る（保存はしない）
+        function estimate(edge) {
+            var my = ++token, etaEl = box.querySelector('#anki-size-eta');
+            etaEl.textContent = t('anki_dlg_eta_measuring');
+            var n = pendingImages.length, idx = [0, Math.floor(n / 2), n - 1].filter(function(v, i, a) { return a.indexOf(v) === i; });
+            var times = [];
+            (function next(k) {
+                if (my !== token) return;
+                if (k >= idx.length) {
+                    var avg = times.reduce(function(a, b) { return a + b; }, 0) / Math.max(1, times.length);
+                    var sec = avg * n / 1000;
+                    var txt = sec < 90 ? t('anki_dlg_eta_sec').replace('{n}', Math.max(5, Math.round(sec / 5) * 5)) : t('anki_dlg_eta_min').replace('{n}', Math.ceil(sec / 60));
+                    etaEl.textContent = t('anki_dlg_eta').replace('{t}', txt);
+                    return;
+                }
+                var item = pendingImages[idx[k]], entry = zip.file(item.numName);
+                if (!entry) { next(k + 1); return; }
+                entry.async('uint8array').then(function(bytes) {
+                    var t0 = performance.now();
+                    return optimizeImageToWebP(new Blob([bytes], { type: ankiGuessMime(item.filename) }), { maxEdge: edge }).then(function() { times.push(performance.now() - t0); });
+                }).catch(function() {}).then(function() { setTimeout(function() { next(k + 1); }, 0); });
+            })(0);
+        }
+        Array.prototype.forEach.call(box.querySelectorAll('input[name="anki-size"]'), function(r) {
+            if (parseInt(r.value, 10) === selected) r.checked = true;
+            r.addEventListener('change', function() { selected = parseInt(r.value, 10); estimate(selected); });
+        });
+        box.querySelector('#anki-size-cancel').onclick = function() { close(null); };
+        box.querySelector('#anki-size-ok').onclick = function() { close({ maxEdge: selected }); };   // この取り込みだけに使う（既定値は変更しない）
+        box.querySelector('#anki-size-ok').focus();
+        estimate(selected);
+    });
 }
 
 function importAnki(e) {
@@ -19872,6 +20055,11 @@ function importAnki(e) {
 
             if (!importedScenarios.length) throw new Error('取り込めるカードがありませんでした');
 
+            //  画像が多いデッキは、取り込み前に「画像の保存サイズ」と処理時間の目安を確認する。
+            return ankiAskImageSize(pendingImages, zip, totalCards).then(function(choice) {
+            if (!choice) { showToast('Ankiの取り込みをキャンセルしました'); return; }
+            var ankiMaxEdge = choice.maxEdge;
+
             // 3列固定で、カード数がちょうど収まる行数に自動調整する
             importedScenarios.forEach(function(s) {
                 s.cols = 3;
@@ -19922,8 +20110,18 @@ function importAnki(e) {
             bulkProgressShow(0, pendingImages.length);
             var BATCH_SIZE = 5;
             var done = 0;
+            var cancelled = false;   // 中止ボタンで true になる。次のバッチの開始前に確認する
+            bulkProgressSetCancel(function() { cancelled = true; bulkProgressCancelling(); });
 
             function processImageBatch(startIdx) {
+                if (cancelled) {
+                    // 処理済みの画像とカードは残し、残りは画像なしのカードのままにする
+                    saveScenarios();
+                    var msg = '画像の読み込みを中止しました（' + done + ' / ' + pendingImages.length + '枚）';
+                    bulkProgressDone(done, msg);
+                    showToast(msg + '。残りのカードは画像なしで残っています。');
+                    return;
+                }
                 var batch = pendingImages.slice(startIdx, startIdx + BATCH_SIZE);
                 if (!batch.length) {
                     // 全画像処理が完了。
@@ -19940,8 +20138,11 @@ function importAnki(e) {
                     if (!entry) return Promise.resolve();
                     return entry.async('uint8array').then(function(bytes) {
                         var mediaId = 'media_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-                        item.card.mediaId = mediaId;
-                        return ankiSaveImageBlob(mediaId, bytes, item.filename).then(function() {
+                        ankiResolveImportCard(item).mediaId = mediaId;
+                        return ankiSaveImageBlob(mediaId, bytes, item.filename, ankiMaxEdge).then(function() {
+                            // 保存している間に、カードへのマウス操作などでグリッドが再同期され、
+                            // シナリオ内のカードオブジェクトが作り直されていても紐付けが外れないよう、保存後にも現在のカードへ付け直す。
+                            ankiResolveImportCard(item).mediaId = mediaId;
                             //  グリッド全体の再構築ではなく、該当カードのDOM要素だけを
                             // その場で直接更新する（全体再構築は他カードの読み込み中Promiseを
                             // 巻き込んで、操作のタイミング次第で画像が反映されない不具合の原因だった）
@@ -19959,6 +20160,7 @@ function importAnki(e) {
                 });
             }
             processImageBatch(0);
+            });
         });
     }).catch(function(err) {
         console.error('[importAnki]', err);
@@ -26014,15 +26216,30 @@ function qcardRenderTrash(){
  entries.forEach(function(row){var e=row.entry,sc=row.scenario;var wrap=document.createElement('div');wrap.className='qtrash-row';var info=document.createElement('div');info.className='qtrash-info';var name=document.createElement('div');name.className='qtrash-name';name.textContent=(e.card&&e.card.title)||((e.card&&e.card.content)||'').slice(0,48)||'タイトルのないカード';var meta=document.createElement('div');meta.className='qtrash-meta';meta.textContent=(sc.name||'シナリオ')+' ・ '+new Date(e.deletedAt||Date.now()).toLocaleString();info.append(name,meta);var actions=document.createElement('div');actions.className='qtrash-actions';var restore=document.createElement('button');restore.type='button';restore.textContent='復元';restore.onclick=function(){qcardRestoreTrashEntry(sc.id,e);};var purge=document.createElement('button');purge.type='button';purge.className='qtrash-purge';purge.textContent='完全削除';purge.onclick=function(){qcardPurgeTrashEntry(sc.id,e);};actions.append(restore,purge);wrap.append(info,actions);list.appendChild(wrap);});
 }
 function qcardRestoreTrashEntry(sid,entry){var sc=scenarios.find(function(x){return x.id===sid;});if(!sc)return;var bin=qcardGetTrash(sc),i=bin.indexOf(entry);if(i<0)return;bin.splice(i,1);if(!Array.isArray(sc.data))sc.data=[];sc.data.splice(Math.max(0,Math.min(entry.originalIndex,sc.data.length)),0,entry.card);sc.updatedAt=nowMs();saveScenarios();if(activeScenarioId===sid)updateGrid();qcardRenderTrash();showToast('カードを復元しました');}
+async function qcardPurgeLocalScenarioAttachments(scenario){
+ var mediaId=scenario&&scenario.deckBackMediaId;
+ if(!mediaId)return;
+ // 既存シナリオ・カード・ゴミ箱のいずれかが同じ画像を参照していれば削除しない。
+ var referenced=scenarios.some(function(sc){
+  if(!sc)return false;
+  if(sc.deckBackMediaId===mediaId)return true;
+  var live=(sc.data||[]).some(function(c){return c&&(c.mediaId===mediaId||c.mediaIdBack===mediaId);});
+  var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&(c.mediaId===mediaId||c.mediaIdBack===mediaId);});
+  return live||trashed;
+ });
+ if(referenced)return;
+ await mediaDB.remove(mediaId);
+}
 async function qcardPurgeLocalAttachments(card){
  var mediaIds=[card.mediaId,card.mediaIdBack].filter(function(v,i,a){return !!v&&a.indexOf(v)===i;});
  var audioKey=card.itvId||'';var mediaToRemove=[],uploadRecord=null,recordingRecords=[];
  function referencedElsewhere(field,value){
   if(!value)return false;
   return scenarios.some(function(sc){
+   var deckBack=(field==='mediaId'||field==='mediaIdBack')&&sc.deckBackMediaId===value;
    var live=(sc.data||[]).some(function(c){return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
    var trashed=qcardGetTrash(sc).some(function(e){var c=e&&e.card;return c&&c!==card&&(c[field]===value||(field==='mediaId'&&c.mediaIdBack===value)||(field==='mediaIdBack'&&c.mediaId===value));});
-   return live||trashed;
+   return deckBack||live||trashed;
   });
  }
  try{
@@ -26286,6 +26503,15 @@ async function qcardPurgeAllTrash(){
     if(g.theme)add('appearance',newRow('qs_row_theme',g.theme));
     add('appearance',g.logo);
     if(g.lang){var old=g.lang.querySelector('.ds-lang-label');if(old)old.remove();g.lang.insertBefore(mkLabel('qs_row_lang'),g.lang.firstChild);add('appearance',g.lang);}
+    // 6a) 画像の保存サイズ（取り込み時に適用）
+    (function(){
+      var sel=document.createElement('select');sel.id='qcard-image-size-select';sel.setAttribute('aria-describedby','qcard-image-size-note');
+      [640,800,1024,1280,1600].forEach(function(v){var o=document.createElement('option');o.value=String(v);o.dataset.qsKey='qs_img_'+v;sel.appendChild(o)});
+      sel.value=String(typeof qcardGetImageMaxEdge==='function'?qcardGetImageMaxEdge():1024);
+      sel.onchange=function(){if(typeof qcardSetImageMaxEdge==='function')qcardSetImageMaxEdge(sel.value)};
+      add('support',newRow('qs_row_imgsize',sel));
+      var note=document.createElement('div');note.id='qcard-image-size-note';note.className='qs-note';note.dataset.qsKey='qs_note_imgsize';add('support',note);
+    })();
     // 6) データ管理・ヘルプ (drawer buttons are reused as-is)
     if(drawer){
       var data=drawer.querySelector('.mob-drawer-section:has([onclick*="openDataModal"])');
@@ -26344,6 +26570,7 @@ async function qcardPurgeAllTrash(){
     pop.classList.add('open');backdrop.classList.add('open');document.documentElement.classList.add('qs-lock');
     var btn=$('display-settings-btn');if(btn)btn.classList.add('active');
     syncStudy();if(typeof deckBackImageSyncUI==='function')deckBackImageSyncUI();
+    var isel=$('qcard-image-size-select');if(isel&&typeof qcardGetImageMaxEdge==='function')isel.value=String(qcardGetImageMaxEdge());
     render();content.scrollTop=0;nav.scrollTop=0;
     pop.focus({preventScroll:true});
   }
