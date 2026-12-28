@@ -4920,6 +4920,11 @@ min-height: 0;
         .geda-user-mark:not(.has-logo)::after{content:'◈';font-size:1.15rem;color:var(--text-muted)}
         .geda-system-line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font:0.43rem 'DM Mono',monospace;letter-spacing:.09em;color:var(--text-dim)}
         .geda-observation-array{padding:12px 0 10px;border-bottom:1px solid var(--border)}
+        .geda-observation-export{display:flex;justify-content:center;padding:10px 0 2px}
+        .geda-observation-export button{font:inherit;font-size:.62rem;letter-spacing:.08em;padding:8px 14px;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text);cursor:pointer}
+        .geda-observation-export button:disabled{opacity:.55;cursor:wait}
+        .grid-item.system-managed-card .title-input,.grid-item.system-managed-card .content-textarea{cursor:default}
+        .grid-item.system-managed-card .field-clear-btn{display:none!important}
         .geda-array-head{display:flex;justify-content:space-between;margin-bottom:9px;color:var(--text-dim);font:0.44rem 'DM Mono',monospace;letter-spacing:.14em}
         .geda-node-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
         .geda-node{position:relative;aspect-ratio:1;min-height:38px;border:1px solid var(--border);border-radius:3px;background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--text-muted);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s;min-width:0}
@@ -7094,19 +7099,19 @@ async function qcardConfirmRestoreBackup() {
             </div>
         </div>
         <div class="geda-attestation-line" aria-label="共有データの署名検証状態">
-            <span class="geda-attestation-label">INTEGRITY STATUS</span>
+            <span class="geda-attestation-label"><span data-lang="en">INTEGRITY STATUS</span><span data-lang="ja" hidden>完全性ステータス</span></span>
             <span id="qcard-attestation-badge" class="qcard-attestation-badge" data-state="idle" title="共有データの署名検証状態">対象なし</span>
         </div>
         <div class="geda-observation" aria-live="polite">
-            <div class="geda-observation-label">SYSTEM OBSERVATION / LOCAL TIMESTAMP</div>
+            <div class="geda-observation-label"><span data-lang="en">SYSTEM OBSERVATION / LOCAL TIMESTAMP</span><span data-lang="ja" hidden>システム観測 / ローカル時刻</span></div>
             <div class="geda-observation-time" id="geda-observation-time">----/--/-- --:--:--.---</div>
             
         </div>
         <div class="geda-system-line"><span>QCARD / QC-01</span><span>LOCAL INSTANCE</span><span>BUILD 3.13.1</span></div>
-        <section class="geda-trace-policy" aria-label="GEDA trace and verification policy">
+        <section class="geda-trace-policy" aria-label="GEDA trace and verification policy" data-i18n-aria="geda_policy_aria">
             <div class="geda-policy-toolbar">
-                <div class="geda-trace-policy-title">TRACE &amp; VERIFICATION POLICY</div>
-                <div class="geda-language-switch" role="group" aria-label="Policy language">
+                <div class="geda-trace-policy-title"><span data-lang="en">TRACE &amp; VERIFICATION POLICY</span><span data-lang="ja" hidden>来歴・検証ポリシー</span></div>
+                <div class="geda-language-switch" role="group" aria-label="Policy language" data-i18n-aria="geda_policy_language">
                     <button type="button" class="geda-language-btn is-active" data-geda-lang="en" aria-pressed="true">EN</button>
                     <button type="button" class="geda-language-btn" data-geda-lang="ja" aria-pressed="false">日本語</button>
                 </div>
@@ -7139,7 +7144,7 @@ async function qcardConfirmRestoreBackup() {
                 </div>
             </details>
             <details class="geda-array-details">
-            <summary class="geda-array-summary"><span>OBSERVATION ARRAY</span><span>12 / NODES</span></summary>
+            <summary class="geda-array-summary"><span><span data-lang="en">OBSERVATION ARRAY</span><span data-lang="ja" hidden>観測アレイ</span></span><span>12 / NODES</span></summary>
             <section class="geda-observation-array" aria-label="Observation array">
                 <div class="geda-node-grid">
                     <button type="button" class="geda-node" data-geda-node="identity" aria-label="identity"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="8.1"/><circle cx="12" cy="12" r="3.1"/><path d="M12 1.9v2.0M12 20.1v2.0"/></g></svg></button>
@@ -7155,12 +7160,13 @@ async function qcardConfirmRestoreBackup() {
                     <button type="button" class="geda-node" data-geda-node="resonance" aria-label="resonance"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 12c2.1-5.2 4.3-5.2 6.4 0s4.3 5.2 6.4 0 4.3-5.2 5.2-2.2"/><path d="M3 16.2c2.1-5.2 4.3-5.2 6.4 0s4.3 5.2 6.4 0 4.3-5.2 5.2-2.2"/></g></svg></button>
                     <button type="button" class="geda-node" data-geda-node="authority" aria-label="authority"><svg class="geda-node-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="3"/><circle cx="12" cy="3.1" r="1.7"/><circle cx="19.7" cy="16.5" r="1.7"/><circle cx="4.3" cy="16.5" r="1.7"/><path d="M12 4.8v4.2M17.1 14.5l-2.5-1.4M6.9 14.5l2.5-1.4"/></g></svg></button>
                 </div>
-                <div class="geda-node-readout" id="geda-node-readout" aria-live="polite"><span class="geda-readout-mark">◈</span><span class="geda-node-readout-text" id="geda-node-readout-text">SELECT A NODE / 素子を選択</span><button type="button" class="geda-base-toggle" data-geda-base-toggle aria-label="Switch numeric display to base 10" title="Switch numeric display to base 10">BASE 36</button></div>
+                <div class="geda-node-readout" id="geda-node-readout" aria-live="polite"><span class="geda-readout-mark">◈</span><span class="geda-node-readout-text" id="geda-node-readout-text">SELECT A NODE</span><button type="button" class="geda-base-toggle" data-geda-base-toggle aria-label="Switch numeric display to base 10" title="Switch numeric display to base 10">BASE 36</button></div>
+                <div class="geda-observation-export"><button type="button" id="geda-observation-create" disabled><span data-lang="en">CREATE / UPDATE OBSERVATION SCENARIO</span><span data-lang="ja" hidden>観測シナリオを作成・更新</span></button></div>
             </section>
             </details>
         </section>
         <div class="geda-panel-notice">
-            <span>SYSTEM PROPERTY OF G.E.D.A. · AUTHORIZED USE ONLY</span>
+            <span><span data-lang="en">SYSTEM PROPERTY OF G.E.D.A. · AUTHORIZED USE ONLY</span><span data-lang="ja" hidden>G.E.D.A. システム所有物 · 許可された用途に限る</span></span>
             <span class="geda-panel-notice-sub">Unauthorized reproduction, modification or redistribution is prohibited.</span>
         </div>
     </div>
@@ -8636,6 +8642,7 @@ window.updateItemMediaBadges = updateItemMediaBadges;
 //  IndexedDBの実体を削除した後、対応するmediaIdも解除する。
 //  削除済みIDを残すと、次回の共有時に存在しない画像を再アップロードしようとして失敗する。
 function mediaRemoveCard(cardId, item, slot) {
+    if (item && item.classList && item.classList.contains('system-managed-card')) { showToast(currentLang === 'ja' ? 'このカードはシステム管理されています' : 'This card is system-managed'); return; }
     slot = (slot === 'back') ? 'back' : 'front';
     mediaDB.remove(cardId).then(function() {
         // IndexedDBの実体を削除したら、DOMとシナリオデータの参照も同時に解除する。
@@ -8741,6 +8748,12 @@ const I18N = {
         qs_imgd_640: '容量を最優先。文字を含む画像には不向き', qs_imgd_800: '大量の取り込み向け', qs_imgd_1024: 'ほとんどの用途に最適', qs_imgd_1280: '一覧の画質を重視', qs_imgd_1600: '図表や細かい文字向け',
         anki_dlg_title: 'Ankiデータの取り込み', anki_dlg_summary: 'カード {c}枚、画像 {i}枚を取り込みます。', anki_dlg_eta: '処理時間の目安：約{t}', anki_dlg_eta_measuring: '処理時間を測定中…', anki_dlg_eta_sec: '{n}秒', anki_dlg_eta_min: '{n}分',
         anki_dlg_note: '取り込み中は、右下の「中止」でいつでも止められます。ここでの選択は、この取り込みだけに使われます（設定の既定値は変わりません）。', anki_dlg_cancel: 'キャンセル', anki_dlg_start: '取り込む',
+        sg_btn: 'グループ', sg_btn_title: '選んだシナリオをグループにまとめる', sg_mob_btn: 'グループにまとめる',
+        sg_dlg_title: 'シナリオをグループにまとめる', sg_hint: '選んだシナリオの名前の先頭に「グループ名 / 」が付き、一覧でまとめて表示されます。解除すると外れます。同じグループのシナリオは隣り合うように並べ替えます。',
+        sg_name_label: 'グループ名', sg_name_ph: '例：2025_QB_2_臨床医学', sg_pick: 'まとめるシナリオを選択', sg_in_group: 'グループ中', sg_cancel: 'キャンセル', sg_apply: 'まとめる',
+        sg_err_sep: 'グループ名に「 / 」は使えません。', sg_err_count: 'グループは2件以上で表示されます。もう1件選んでください。',
+        sg_done: 'グループ「{g}」にまとめました（{n}件）', sg_ungrouped: 'グループ「{g}」を解除しました', sg_renamed: 'グループ名を「{g}」に変更しました', sg_undo: '元に戻す',
+        sg_ungroup: '解除', sg_ungroup_title: 'グループを解除（名前から「グループ名 / 」を外します）', sg_rename_title: 'グループ名を変更', sg_save_fail: 'グループの変更を保存できなかったため、元に戻しました。',
         label_rows:         '行',
         label_cols:         '列',
         label_font:         '文字',
@@ -8982,6 +8995,12 @@ const I18N = {
         qs_imgd_640: 'Smallest files. Not for images with text', qs_imgd_800: 'Good for large imports', qs_imgd_1024: 'Best for most uses', qs_imgd_1280: 'Sharper card list', qs_imgd_1600: 'For diagrams and fine text',
         anki_dlg_title: 'Import Anki data', anki_dlg_summary: 'Importing {c} cards and {i} images.', anki_dlg_eta: 'Estimated time: about {t}', anki_dlg_eta_measuring: 'Measuring processing time…', anki_dlg_eta_sec: '{n} sec', anki_dlg_eta_min: '{n} min',
         anki_dlg_note: 'You can stop at any time with the Stop button at the bottom right. This choice applies to this import only (your default setting is unchanged).', anki_dlg_cancel: 'Cancel', anki_dlg_start: 'Import',
+        sg_btn: 'Groups', sg_btn_title: 'Group the selected scenarios', sg_mob_btn: 'Group scenarios',
+        sg_dlg_title: 'Group scenarios', sg_hint: 'The group name is added to the start of each selected scenario name as "Group / ", and they are shown together in the list. Ungrouping removes it. Scenarios in a group are placed next to each other.',
+        sg_name_label: 'Group name', sg_name_ph: 'e.g. 2025_QB_2_Clinical', sg_pick: 'Choose scenarios to group', sg_in_group: 'In a group', sg_cancel: 'Cancel', sg_apply: 'Group',
+        sg_err_sep: 'Group names cannot contain " / ".', sg_err_count: 'A group needs at least 2 scenarios. Select one more.',
+        sg_done: 'Grouped {n} scenarios as "{g}"', sg_ungrouped: 'Ungrouped "{g}"', sg_renamed: 'Group renamed to "{g}"', sg_undo: 'Undo',
+        sg_ungroup: 'Ungroup', sg_ungroup_title: 'Ungroup (removes "Group / " from the names)', sg_rename_title: 'Rename group', sg_save_fail: 'Could not save the group change, so it was undone.',
         label_rows:         'Rows',
         label_cols:         'Cols',
         label_font:         'Font',
@@ -9212,6 +9231,9 @@ function setLang(lang) {
     currentLang = lang;
     localStorage.setItem('kp_lang', lang);
     applyI18n();
+    // GEDAポップアップと動的UIも同じ言語設定に同期
+    if (typeof window.qcardSetGedaLanguage === 'function') window.qcardSetGedaLanguage(lang);
+    if (typeof window.qcardUpdatePipLanguage === 'function') window.qcardUpdatePipLanguage(lang);
     // 表示設定ポップオーバー・モバイルドロワー内の言語ボタンを同期
     document.querySelectorAll('.lang-option').forEach(function(b) {
         b.classList.toggle('active', b.dataset.lang === lang);
@@ -9268,6 +9290,11 @@ function applyI18n() {
     // data-i18n-ph：placeholder
     document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
         el.placeholder = t(el.dataset.i18nPh);
+    });
+    // data-i18n-aria：aria-label属性
+    document.querySelectorAll('[data-i18n-aria]').forEach(function(el) {
+        var key = el.dataset.i18nAria;
+        el.setAttribute('aria-label', currentLang === 'ja' ? (key === 'geda_policy_language' ? 'ポリシーの言語' : 'GEDAの来歴・検証ポリシー') : (key === 'geda_policy_language' ? 'Policy language' : 'GEDA trace and verification policy'));
     });
     // data-i18n-title：title属性
     document.querySelectorAll('[data-i18n-title]').forEach(function(el) {
@@ -14290,6 +14317,8 @@ function getCurrentGridData() {
 }
 
 function saveCurrentGridData() {
+    var managedActive = getActive();
+    if (managedActive && managedActive.systemManagedType === 'geda-observation-array') return;
     //  検索の絞り込みビュー中は、画面に見えているのは一致カードだけの部分集合。
     // ここで通常通り保存すると、シナリオの全データが「見えている分だけ」に
     // 上書きされてしまい、他のカードが消える重大なデータ損失につながる。
@@ -14303,6 +14332,8 @@ function saveCurrentGridData() {
 }
 
 function saveCurrentGridDataWithIndicator() {
+    var managedActive = getActive();
+    if (managedActive && managedActive.systemManagedType === 'geda-observation-array') return;
     //  同上の理由で、絞り込みビュー中の保存は行わない。
     if (typeof searchFilterActive !== 'undefined' && searchFilterActive) return;
     setSaveState('unsaved');
@@ -14766,6 +14797,7 @@ function renderGrid(data, total) {
 function addCard() {
     var active = getActive();
     if (!active) return;
+    if (active.systemManagedType === 'geda-observation-array') { showToast(currentLang === 'ja' ? 'システム管理シナリオではカードを追加できません' : 'Cards cannot be added to a system-managed scenario'); return; }
     if (typeof searchFilterActive !== 'undefined' && searchFilterActive) {
         showToast('検索を解除してからカードを追加してください');
         return;
@@ -14804,6 +14836,7 @@ function addCard() {
 function addRow() {
     var active = getActive();
     if (!active) return;
+    if (active.systemManagedType === 'geda-observation-array') { showToast(currentLang === 'ja' ? 'システム管理シナリオでは行を追加できません' : 'Rows cannot be added to a system-managed scenario'); return; }
     saveCurrentGridData();
     active.rows = (active.rows || getActiveRows()) + 1;
     saveScenarios();
@@ -14864,6 +14897,7 @@ function createItem(index, d) {
     //  朗読音声ソース設定を復元（デフォルトはspeech = Web Speech）
     item.dataset.audioSource = d.audioSource || 'speech';
     if (d.hidden) item.classList.add('is-hidden'); // 非表示フラグ反映
+    if (d.systemManaged === true) item.classList.add('system-managed-card');
     //  空カード（タイトル・本文とも未入力）判定。画像追加UIの見せ方切替に使う
     if (!(d.title || '').trim() && !(d.content || '').trim()) item.classList.add('is-blank-card');
 
@@ -14909,6 +14943,7 @@ function createItem(index, d) {
     contentTextarea.className   = 'content-textarea';
     contentTextarea.placeholder = t('placeholder_content');
     contentTextarea.value       = normalizeContent(d.content);
+    if (d.systemManaged === true) { titleInput.readOnly = true; contentTextarea.readOnly = true; titleInput.setAttribute('aria-readonly','true'); contentTextarea.setAttribute('aria-readonly','true'); }
     contentTextarea.addEventListener('mousedown', function(e){ e.stopPropagation(); });
 
     item.addEventListener('mouseenter', (function(t, c) {
@@ -15007,6 +15042,7 @@ function createItem(index, d) {
     titleClear.type = 'button';
     titleClear.title = 'タイトルを削除';
     titleClear.textContent = '×';
+    if (d.systemManaged === true) titleClear.disabled = true;
     titleClear.addEventListener('mousedown', function(e){ e.stopPropagation(); });
     titleClear.addEventListener('click', (function(t) {
         return function(e) {
@@ -15029,6 +15065,7 @@ function createItem(index, d) {
     contentClear.type = 'button';
     contentClear.title = '本文を削除';
     contentClear.textContent = '×';
+    if (d.systemManaged === true) contentClear.disabled = true;
     contentClear.addEventListener('mousedown', function(e){ e.stopPropagation(); });
     contentClear.addEventListener('click', (function(c) {
         return function(e) {
@@ -15469,7 +15506,8 @@ function showOverlay(title, text, cardItem) {
     }
     // edit-mode-btn: hide in view/interview/reading mode
     var emb = document.getElementById('edit-mode-btn');
-    if (emb) emb.style.display = (appMode === 'view' || appMode === 'interview' || appMode === 'reading') ? 'none' : '';
+    var activeCardIsSystemManaged = !!(cardItem && cardItem.classList && cardItem.classList.contains('system-managed-card'));
+    if (emb) emb.style.display = (activeCardIsSystemManaged || appMode === 'view' || appMode === 'interview' || appMode === 'reading') ? 'none' : '';
 
     // size-bar の表示値を現在値に同期
     syncSizeBar();
@@ -17110,6 +17148,7 @@ function bindControls() {
             var rows = parseInt(this.value, 10) || 4;
             rows = Math.min(Math.max(1, rows), MAX_ROWS);
             var active = getActive();
+            if (active && active.systemManagedType === 'geda-observation-array') { this.value = 2; showToast(currentLang === 'ja' ? '観測シナリオは6×2固定です' : 'Observation scenario layout is fixed at 6×2'); return; }
             var cols = getActiveCols();
             var newTotal = rows * cols;
             var currentData = getCurrentGridData();
@@ -17132,6 +17171,7 @@ function bindControls() {
         var cols = parseInt(this.value, 10) || 1;
         cols = Math.min(Math.max(1, cols), MAX_COLS);
         var active = getActive();
+        if (active && active.systemManagedType === 'geda-observation-array') { this.value = 6; showToast(currentLang === 'ja' ? '観測シナリオは6×2固定です' : 'Observation scenario layout is fixed at 6×2'); return; }
         var rows = getActiveRows();
         var newTotal = rows * cols;
         var currentData = getCurrentGridData();
@@ -20375,6 +20415,7 @@ function fallbackCopy(text, label) {
 
 // ===== EDIT MODE (OVERLAY) =====
 function toggleEditMode() {
+    if (editCardItem && editCardItem.classList.contains('system-managed-card')) { showToast(currentLang === 'ja' ? 'このカードはシステム管理されています' : 'This card is system-managed'); return; }
     if (appMode === 'view') { showToast(t('toast_view_no_edit')); return; }
     if (isEditMode) { exitEditMode(); return; }
     // ホバー状態（未ロック）で鉛筆を押した場合：集中モードに移行してから編集
@@ -20401,6 +20442,7 @@ var lastClearedCardUndoTimer = null;
 
 async function clearCurrentCard() {
     if (!editCardItem || appMode === 'view') return;
+    if (editCardItem.classList.contains('system-managed-card')) { showToast(currentLang === 'ja' ? 'このカードの内容は変更できません' : 'This card cannot be modified'); return; }
     if (typeof searchFilterActive !== 'undefined' && searchFilterActive) {
         showToast('カードを空にする前に検索を解除してください');
         return;
@@ -20557,6 +20599,7 @@ async function undoClearCurrentCard() {
 
 function overlayClearField(field) {
     if (!editCardItem) return;
+    if (editCardItem.classList.contains('system-managed-card')) { showToast(currentLang === 'ja' ? 'このカードの内容は変更できません' : 'This card cannot be modified'); return; }
     if (field === 'title') {
         var t = editCardItem.querySelector('.title-input');
         if (t) t.value = '';
@@ -20580,6 +20623,7 @@ function overlayClearField(field) {
 
 function enterEditMode() {
     if (!editCardItem) return;
+    if (editCardItem.classList.contains('system-managed-card')) { showToast(currentLang === 'ja' ? 'このカードはシステム管理されています' : 'This card is system-managed'); return; }
     overlayFindClose();
     isEditMode = true;
     var contentEditEl = document.getElementById('overlay-edit');
@@ -23887,8 +23931,13 @@ window.addEventListener('load', function() {
   // 起動ボタンをtop-barに追加
   var startBtn = document.createElement('div');
   startBtn.className = 'top-btn';
-  startBtn.textContent = '🖥️ 画面';
-  startBtn.title = '画面キャプチャ（相手の顔を小窓表示）';
+  startBtn.textContent = currentLang === 'en' ? '🖥️ Screen' : '🖥️ 画面';
+  startBtn.title = currentLang === 'en' ? 'Capture the screen and show the other participant in a small window' : '画面を共有し、相手の映像を小窓表示';
+  window.qcardUpdatePipLanguage = function(lang) {
+    startBtn.textContent = lang === 'en' ? '🖥️ Screen' : '🖥️ 画面';
+    startBtn.title = lang === 'en' ? 'Capture the screen and show the other participant in a small window' : '画面を共有し、相手の映像を小窓表示';
+  };
+  window.qcardUpdatePipLanguage(currentLang);
   startBtn.onclick = pipStart;
   document.querySelector('.top-bar').appendChild(startBtn);
 
@@ -25671,6 +25720,8 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
             if (result.error) throw result.error;
             if (!result.data || typeof result.data !== 'object') throw new Error('GEDA summary response is empty');
             gedaSummaryCache = result.data;
+            var observationButton = document.getElementById('geda-observation-create');
+            if (observationButton) observationButton.disabled = false;
             var observed = [];
             if (gedaSummaryCache.lineage) observed.push('origin','lineage');
             if (gedaSummaryCache.attestation) observed.push('integrity','attestation');
@@ -25713,12 +25764,90 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         renderGedaSummary(lang);
         if (gedaActiveNodeKey) selectGedaNode(gedaActiveNodeKey);
     }
+    window.qcardSetGedaLanguage = setGedaLanguage;
+    // ポップアップ側の切替もQcard全体の唯一の言語設定へ反映する。
+    setGedaLanguage(localStorage.getItem('kp_lang') === 'en' ? 'en' : 'ja');
 
     document.addEventListener('click', function(e) {
         var button = e.target.closest('[data-geda-lang]');
         if (!button) return;
         e.stopPropagation();
-        setGedaLanguage(button.getAttribute('data-geda-lang'));
+        if (typeof setLang === 'function') setLang(button.getAttribute('data-geda-lang'));
+        else setGedaLanguage(button.getAttribute('data-geda-lang'));
+    });
+
+    var gedaObservationNodeKeys = ['identity','device','origin','lineage','integrity','attestation','temporal','archive','continuity','contribution','resonance','authority'];
+    var gedaObservationTitles = {
+        ja: {identity:'識別主体',device:'端末環境',origin:'起点情報',lineage:'共有系譜',integrity:'完全性情報',attestation:'署名証明',temporal:'公開履歴',archive:'保存状態',continuity:'継続記録',contribution:'記録イベント',resonance:'閲覧・保存',authority:'署名・検証状態'},
+        en: {identity:'IDENTITY',device:'DEVICE',origin:'ORIGIN',lineage:'LINEAGE',integrity:'INTEGRITY',attestation:'ATTESTATION',temporal:'TEMPORAL',archive:'ARCHIVE',continuity:'CONTINUITY',contribution:'CONTRIBUTION',resonance:'RESONANCE',authority:'AUTHORITY'}
+    };
+    var gedaObservationDescriptions = {
+        ja: {identity:'仮名的な識別主体の登録状況。実在人物の証明ではありません。',device:'端末単位の集計データの利用可能状態。',origin:'起点として自己申告された来歴情報。',lineage:'親子関係が記録された派生情報。',integrity:'署名・ハッシュ情報の記録状況。検証完了とは区別されます。',attestation:'電子署名の発行・検証・保留状態。',temporal:'公開記録と稼働日数。第三者時刻証明ではありません。',archive:'共有アーカイブの保存・削除・期限状態。',continuity:'再訪・識別主体・共有系譜の継続記録。',contribution:'公開・保存・来歴の記録イベント数。',resonance:'閲覧・保存イベントの集計。',authority:'署名・検証・保留の記録状態。'},
+        en: {identity:'Pseudonymous identity records; not proof of a real person.',device:'Availability of device-level aggregate data.',origin:'Self-declared source and origin records.',lineage:'Derived records with a recorded parent relationship.',integrity:'Recorded signature and hash material; distinct from successful verification.',attestation:'Digital signature issuance, verification, and pending state.',temporal:'Publication records and active days; not third-party timestamp proof.',archive:'Shared archive retention, deletion, and expiry state.',continuity:'Return activity, identities, and continuing lineage records.',contribution:'Recorded publication, save, and lineage events.',resonance:'Aggregate view and save events.',authority:'Recorded signature, verification, and pending state.'}
+    };
+    function createOrUpdateGedaObservationScenario() {
+        if (!gedaSummaryCache) { showToast(currentLang === 'ja' ? '観測データを取得できていません' : 'Observation data is not available yet'); return; }
+        var lang = (typeof currentLang === 'string' && currentLang === 'en') ? 'en' : 'ja';
+        var priorKey = gedaActiveNodeKey;
+        var languageButton = document.querySelector('#geda-footer-panel [data-geda-lang].is-active');
+        var priorPanelLang = languageButton ? languageButton.getAttribute('data-geda-lang') : 'en';
+        setGedaLanguage(lang);
+        var rows = [];
+        gedaObservationNodeKeys.forEach(function(key) {
+            selectGedaNode(key);
+            var readout = document.getElementById('geda-node-readout-text');
+            var value = readout ? readout.textContent : '';
+            var description = gedaObservationDescriptions[lang][key];
+            rows.push({key:key,title:gedaObservationTitles[lang][key],content:value || description || '—'});
+        });
+        setGedaLanguage(priorPanelLang);
+        if (priorKey) selectGedaNode(priorKey);
+        var scenario = scenarios.find(function(s){ return s.systemManagedType === 'geda-observation-array'; });
+        var now = nowMs();
+        if (!scenario) {
+            scenario = newScenarioMeta(lang === 'ja' ? 'GEDA 観測記録' : 'GEDA OBSERVATION RECORD');
+            scenario.systemManagedType = 'geda-observation-array';
+            scenario.systemManaged = true;
+            scenario.cols = 6; scenario.rows = 2;
+            scenario.tags = ['GEDA','OBSERVATION','SYSTEM-MANAGED'];
+            scenarios.push(scenario);
+        }
+        var existing = {};
+        (scenario.data || []).forEach(function(card){ if (card && card.systemNodeKey) existing[card.systemNodeKey] = card; });
+        var nextData = rows.map(function(row) {
+            var card = existing[row.key] || newCardMeta('', '');
+            card.title = row.title;
+            card.content = row.content;
+            card.systemManaged = true;
+            card.systemNodeKey = row.key;
+            card.updatedAt = now;
+            if (!card.createdAt) card.createdAt = now;
+            return card;
+        });
+        scenario.data = nextData;
+        scenario.cols = 6; scenario.rows = 2;
+        scenario.name = lang === 'ja' ? 'GEDA 観測記録' : 'GEDA OBSERVATION RECORD';
+        scenario.title = scenario.name;
+        scenario.description = lang === 'ja' ? 'GEDA OBSERVATION ARRAY 12 / NODES のシステム管理記録。内容は更新操作により再生成されます。' : 'System-managed record generated from GEDA OBSERVATION ARRAY 12 / NODES.';
+        scenario.observationLanguage = lang;
+        scenario.observationUpdatedAt = now;
+        scenario.updatedAt = now;
+        activeScenarioId = scenario.id;
+        saveScenarios();
+        if (typeof renderScenarioTabs === 'function') renderScenarioTabs();
+        updateGrid();
+        var button = document.getElementById('geda-observation-create');
+        if (button) { button.innerHTML = '<span data-lang="en">CREATE / UPDATE OBSERVATION SCENARIO</span><span data-lang="ja" hidden>観測シナリオを作成・更新</span>'; if (typeof window.qcardSetGedaLanguage === 'function') window.qcardSetGedaLanguage(lang); }
+        showToast(lang === 'ja' ? '12枚の観測カードを作成・更新しました' : '12 observation cards created / updated');
+    }
+    var observationCreateButton = document.getElementById('geda-observation-create');
+    if (observationCreateButton) observationCreateButton.addEventListener('click', function(e) {
+        e.preventDefault(); e.stopPropagation();
+        if (observationCreateButton.disabled) return;
+        observationCreateButton.disabled = true;
+        try { createOrUpdateGedaObservationScenario(); }
+        catch (error) { console.error('[GEDA] observation scenario update failed', error); showToast(currentLang === 'ja' ? '観測シナリオを更新できませんでした' : 'Could not update observation scenario'); }
+        finally { observationCreateButton.disabled = false; }
     });
 
     window.toggleGedaFooter = function(e) {
@@ -26172,7 +26301,7 @@ function qcardShowTrashUndo(entry){ qcardTrashCloseUndo();var el=document.getEle
 function qcardTrashCard(item){
  if(!item||appMode!=='edit'){showToast('編集モードで操作してください');return;}
  if(typeof searchFilterActive!=='undefined'&&searchFilterActive){showToast('検索を解除してからゴミ箱へ移動してください');return;}
- var sc=getActive();if(!sc)return;ensureCardMetaForItem(item);saveCurrentGridData();
+ var sc=getActive();if(!sc)return;if(sc.systemManagedType==='geda-observation-array'){showToast(currentLang==='ja'?'観測カードは個別に削除できません。シナリオ全体を削除してください':'Observation cards cannot be deleted individually. Delete the scenario instead.');return;}ensureCardMetaForItem(item);saveCurrentGridData();
  var id=item.dataset.cardId||'',idx=(sc.data||[]).findIndex(function(c){return c&&c.id===id;});
  if(idx<0){showToast('カードを特定できませんでした');return;}
  var card=sc.data[idx];if(!card)return;
@@ -26190,7 +26319,7 @@ function qcardUndoTrash(){
  sc.updatedAt=nowMs();saveScenarios();qcardTrashCloseUndo();if(activeScenarioId===sc.id)updateGrid();
 }
 async function qcardMoveBlankCardsToTrash(){
- var sc=getActive();if(!sc)return;
+ var sc=getActive();if(!sc)return;if(sc.systemManagedType==='geda-observation-array'){showToast(currentLang==='ja'?'観測カードは一括削除できません':'Observation cards cannot be bulk-deleted');return;}
  if(typeof searchFilterActive!=='undefined'&&searchFilterActive){showToast('検索を解除してから実行してください');return;}
  saveCurrentGridData();var data=Array.isArray(sc.data)?sc.data:[];var candidates=[];
  async function hasContent(card){
@@ -26606,6 +26735,337 @@ async function qcardPurgeAllTrash(){
   var onMQ=function(){placeGrid();render()};
   if(MQ.addEventListener)MQ.addEventListener('change',onMQ);else if(MQ.addListener)MQ.addListener(onMQ);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+<style id="qcard-scenario-groups-v1-css">
+/* ===== シナリオのグループ表示（名前の「グループ名 / 」前置きを見出しにまとめる。データ形式は変更しない）===== */
+.scn-group-head{display:flex;align-items:center;gap:6px;padding:5px 6px;margin:6px 0 0;font-size:.7rem;font-weight:600;color:var(--text-muted);border-radius:3px;cursor:pointer;user-select:none;min-height:26px}
+.scn-group-head:hover,.scn-group-head:focus-visible{background:var(--surface3);outline:none}
+.scn-group-head .sgh-caret{flex:0 0 12px;text-align:center;font-size:.62rem;color:var(--text-dim);transition:transform .15s}
+.scn-group-head.collapsed .sgh-caret{transform:rotate(-90deg)}
+.scn-group-head .sgh-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scn-group-head .sgh-name-input{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--accent);border-radius:3px;padding:2px 4px;outline:none}
+.scn-group-head .sgh-active,.mss-group-head .sgh-active{flex:0 1 auto;min-width:0;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;font-weight:500;color:var(--accent)}
+.scn-group-head:not(.collapsed) .sgh-active,.mss-group-head:not(.collapsed) .sgh-active{display:none}
+.scn-group-head.has-active,.mss-group-head.has-active{background:rgba(91,155,242,.10)}
+.scn-group-head .sgh-count{flex:0 0 auto;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--text-dim);background:var(--surface3);border-radius:8px;padding:0 6px}
+.scn-group-head .sgh-btn{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--text-dim);border-radius:3px;font-size:.66rem;line-height:1;padding:3px 6px;cursor:pointer;opacity:0;transition:opacity .12s}
+.scn-group-head:hover .sgh-btn,.scn-group-head:focus-within .sgh-btn{opacity:1}
+.scn-group-head .sgh-btn:hover{color:var(--accent);border-color:var(--border2)}
+.scn-group-head .sgh-btn[data-act="ungroup"]:hover{color:var(--danger)}
+.scenario-tab.scn-grouped{margin-left:12px}
+#scn-group-btn{margin:0 4px}
+#scn-group-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10120;display:none;align-items:center;gap:12px;max-width:min(92vw,520px);padding:10px 14px;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.4);font-size:.82rem}
+#scn-group-toast.show{display:flex}
+#scn-group-toast button{flex:0 0 auto;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+/* モバイル（下からのシート） */
+.mss-group-head{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;margin:8px 0 4px;font-size:.78rem;font-weight:600;color:var(--text-muted);border-radius:6px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.mss-group-head:active{background:var(--surface3)}
+.mss-group-head .sgh-caret{flex:0 0 14px;text-align:center;font-size:.7rem;color:var(--text-dim);transition:transform .15s}
+.mss-group-head.collapsed .sgh-caret{transform:rotate(-90deg)}
+.mss-group-head .sgh-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mss-group-head .sgh-name-input{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--accent);border-radius:4px;padding:6px 8px;outline:none}
+.mss-group-head .sgh-count{flex:0 0 auto;font-family:'DM Mono',monospace;font-size:.68rem;color:var(--text-dim);background:var(--surface3);border-radius:10px;padding:1px 8px}
+.mss-group-head .sgh-btn{flex:0 0 auto;min-width:44px;min-height:36px;border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);border-radius:6px;font-size:.74rem;cursor:pointer}
+.mss-row-wrap.mss-grouped{margin-left:14px}
+#mob-scenario-sheet-group{margin:8px 16px 0;padding:10px;border-radius:4px;border:1px dashed var(--border2);background:transparent;color:var(--accent);font-size:.82rem;cursor:pointer;min-height:44px}
+</style>
+<script id="qcard-scenario-groups-v1-js">
+(function(){
+  'use strict';
+  var SEP=' / ', EXPAND_KEY='kp_scenario_group_expanded';   // 標準は畳んだ状態（1グループ＝1行）。開いたグループだけを端末に保存する
+  function $(id){return document.getElementById(id)}
+  function T(k,fb){var v=(typeof t==='function')?t(k):k;return(v&&v!==k)?v:fb}
+  function fmt(s,o){Object.keys(o).forEach(function(k){s=s.replace('{'+k+'}',o[k])});return s}
+
+  // ---------- 名前 → グループ（純粋な関数。データは書き換えない）----------
+  function rawName(s){return normalizeScenarioName((s&&s.name)||'')}
+  // システム管理シナリオ（例：GEDA観測記録）は名前が固定で、更新のたびに書き戻されるため、グループ化の対象外にする
+  function groupable(s){return !!s&&!s.systemManaged&&!s.systemManagedType}
+  function splitName(name){
+    var i=name.indexOf(SEP); if(i<=0)return null;
+    var g=name.slice(0,i).trim(), r=name.slice(i+SEP.length).trim();
+    return(g&&r)?{group:g,rest:r}:null;
+  }
+  // 同じグループ名を持つシナリオが2件以上ある場合だけ「グループ」として扱う
+  function layout(){
+    var by={};
+    scenarios.forEach(function(s,idx){if(!groupable(s))return;var p=splitName(rawName(s)); if(p)(by[p.group]=by[p.group]||[]).push({id:s.id,rest:p.rest,idx:idx})});
+    var groups={},info={};
+    Object.keys(by).forEach(function(g){if(by[g].length>=2){groups[g]=by[g];by[g].forEach(function(m){info[m.id]={group:g,rest:m.rest}})}});
+    var entries=[],seen={};
+    scenarios.forEach(function(s){
+      var inf=info[s.id];
+      if(!inf){entries.push({type:'scn',id:s.id});return}
+      if(seen[inf.group])return; seen[inf.group]=1;
+      entries.push({type:'group',name:inf.group,ids:groups[inf.group].map(function(m){return m.id}),members:groups[inf.group]});
+      groups[inf.group].forEach(function(m){entries.push({type:'scn',id:m.id,group:inf.group,rest:m.rest})});
+    });
+    return{entries:entries,info:info,groups:groups};
+  }
+  window.qcardScenarioGroupLayout=layout;
+
+  // ---------- 折りたたみ状態（端末ごと）----------
+  function getExpanded(){try{var a=JSON.parse(localStorage.getItem(EXPAND_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function setExpanded(a){try{localStorage.setItem(EXPAND_KEY,JSON.stringify(a))}catch(e){}}
+  function isCollapsed(g){return getExpanded().indexOf(g)<0}
+  function toggleCollapsed(g){var a=getExpanded(),i=a.indexOf(g);if(i>=0)a.splice(i,1);else a.push(g);setExpanded(a)}
+
+  // ---------- 変更操作（名前の前置き＋並び順）。すべて元に戻せる ----------
+  function snapshot(){return{order:scenarios.map(function(s){return s.id}),names:scenarios.map(function(s){return{id:s.id,name:s.name}}),active:activeScenarioId}}
+  function restore(snap){
+    var by={};scenarios.forEach(function(s){by[s.id]=s});
+    snap.names.forEach(function(n){if(by[n.id])by[n.id].name=n.name});
+    scenarios=snap.order.map(function(id){return by[id]}).filter(Boolean).concat(scenarios.filter(function(s){return snap.order.indexOf(s.id)<0}));
+    if(scenarios.some(function(s){return s.id===snap.active}))activeScenarioId=snap.active;
+  }
+  function commit(snap,okMsg){
+    try{saveScenarios()}
+    catch(err){
+      console.error('[Scenario group] 保存に失敗したため元に戻しました:',err);
+      restore(snap); renderScenarioTabs();
+      showToast(T('sg_save_fail','グループの変更を保存できなかったため、元に戻しました。'));
+      return false;
+    }
+    renderScenarioTabs();
+    showUndo(okMsg,function(){
+      var cur=snapshot(); restore(snap);
+      try{saveScenarios()}catch(e){restore(cur);showToast(T('sg_save_fail','グループの変更を保存できなかったため、元に戻しました。'))}
+      renderScenarioTabs();
+    });
+    return true;
+  }
+  function baseName(s,li){var inf=li.info[s.id];return inf?inf.rest:(rawName(s)||displayScenarioName(s,scenarios.indexOf(s)))}
+  function validGroupName(n){n=(n||'').trim();if(!n)return'';if(n.indexOf(SEP)>=0)return'';return n.length>100?n.slice(0,100):n}
+
+  function applyGroup(groupName,ids){
+    var g=validGroupName(groupName); if(!g||!ids.length)return false;
+    var li=layout(), snap=snapshot(), by={};scenarios.forEach(function(s){by[s.id]=s});
+    ids=ids.filter(function(id){return groupable(by[id])});
+    if(!ids.length)return false;
+    var existing=(li.groups[g]||[]).map(function(m){return m.id});
+    var memberIds=[];scenarios.forEach(function(s){if(existing.indexOf(s.id)>=0||ids.indexOf(s.id)>=0)memberIds.push(s.id)});
+    if(memberIds.length<2)return false;
+    ids.forEach(function(id){var s=by[id];if(s)s.name=g+SEP+baseName(s,li)});
+    // 同じグループは隣り合うように並べ替える（最初のメンバーの位置にまとめる）
+    var firstIdx=scenarios.findIndex(function(s){return memberIds.indexOf(s.id)>=0});
+    var before=scenarios.slice(0,firstIdx).filter(function(s){return memberIds.indexOf(s.id)<0}).length;
+    var members=scenarios.filter(function(s){return memberIds.indexOf(s.id)>=0});
+    var rest=scenarios.filter(function(s){return memberIds.indexOf(s.id)<0});
+    scenarios=rest.slice(0,before).concat(members,rest.slice(before));
+    return commit(snap,fmt(T('sg_done','グループ「{g}」にまとめました（{n}件）'),{g:g,n:memberIds.length}));
+  }
+  function ungroup(g){
+    var li=layout(); if(!li.groups[g])return;
+    var snap=snapshot(), by={};scenarios.forEach(function(s){by[s.id]=s});
+    li.groups[g].forEach(function(m){if(by[m.id])by[m.id].name=m.rest});
+    commit(snap,fmt(T('sg_ungrouped','グループ「{g}」を解除しました'),{g:g}));
+  }
+  function renameGroup(oldName,newName){
+    var g=validGroupName(newName); if(!g){showToast(T('sg_err_sep','グループ名は空にできず、「 / 」は使えません。'));return false}
+    if(g===oldName)return true;
+    var li=layout(); if(!li.groups[oldName])return false;
+    var snap=snapshot(), by={};scenarios.forEach(function(s){by[s.id]=s});
+    li.groups[oldName].forEach(function(m){if(by[m.id])by[m.id].name=g+SEP+m.rest});
+    return commit(snap,fmt(T('sg_renamed','グループ名を「{g}」に変更しました'),{g:g}));
+  }
+  window.qcardScenarioGroupApply=applyGroup; window.qcardScenarioGroupUngroup=ungroup; window.qcardScenarioGroupRename=renameGroup;
+
+  // ---------- 元に戻すトースト ----------
+  var toastTimer=null;
+  function showUndo(msg,onUndo){
+    var el=$('scn-group-toast');
+    if(!el){el=document.createElement('div');el.id='scn-group-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+      el.innerHTML='<span class="sgt-msg"></span><button type="button" class="sgt-undo"></button>';document.body.appendChild(el)}
+    el.querySelector('.sgt-msg').textContent=msg;
+    var b=el.querySelector('.sgt-undo');b.textContent=T('sg_undo','元に戻す');
+    b.onclick=function(){el.classList.remove('show');clearTimeout(toastTimer);onUndo()};
+    el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},9000);
+  }
+
+  // ---------- 見出し（PC／モバイル共通の部品）----------
+  function makeHeader(entry,mobile){
+    var h=document.createElement('div');
+    h.className=(mobile?'mss-group-head':'scn-group-head')+(isCollapsed(entry.name)?' collapsed':'');
+    h.dataset.group=entry.name;h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',String(!isCollapsed(entry.name)));
+    h.innerHTML='<span class="sgh-caret" aria-hidden="true">▾</span><span class="sgh-name"></span><span class="sgh-active"></span><span class="sgh-count"></span>'+
+      '<button type="button" class="sgh-btn" data-act="rename"></button><button type="button" class="sgh-btn" data-act="ungroup"></button>';
+    h.querySelector('.sgh-name').textContent=entry.name; h.querySelector('.sgh-name').title=entry.name;
+    h.querySelector('.sgh-count').textContent=entry.ids.length;
+    var activeMember=(entry.members||[]).filter(function(m){return m.id===activeScenarioId})[0];
+    if(activeMember){h.classList.add('has-active');var ae=h.querySelector('.sgh-active');ae.textContent=activeMember.rest;ae.title=activeMember.rest}
+    var rn=h.querySelector('[data-act="rename"]'),ug=h.querySelector('[data-act="ungroup"]');
+    rn.textContent='✎';rn.title=rn.ariaLabel=T('sg_rename_title','グループ名を変更');
+    ug.textContent=T('sg_ungroup','解除');ug.title=ug.ariaLabel=T('sg_ungroup_title','グループを解除（名前から「グループ名 / 」を外します）');
+    function toggle(){toggleCollapsed(entry.name);renderScenarioTabs()}
+    // 再描画で押した要素が外れると、一覧の「外側クリックで閉じる」処理が誤作動するため、ここで伝播を止める
+    h.addEventListener('click',function(e){if(e.target.closest('.sgh-btn')||e.target.classList.contains('sgh-name-input'))return;e.stopPropagation();toggle()});
+    h.addEventListener('keydown',function(e){if(e.target!==h)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+    rn.addEventListener('click',function(e){e.stopPropagation();startInlineRename(h,entry.name)});
+    ug.addEventListener('click',function(e){e.stopPropagation();ungroup(entry.name)});
+    ['pointerdown','mousedown','touchstart'].forEach(function(ev){h.querySelectorAll('.sgh-btn').forEach(function(b){b.addEventListener(ev,function(e){e.stopPropagation()})})});
+    return h;
+  }
+  function startInlineRename(h,oldName){
+    var nameEl=h.querySelector('.sgh-name');if(!nameEl)return;
+    var input=document.createElement('input');input.type='text';input.className='sgh-name-input';input.maxLength=100;input.value=oldName;
+    var done=false;
+    function finish(save){if(done)return;done=true;if(save){var ok=renameGroup(oldName,input.value);if(!ok&&input.parentNode)input.replaceWith(nameEl)}else renderScenarioTabs()}
+    input.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape'){e.preventDefault();finish(false)}});
+    input.addEventListener('blur',function(){finish(true)});
+    ['click','pointerdown','mousedown','touchstart'].forEach(function(ev){input.addEventListener(ev,function(e){e.stopPropagation()})});
+    nameEl.replaceWith(input);input.focus();input.select();
+  }
+
+  // ---------- PC：#scenario-tabs を、見出し＋インデントつきに並べ直す ----------
+  function decoratePC(){
+    var container=$('scenario-tabs');if(!container)return;
+    var li=layout(),tabs={};
+    Array.prototype.forEach.call(container.querySelectorAll('.scenario-tab'),function(t){tabs[t.dataset.sid]=t});
+    container.innerHTML='';
+    li.entries.forEach(function(e){
+      if(e.type==='group'){container.appendChild(makeHeader(e,false));return}
+      var tab=tabs[e.id];if(!tab)return;
+      if(e.group){
+        tab.classList.add('scn-grouped');tab.dataset.group=e.group;
+        var inp=tab.querySelector('.tab-name');
+        if(inp){
+          inp.value=e.rest;
+          // 名前の変更は、元の処理（全体の名前として保存）より先に受け取り、「グループ名 / 」を保ったまま保存する
+          tab.addEventListener('change',function(ev){
+            if(ev.target!==inp)return; ev.stopPropagation();
+            var s=scenarios.find(function(x){return x.id===e.id});if(!s)return;
+            var v=inp.value.trim();if(!v){inp.value=e.rest;return}
+            s.name=e.group+SEP+v;renderScenarioTabs();triggerSave(saveScenarios);
+          },true);
+        }
+      }
+      container.appendChild(tab);
+    });
+    applyPCVisibility();
+  }
+  function currentQuery(){var pop=$('scenario-popover'),inp=$('scenario-search-input');return(pop&&pop.classList.contains('open')&&inp)?inp.value:''}
+  function applyPCVisibility(query){
+    var container=$('scenario-tabs');if(!container)return;
+    var q=(query===undefined?currentQuery():query||'').trim().toLowerCase();
+    var li=layout(),shown={};
+    Array.prototype.forEach.call(container.querySelectorAll('.scenario-tab'),function(tab){
+      var s=scenarios.find(function(x){return x.id===tab.dataset.sid});
+      var full=s?(rawName(s)||displayScenarioName(s,scenarios.indexOf(s))).toLowerCase():'';
+      var match=!q||full.indexOf(q)>=0;
+      var inf=li.info[tab.dataset.sid];
+      var hidden=!!inf&&!q&&isCollapsed(inf.group);   // 畳んでいる間は子の行を出さない（開いているシナリオは見出しに表示）
+      tab.style.display=(match&&!hidden)?'':'none';
+      if(inf&&match)shown[inf.group]=(shown[inf.group]||0)+1;
+    });
+    Array.prototype.forEach.call(container.querySelectorAll('.scn-group-head'),function(h){h.style.display=(!q||shown[h.dataset.group])?'':'none'});
+  }
+  var _origFilter=window.filterScenarioPopover;
+  window.filterScenarioPopover=function(query){if(typeof _origFilter==='function')_origFilter(query);applyPCVisibility(query)};
+
+  // ---------- モバイル：下からのシートの一覧 ----------
+  var _origSheet=window.mobRenderScenarioSheetList;
+  window.mobRenderScenarioSheetList=function(){
+    if(typeof _origSheet==='function')_origSheet.apply(this,arguments);
+    var list=$('mob-scenario-sheet-list');if(!list)return;
+    var li=layout(),wraps={};
+    Array.prototype.forEach.call(list.querySelectorAll('.mss-row-wrap'),function(w){wraps[w.dataset.sid]=w});
+    list.innerHTML='';
+    li.entries.forEach(function(e){
+      if(e.type==='group'){list.appendChild(makeHeader(e,true));return}
+      var w=wraps[e.id];if(!w)return;
+      if(e.group){
+        w.classList.add('mss-grouped');
+        var lab=w.querySelector('.mss-row-name-label');if(lab)lab.textContent=e.rest;
+        if(isCollapsed(e.group))w.style.display='none';
+      }
+      list.appendChild(w);
+    });
+  };
+
+  // ---------- 「グループにまとめる」ダイアログ ----------
+  function openDialog(prefill){
+    if($('scn-group-dialog'))return;
+    var li=layout(),checked={};
+    var wrap=document.createElement('div');wrap.id='scn-group-dialog';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','sg-title');
+    wrap.style.cssText='position:fixed;inset:0;z-index:10100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,16,.55);';
+    var box=document.createElement('div');
+    box.style.cssText='width:min(480px,100%);max-height:92dvh;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:14px;padding:20px 22px;box-shadow:0 24px 80px rgba(0,0,0,.45);font-size:.9rem;line-height:1.5;';
+    box.innerHTML='<h3 id="sg-title" style="margin:0 0 6px;font-size:1.05rem;"></h3>'+
+      '<p class="sg-hint" style="margin:0 0 12px;font-size:.78rem;color:var(--text-muted);"></p>'+
+      '<label for="sg-name" style="font-weight:600;margin-bottom:4px;"></label>'+
+      '<input id="sg-name" type="text" list="sg-names" maxlength="100" autocomplete="off" style="min-height:42px;padding:8px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;"><datalist id="sg-names"></datalist>'+
+      '<div class="sg-pick" style="font-weight:600;margin:14px 0 6px;"></div>'+
+      '<div id="sg-list" style="overflow:auto;min-height:80px;max-height:40dvh;border:1px solid var(--border);border-radius:9px;padding:4px;"></div>'+
+      '<div id="sg-err" role="alert" style="min-height:1.4em;margin:8px 0 0;font-size:.78rem;color:var(--danger);"></div>'+
+      '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">'+
+      '<button type="button" id="sg-cancel" style="min-height:42px;padding:8px 18px;border-radius:9px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;cursor:pointer;"></button>'+
+      '<button type="button" id="sg-ok" style="min-height:42px;padding:8px 18px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;cursor:pointer;"></button></div>';
+    wrap.appendChild(box);document.body.appendChild(wrap);
+    box.querySelector('#sg-title').textContent=T('sg_dlg_title','シナリオをグループにまとめる');
+    box.querySelector('.sg-hint').textContent=T('sg_hint','選んだシナリオの名前の先頭に「グループ名 / 」が付き、一覧でまとめて表示されます。解除すると外れます。同じグループのシナリオは隣り合うように並べ替えます。');
+    box.querySelector('label').textContent=T('sg_name_label','グループ名');
+    box.querySelector('#sg-name').placeholder=T('sg_name_ph','例：2025_QB_2_臨床医学');
+    box.querySelector('.sg-pick').textContent=T('sg_pick','まとめるシナリオを選択');
+    box.querySelector('#sg-cancel').textContent=T('sg_cancel','キャンセル');
+    box.querySelector('#sg-ok').textContent=T('sg_apply','まとめる');
+    var dl=box.querySelector('#sg-names');Object.keys(li.groups).forEach(function(g){var o=document.createElement('option');o.value=g;dl.appendChild(o)});
+    var nameIn=box.querySelector('#sg-name'),listEl=box.querySelector('#sg-list'),errEl=box.querySelector('#sg-err'),okBtn=box.querySelector('#sg-ok');
+    scenarios.forEach(function(s,idx){
+      if(!groupable(s))return;   // システム管理シナリオは選べない
+      var inf=li.info[s.id];
+      var row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:6px;cursor:pointer;';
+      var cb=document.createElement('input');cb.type='checkbox';cb.value=s.id;cb.style.cssText='width:18px;height:18px;flex:0 0 auto;';
+      var txt=document.createElement('span');txt.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      txt.textContent=displayScenarioName(s,idx);txt.title=txt.textContent;
+      row.appendChild(cb);row.appendChild(txt);
+      if(inf){var tag=document.createElement('span');tag.textContent=T('sg_in_group','グループ中');tag.style.cssText='flex:0 0 auto;font-size:.66rem;color:var(--text-dim);background:var(--surface3);border-radius:8px;padding:0 6px;';row.appendChild(tag)}
+      cb.addEventListener('change',function(){checked[s.id]=cb.checked;validate()});
+      listEl.appendChild(row);
+    });
+    function validate(){
+      var g=(nameIn.value||'').trim(),ids=Object.keys(checked).filter(function(k){return checked[k]}),msg='';
+      if(g.indexOf(SEP)>=0)msg=T('sg_err_sep','グループ名に「 / 」は使えません。');
+      else if(g){var ex=(li.groups[g]||[]).map(function(m){return m.id});var total=ex.concat(ids.filter(function(i){return ex.indexOf(i)<0})).length;if(total<2)msg=T('sg_err_count','グループは2件以上で表示されます。もう1件選んでください。')}
+      errEl.textContent=(g||ids.length)?msg:'';
+      okBtn.disabled=!(g&&ids.length&&!msg);okBtn.style.opacity=okBtn.disabled?'.5':'1';okBtn.style.cursor=okBtn.disabled?'not-allowed':'pointer';
+      return !okBtn.disabled;
+    }
+    nameIn.addEventListener('input',validate);
+    function close(){document.removeEventListener('keydown',onKey,true);wrap.remove()}
+    function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}
+    document.addEventListener('keydown',onKey,true);
+    wrap.addEventListener('click',function(e){e.stopPropagation()});   // 一覧のポップオーバーが「外側クリック」で閉じないように
+    box.querySelector('#sg-cancel').onclick=close;
+    okBtn.onclick=function(){if(!validate())return;var ids=Object.keys(checked).filter(function(k){return checked[k]});close();applyGroup(nameIn.value,ids)};
+    if(prefill)nameIn.value=prefill;validate();nameIn.focus();
+  }
+  window.qcardOpenScenarioGroupDialog=openDialog;
+
+  // ---------- 入口ボタン ----------
+  function addButtons(){
+    var footer=document.querySelector('#scenario-popover .sp-footer');
+    if(footer&&!$('scn-group-btn')){
+      var b=document.createElement('button');b.type='button';b.id='scn-group-btn';b.className='sp-manage-btn';
+      b.textContent='📁 '+T('sg_btn','グループ');b.title=T('sg_btn_title','選んだシナリオをグループにまとめる');
+      b.onclick=function(e){e.stopPropagation();openDialog()};
+      var manage=footer.querySelector('.sp-manage-btn');footer.insertBefore(b,manage&&manage.nextSibling);
+    }
+    var add=$('mob-scenario-sheet-add');
+    if(add&&!$('mob-scenario-sheet-group')){
+      var m=document.createElement('button');m.type='button';m.id='mob-scenario-sheet-group';m.textContent='📁 '+T('sg_mob_btn','グループにまとめる');
+      m.onclick=function(){openDialog()};add.parentNode.insertBefore(m,add);
+    }
+  }
+
+  // ---------- 既存の描画に重ねる ----------
+  var _prevRender=window.renderScenarioTabs;
+  window.renderScenarioTabs=function(){
+    if(typeof _prevRender==='function')_prevRender.apply(this,arguments);
+    try{decoratePC()}catch(e){console.error('[Scenario group] 描画に失敗:',e)}
+  };
+  addButtons();
+  window.addEventListener('load',function(){addButtons();try{decoratePC();if(document.body.classList.contains('mob-scenario-sheet-open'))window.mobRenderScenarioSheetList()}catch(e){}});
 })();
 </script>
 </body>
