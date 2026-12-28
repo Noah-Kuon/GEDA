@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Geodesic Fig-Planet Dynamic SVG & GIF Studio</title>
+  <title>GEDA GENESYS — Planet Generation System</title>
   <!-- 外部ライブラリは使わない（Qcardと同じオリジンで動くため、第三者のスクリプトを読み込まない）。
        Tailwind は使用クラスだけを静的CSSにコンパイルして埋め込み、gif.js とそのワーカーは、このファイルに同梱している。 -->
   <style>
@@ -76,6 +76,56 @@
       background-image: none;
     }
   </style>
+
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #090b12; color: #e8eaf0; }
+    header { background: rgba(9,11,18,.94) !important; border-color: rgba(148,163,184,.16) !important; }
+    header h1 { letter-spacing: .16em; font-weight: 650; }
+    header p { letter-spacing: .045em; }
+    #mainPreviewCard, main .lg\:col-span-5 { border-color: rgba(148,163,184,.17) !important; box-shadow: 0 18px 48px rgba(0,0,0,.18); }
+    #mainPreviewCard { background: rgba(18,21,31,.82) !important; }
+    #canvasContainer { border-color: rgba(148,163,184,.2) !important; }
+    main h2, main h3 { letter-spacing: .09em; }
+    #applyLogoToQcardBtn { letter-spacing: .035em; }
+
+    /* GENESYS Planet Archive */
+    #planetArchivePanel{padding:14px;border:1px solid rgba(113,113,122,.35);border-radius:14px;background:rgba(9,9,11,.62);display:flex;flex-direction:column;gap:11px}
+    #planetArchivePanel .archive-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #planetArchivePanel h3{font-size:12px;font-weight:700;letter-spacing:.08em;color:#e4e4e7}
+    #planetArchivePanel .archive-head p{font-size:10px;color:#a1a1aa;margin-top:3px}
+    #planetArchivePanel .archive-active{font-size:10px;color:#a1a1aa;border:1px solid rgba(113,113,122,.4);border-radius:999px;padding:4px 8px;white-space:nowrap}
+    #planetArchivePanel .archive-active.is-saved{color:#a5f3fc;border-color:rgba(34,211,238,.35);background:rgba(8,145,178,.12)}
+    #planetArchivePanel .archive-actions{display:flex;gap:8px}
+    #planetArchivePanel button{font-size:11px;border-radius:9px;padding:8px 10px;transition:background .15s,border-color .15s;}
+    #planetArchivePanel .archive-primary{flex:1;background:#6d28d9;color:white;border:1px solid rgba(196,181,253,.3);font-weight:700}
+    #planetArchivePanel .archive-primary:hover{background:#7c3aed}
+    #planetArchivePanel .archive-secondary{background:#27272a;color:#d4d4d8;border:1px solid #3f3f46}
+    #planetArchivePanel .archive-secondary:hover{background:#3f3f46}
+    #planetArchivePanel .archive-list{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto}
+    #planetArchivePanel .archive-row{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(63,63,70,.8);border-radius:9px;background:rgba(24,24,27,.72);min-width:0}
+    #planetArchivePanel .archive-row.is-current{border-color:rgba(34,211,238,.45);background:rgba(8,145,178,.09)}
+    #planetArchivePanel .archive-thumb{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:8px;background:radial-gradient(circle,rgba(63,63,70,.42),rgba(9,9,11,.25));border:1px solid rgba(113,113,122,.25)}
+    #planetArchivePanel .archive-row-main{min-width:0;flex:1;text-align:left;color:#e4e4e7;overflow:hidden}
+    #planetArchivePanel .archive-row-name{display:block;font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #planetArchivePanel .archive-row-meta{display:block;font-size:9px;color:#a1a1aa;margin-top:2px}
+    #planetArchivePanel .archive-load{background:#27272a;color:#c4b5fd;border:1px solid #52525b;white-space:nowrap}
+    #planetArchivePanel .archive-delete{background:transparent;color:#a1a1aa;border:1px solid transparent;padding-left:7px;padding-right:7px}
+    #planetArchivePanel .archive-delete:hover{color:#fca5a5;border-color:rgba(248,113,113,.3)}
+    #planetArchivePanel .archive-empty{font-size:10px;color:#71717a;padding:8px 2px}
+    @media(max-width:420px){#planetArchivePanel .archive-actions{flex-direction:column}#planetArchivePanel .archive-row{gap:4px;padding:7px}#planetArchivePanel button{padding:7px 8px}}
+
+    button, input, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid rgba(125,211,252,.72); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      header .max-w-6xl { gap: .65rem; padding-top: .8rem; padding-bottom: .8rem; }
+      header .max-w-6xl > div:last-child { width: 100%; justify-content: space-between; }
+      header .max-w-6xl > div:last-child > span { font-size: 9px; }
+      main { padding-top: 1rem !important; }
+      #mainPreviewCard { padding: .85rem !important; }
+    }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-purple-500 selection:text-white">
 
@@ -93,8 +143,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Geodesic Fig-Planet Dynamic SVG Studio</h1>
-          <p class="text-xs text-zinc-400">ジオデシック・イチジク惑星 × 極軸ワームホール 動的ベクターSVG＆GIF生成</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">GEDA GENESYS</h1>
+          <p class="text-xs text-zinc-400">惑星生成・登録機構  /  PLANET GENERATION & REGISTRATION SYSTEM</p>
         </div>
       </div>
 
@@ -102,7 +152,7 @@
         <a href="/" class="text-xs px-3 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 transition" title="Qcardへ戻る">← Qcardへ戻る</a>
         <span id="loopBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Seamless 360° Vector Ready
+          360° LOOP  /  READY
         </span>
       </div>
     </div>
@@ -118,7 +168,7 @@
         <div id="mainPreviewCard" class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-zinc-200">リアルタイム・プレビュー</span>
+              <span class="text-sm font-semibold text-zinc-200">惑星観測</span>
               <span id="resTag" class="text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 font-mono">400×400px</span>
             </div>
             <div class="flex items-center gap-2">
@@ -203,16 +253,16 @@
           <div class="mt-4 flex flex-col gap-2.5">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <button id="generateSvgBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-purple-500/20 transition flex items-center justify-center gap-2">
-                <span>✨ 動的SVGロゴを生成 (.svg)</span>
+                <span>SVGを生成</span>
               </button>
               <button id="generateGifBtn" type="button" class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-                <span>🎞️ GIF生成 (.gif)</span>
+                <span>GIFを生成</span>
               </button>
             </div>
 
             <!-- Qcardへロゴを送信・適用するボタン -->
             <button id="applyLogoToQcardBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/30 transition flex items-center justify-center gap-2 cursor-pointer">
-              <span>🪐 Qcardにロゴを適用</span>
+              <span>Qcard標章に登録</span>
               <span id="lastAppliedBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/30 text-emerald-100">送信済</span>
             </button>
             <div id="logoIdentityPanel" class="hidden rounded-xl border border-cyan-900/60 bg-zinc-950/70 px-3 py-2.5 text-[10px] text-zinc-300 space-y-2">
@@ -252,8 +302,8 @@
             <div class="flex items-center gap-2.5">
               <span class="text-lg">📂</span>
               <div>
-                <p class="text-xs font-semibold text-zinc-200">書き出したSVGから惑星を復元（ドラッグ＆ドロップ / 選択）</p>
-                <p class="text-[10px] text-zinc-400">このアプリで保存した .svg ファイルを投入すると、惑星名・配色・全スライダー設定を再現します</p>
+                <p class="text-xs font-semibold text-zinc-200">SVGから惑星を復元</p>
+                <p class="text-[10px] text-zinc-400">保存したSVGを読み込むと、惑星名称・配色・構成を復元します</p>
               </div>
             </div>
             <label for="svgImportFileInput" class="shrink-0 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-medium text-cyan-300 cursor-pointer transition">
@@ -279,7 +329,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
               <h2 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
-                <span>✨ 動的ベクターSVGロゴが完成しました</span>
+                <span>SVGデータを生成しました</span>
               </h2>
               <p id="svgMetaInfo" class="text-xs text-zinc-400 mt-0.5">軽量ベクター / 無限ループ</p>
             </div>
@@ -291,7 +341,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                 </svg>
-                <span>SVGを保存 (.svg)</span>
+                <span>SVGを保存</span>
               </a>
             </div>
           </div>
@@ -315,7 +365,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
-                <span>✨ イチジク惑星ブラックホールGIFが完成しました</span>
+                <span>惑星GIFを生成しました</span>
               </h2>
               <p id="gifMetaInfo" class="text-xs text-zinc-400 mt-0.5">400×400px / 36フレーム / 無限ループ</p>
             </div>
@@ -323,7 +373,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
               </svg>
-              <span>GIFを保存 (.gif)</span>
+              <span>GIFを保存</span>
             </a>
           </div>
           <div class="flex justify-center bg-zinc-950 rounded-xl p-4 border border-zinc-800">
@@ -336,15 +386,33 @@
       <div class="lg:col-span-5 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
         <div class="space-y-3">
           <div>
-            <h2 class="text-sm font-bold text-zinc-100 uppercase tracking-wider mb-1">ロゴ・デザイン設定</h2>
-            <p class="text-xs text-zinc-400">すべてのパラメータは開始点と終了点が完全一致するシームレスループを維持します。</p>
+            <h2 class="text-sm font-bold text-zinc-100 uppercase tracking-wider mb-1">惑星構成</h2>
+            <p class="text-xs text-zinc-400">構成を調整すると、惑星の姿にリアルタイムで反映されます。</p>
           </div>
+
+          <!-- GENESYS 惑星アーカイブ -->
+          <section id="planetArchivePanel" aria-labelledby="planetArchiveTitle">
+            <div class="archive-head">
+              <div>
+                <h3 id="planetArchiveTitle">惑星アーカイブ</h3>
+                <p id="planetArchiveCount">保存データを読み込み中…</p>
+              </div>
+              <span id="planetArchiveActive" class="archive-active">未保存</span>
+            </div>
+            <div class="archive-actions">
+              <button id="savePlanetBtn" type="button" class="archive-primary">この惑星を保存</button>
+              <button id="newPlanetBtn" type="button" class="archive-secondary">複製して保存</button>
+            </div>
+            <div id="planetArchiveList" class="archive-list" aria-live="polite">
+              <p class="archive-empty">まだ保存された惑星はありません。</p>
+            </div>
+          </section>
 
           <!-- 惑星ネーム入力欄 -->
           <div class="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800 space-y-1.5">
             <div class="flex items-center justify-between">
               <label for="planetNameInput" class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <span>🪐 惑星ネーム（ロゴタイトル・保存ファイル名）</span>
+                <span>惑星名称</span>
               </label>
               <span class="text-[10px] text-zinc-500">SVGメタデータに保存</span>
             </div>
@@ -355,7 +423,7 @@
         <!-- プリセットテーマ -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-semibold text-zinc-300">カラーテーマ＆カラーピッカー</label>
+            <label class="block text-xs font-semibold text-zinc-300">配色</label>
             <div class="flex items-center gap-1.5">
               <span id="customColorBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">カスタム配色中</span>
               <button id="randomColorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-fuchsia-600/80 to-indigo-600/80 hover:from-fuchsia-500 hover:to-indigo-500 border border-fuchsia-400/30 text-[11px] font-semibold text-white shadow-sm transition flex items-center gap-1 cursor-pointer" title="外殻・中間・極コアの3色をランダムに生成">
@@ -366,13 +434,13 @@
           </div>
           <div class="grid grid-cols-3 gap-2">
             <button data-theme="figPlanet" type="button" class="theme-btn active px-2.5 py-2 rounded-xl border border-purple-500 bg-purple-500/15 text-xs font-medium text-white transition text-center">
-              🍇 イチジク惑星
+              標準結晶
             </button>
             <button data-theme="singularity" type="button" class="theme-btn px-2.5 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 text-xs font-medium text-zinc-300 transition text-center">
               🌌 特異点パープル
             </button>
             <button data-theme="eventHorizon" type="button" class="theme-btn px-2.5 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 text-xs font-medium text-zinc-300 transition text-center">
-              🔥 降着円盤アンバー
+              🔥 アンバー
             </button>
           </div>
           <!-- カスタムカラーピッカー（外殻・中間・中心コア） -->
@@ -404,21 +472,21 @@
         <!-- イチジク惑星フォルム強調度 (Fig Shape Morph) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="figMorphInput" class="font-medium text-zinc-300">イチジク惑星フォルム度 (Fig Silhouette)</label>
+            <label for="figMorphInput" class="font-medium text-zinc-300">惑星形状</label>
             <span id="figMorphVal" class="font-mono text-purple-400 font-semibold">100%</span>
           </div>
           <input id="figMorphInput" type="range" min="0" max="150" step="5" value="100" class="w-full">
           <div class="flex justify-between text-[10px] text-zinc-500">
-            <span>0% (真球)</span>
-            <span>100% (標準イチジク型)</span>
-            <span>150% (強調しずく型)</span>
+            <span>0% (球形)</span>
+            <span>100% (標準形状)</span>
+            <span>150% (しずく形)</span>
           </div>
         </div>
 
         <!-- クリスタル結晶フォルム度 (Crystal Silhouette) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="crystalMorphInput" class="font-medium text-zinc-300">💎 クリスタル結晶フォルム度 (Crystal Silhouette)</label>
+            <label for="crystalMorphInput" class="font-medium text-zinc-300">結晶形状</label>
             <span id="crystalMorphVal" class="font-mono text-cyan-400 font-semibold">0%</span>
           </div>
           <input id="crystalMorphInput" type="range" min="0" max="140" step="5" value="0" class="w-full">
@@ -432,7 +500,7 @@
         <!-- ジオデシック分割数 (Frequency) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="subdivisionInput" class="font-medium text-zinc-300">ジオデシック分割精度 (Frequency)</label>
+            <label for="subdivisionInput" class="font-medium text-zinc-300">表面分割精度</label>
             <span id="subdivisionVal" class="font-mono text-purple-400 font-semibold">2V (80面)</span>
           </div>
           <input id="subdivisionInput" type="range" min="1" max="3" step="1" value="2" class="w-full">
@@ -446,7 +514,7 @@
         <!-- 極軸ワームホールのねじれ (Vortex Twist) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="twistInput" class="font-medium text-zinc-300">極軸ワームホールのねじれ (Polar Vortex)</label>
+            <label for="twistInput" class="font-medium text-zinc-300">極軸構造</label>
             <span id="twistVal" class="font-mono text-purple-400 font-semibold">2.4 rad</span>
           </div>
           <input id="twistInput" type="range" min="0.5" max="4.5" step="0.1" value="2.4" class="w-full">
@@ -454,13 +522,13 @@
 
         <!-- 極軸循環の方向 (Polar Flow Direction) -->
         <div class="space-y-2">
-          <label class="block text-xs font-medium text-zinc-300">極点吸い込み・放出方向 (Polar Flow)</label>
+          <label class="block text-xs font-medium text-zinc-300">流向</label>
           <div class="grid grid-cols-2 gap-2">
             <button id="flowNorthBtn" data-flow="northToSouth" type="button" class="flow-btn active px-2.5 py-2 rounded-xl border border-purple-500 bg-purple-500/15 text-xs font-medium text-white transition text-center">
-              ⬇ 北極から吸い込み → 南極へ放出
+              ⬇ 北 → 南
             </button>
             <button id="flowSouthBtn" data-flow="southToNorth" type="button" class="flow-btn px-2.5 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 text-xs font-medium text-zinc-300 transition text-center">
-              ⬆ 南極から吸い込み → 北極へ放出
+              ⬆ 南 → 北
             </button>
           </div>
         </div>
@@ -468,7 +536,7 @@
         <!-- 吸い込み層の数 (Concentric Dome Shells) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="shellsInput" class="font-medium text-zinc-300">多重ドーム層数 (Infinite Layers)</label>
+            <label for="shellsInput" class="font-medium text-zinc-300">外殻構造</label>
             <span id="shellsVal" class="font-mono text-purple-400 font-semibold">1層 (シングル・最軽量)</span>
           </div>
           <input id="shellsInput" type="range" min="1" max="4" step="1" value="1" class="w-full">
@@ -482,7 +550,7 @@
         <!-- チルト角度 (Viewing Tilt) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="tiltInput" class="font-medium text-zinc-300">カメラ俯角・チルト (3D Tilt)</label>
+            <label for="tiltInput" class="font-medium text-zinc-300">観測角度</label>
             <span id="tiltVal" class="font-mono text-purple-400 font-semibold">28°</span>
           </div>
           <input id="tiltInput" type="range" min="0" max="65" step="1" value="28" class="w-full">
@@ -491,7 +559,7 @@
         <!-- 発光・グロー強度 -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="glowInput" class="font-medium text-zinc-300">中心ネオングローの輝き</label>
+            <label for="glowInput" class="font-medium text-zinc-300">中心光の強さ</label>
             <span id="glowVal" class="font-mono text-purple-400 font-semibold">75%</span>
           </div>
           <input id="glowInput" type="range" min="0" max="100" step="5" value="75" class="w-full">
@@ -500,7 +568,7 @@
         <!-- ジオデシック明度 (Brightness) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="brightnessInput" class="font-medium text-zinc-300">ジオデシックの明度 (Brightness)</label>
+            <label for="brightnessInput" class="font-medium text-zinc-300">表面の明るさ</label>
             <span id="brightnessVal" class="font-mono text-purple-400 font-semibold">100%</span>
           </div>
           <input id="brightnessInput" type="range" min="20" max="180" step="5" value="100" class="w-full">
@@ -514,7 +582,7 @@
         <!-- ジオデシック線の太さ (Line Width) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="lineWidthInput" class="font-medium text-zinc-300">ジオデシックの線の太さ (Line Width)</label>
+            <label for="lineWidthInput" class="font-medium text-zinc-300">表面の線幅</label>
             <span id="lineWidthVal" class="font-mono text-purple-400 font-semibold">1.0x (標準)</span>
           </div>
           <input id="lineWidthInput" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full">
@@ -528,7 +596,7 @@
         <!-- ダイヤモンド・ファセット陰影 (3D光源シェーディング) -->
         <div class="space-y-2">
           <div class="flex justify-between text-xs">
-            <label for="facetShadeInput" class="font-medium text-zinc-300">ダイヤモンド陰影 (光源ファセット)</label>
+            <label for="facetShadeInput" class="font-medium text-zinc-300">結晶の陰影</label>
             <span id="facetShadeVal" class="font-mono text-purple-400 font-semibold">85%</span>
           </div>
           <input id="facetShadeInput" type="range" min="0" max="100" step="5" value="85" class="w-full">
@@ -543,7 +611,7 @@
 
         <!-- 出力設定 -->
         <div class="space-y-4">
-          <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">SVG / GIF 書き出し設定</h3>
+          <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">データ出力</h3>
           <div class="space-y-2">
             <div class="flex justify-between text-xs">
               <label for="durationInput" class="font-medium text-zinc-300">ループ周期（1周の時間）</label>
@@ -576,6 +644,28 @@
             </div>
           </div>
 
+          <!-- Surface rendering mode: advanced/internal option -->
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <label for="surfaceModeSelect" class="text-xs text-zinc-300">表面描画</label>
+            <select id="surfaceModeSelect" class="rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-purple-500">
+              <option value="mesh" selected>分割面</option>
+              <option value="smooth">滑面（分割線なし）</option>
+            </select>
+          </div>
+
+          <!-- Planet environment: physical controls drive generated atmospheric appearance -->
+          <details class="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3" open>
+            <summary class="cursor-pointer select-none text-xs font-medium text-zinc-200">惑星環境・大気モデル</summary>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="flex justify-between text-[11px] text-zinc-400" for="coreTempInput"><span>コア温度</span><output id="coreTempVal">8,500 K</output></label><input id="coreTempInput" type="range" min="1000" max="18000" step="100" value="8500" class="w-full"></div>
+              <div><label class="flex justify-between text-[11px] text-zinc-400" for="surfaceTempInput"><span>表面温度</span><output id="surfaceTempVal">1,200 K</output></label><input id="surfaceTempInput" type="range" min="100" max="3000" step="25" value="1200" class="w-full"></div>
+              <div><label class="flex justify-between text-[11px] text-zinc-400" for="atmosDensityInput"><span>大気密度</span><output id="atmosDensityVal">0.82</output></label><input id="atmosDensityInput" type="range" min="0.1" max="3" step="0.01" value="0.82" class="w-full"></div>
+              <div><label class="flex justify-between text-[11px] text-zinc-400" for="rotationHoursInput"><span>自転周期</span><output id="rotationHoursVal">18 h</output></label><input id="rotationHoursInput" type="range" min="4" max="120" step="1" value="18" class="w-full"></div>
+              <div class="sm:col-span-2"><label class="flex justify-between text-[11px] text-zinc-400" for="axisTiltInput"><span>自転軸傾斜</span><output id="axisTiltVal">24°</output></label><input id="axisTiltInput" type="range" min="0" max="90" step="1" value="24" class="w-full"></div>
+            </div>
+            <p class="mt-2 text-[10px] leading-relaxed text-zinc-500">環境値から対流の強さ・帯状流・渦の形を近似生成します。実際の惑星流体力学を解くシミュレーションではありません。</p>
+          </details>
+
           <!-- 4種類のSVG書き出し方式選択 -->
           <div class="space-y-2">
             <label for="svgExportModeSelect" class="block text-xs font-medium text-zinc-300">
@@ -587,9 +677,15 @@
               <option value="darkOnly">B-2. ダーク専用SVG（暗背景用固定配色 / 外部img切替向け）</option>
               <option value="inline">C. インラインSVG（Qcard等のホストアプリ data-theme / CSS変数連動向け）</option>
             </select>
-            <p id="svgModeDescBox" class="text-[11px] text-cyan-300/90 bg-cyan-950/25 border border-cyan-800/40 rounded-lg px-2.5 py-2 leading-relaxed">
-              OSやブラウザの prefers-color-scheme に応じて配色を自動切替します。&lt;img src="logo.svg"&gt; として単体利用する基本形式です（※ホストアプリ独自のテーマ切替には連動しません）。
-            </p>
+            <details class="group">
+              <summary class="inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-zinc-500 hover:text-zinc-300 transition list-none">
+                <span aria-hidden="true">ⓘ</span>
+                <span>方式の注釈</span>
+              </summary>
+              <p id="svgModeDescBox" class="mt-2 text-[11px] text-zinc-400 bg-zinc-950/70 border border-zinc-800 rounded-lg px-2.5 py-2 leading-relaxed">
+                OSやブラウザの prefers-color-scheme に応じて配色を自動切替します。&lt;img src="logo.svg"&gt; として単体利用する基本形式です（※ホストアプリ独自のテーマ切替には連動しません）。
+              </p>
+            </details>
           </div>
 
           <!-- 背景塗りつぶし設定（SVG / GIF共通） -->
@@ -700,12 +796,15 @@
         figMorph: [0, 100], crystalMorph: [0, 140], subdivision: [1, 3],
         twist: [-20, 20], shells: [1, 4], tiltDeg: [-90, 90],
         glow: [0, 100], brightness: [0, 200], lineWidthScale: [0.1, 5],
-        facetShade: [0, 100], canvasSize: [128, 2048], loopDuration: [1, 120]
+        facetShade: [0, 100], canvasSize: [128, 2048], loopDuration: [1, 120],
+        coreTempK: [1000, 18000], surfaceTempK: [100, 3000], atmosphereDensity: [0.1, 3],
+        rotationHours: [4, 120], axisTiltDeg: [0, 90]
       };
       const enumFields = {
         theme: ['figPlanet', 'singularity', 'eventHorizon', 'custom'],
         flowDir: ['northToSouth', 'southToNorth'],
         svgEngine: ['morph18', 'morph24', 'groupLight'],
+        surfaceMode: ['mesh', 'smooth'],
         svgExportMode: ['auto', 'lightOnly', 'darkOnly', 'inline'],
         bgCanvasMode: ['transparent', 'dark', 'pureBlack', 'pureWhite']
       };
@@ -805,6 +904,12 @@
       figMorph: 100,             // イチジク惑星フォルム変形率 (%)
       crystalMorph: 0,           // クリスタル結晶フォルム変形率 (%)
       subdivision: 2,            // ジオデシック分割精度 (1V〜3V / デフォルト2V)
+      surfaceMode: 'mesh',       // 表面描画方式 ('mesh' | 'smooth')
+      coreTempK: 8500,            // 想定コア温度 (K)
+      surfaceTempK: 1200,         // 想定表面温度 (K)
+      atmosphereDensity: 0.82,    // 相対大気密度
+      rotationHours: 18,          // 自転周期 (h)
+      axisTiltDeg: 24,            // 自転軸傾斜 (°)
       twist: 2.4,                // 極軸ワームホールのねじれ (rad)
       flowDir: 'northToSouth',   // 極軸循環方向 ('northToSouth' | 'southToNorth')
       shells: 1,                 // 多重ドーム層数 (1〜4 / デフォルト1層)
@@ -861,6 +966,12 @@
         figMorph: state.figMorph,
         crystalMorph: state.crystalMorph,
         subdivision: state.subdivision,
+        surfaceMode: state.surfaceMode,
+        coreTempK: state.coreTempK,
+        surfaceTempK: state.surfaceTempK,
+        atmosphereDensity: state.atmosphereDensity,
+        rotationHours: state.rotationHours,
+        axisTiltDeg: state.axisTiltDeg,
         twist: state.twist,
         flowDir: state.flowDir,
         shells: state.shells,
@@ -876,6 +987,321 @@
         bgCanvasMode: state.bgCanvasMode
       });
     }
+
+
+    // ==========================================
+    // GENESYS Planet Archive (local-first)
+    // ==========================================
+    const GENESYS_PLANET_DB_NAME = 'geda_genesys_planets';
+    const GENESYS_PLANET_DB_VERSION = 1;
+    const GENESYS_PLANET_STORE = 'planets';
+    let activePlanetId = null;
+    let pendingPlanetParentId = null;
+    let genesysPlanetDbPromise = null;
+    let planetArchiveObjectUrls = [];
+    let planetThumbnailMigrationRunning = false;
+
+    // 保存枠は惑星データから分離。現在はローカル保存を上限なしで提供する。
+    // 将来は認証済みサーバー資格情報をこのポリシーに接続し、ブラウザ値を権限判定に使わない。
+    function getPlanetSavePolicy() {
+      return { maxSaved: null, source: 'local-default' };
+    }
+
+    function openGenesysPlanetDb() {
+      if (genesysPlanetDbPromise) return genesysPlanetDbPromise;
+      genesysPlanetDbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('このブラウザではローカル保存を利用できません'));
+          return;
+        }
+        const request = indexedDB.open(GENESYS_PLANET_DB_NAME, GENESYS_PLANET_DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(GENESYS_PLANET_STORE)) {
+            const store = db.createObjectStore(GENESYS_PLANET_STORE, { keyPath: 'planetId' });
+            store.createIndex('updatedAt', 'updatedAt', { unique: false });
+          }
+        };
+        request.onsuccess = () => {
+          const db = request.result;
+          db.onversionchange = () => { db.close(); genesysPlanetDbPromise = null; };
+          resolve(db);
+        };
+        request.onerror = () => { genesysPlanetDbPromise = null; reject(request.error || new Error('惑星アーカイブを開けませんでした')); };
+        request.onblocked = () => { genesysPlanetDbPromise = null; reject(new Error('別のタブが惑星アーカイブを使用中です。ほかのGENESYSタブを閉じてください')); };
+      });
+      return genesysPlanetDbPromise;
+    }
+
+    function genesysPlanetTransaction(mode, operation) {
+      return openGenesysPlanetDb().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(GENESYS_PLANET_STORE, mode);
+        const store = tx.objectStore(GENESYS_PLANET_STORE);
+        let result;
+        try { result = operation(store); }
+        catch (error) { try { tx.abort(); } catch (_) {} reject(error); return; }
+        tx.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
+        tx.onerror = () => reject(tx.error || new Error('惑星アーカイブの処理に失敗しました'));
+        tx.onabort = () => reject(tx.error || new Error('惑星アーカイブの処理が中断されました'));
+      }));
+    }
+
+    function createPlanetId() {
+      if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function listSavedPlanets() {
+      const db = await openGenesysPlanetDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(GENESYS_PLANET_STORE, 'readonly');
+        const request = tx.objectStore(GENESYS_PLANET_STORE).getAll();
+        request.onsuccess = () => resolve((request.result || []).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')));
+        request.onerror = () => reject(request.error || new Error('惑星一覧を読み込めませんでした'));
+        tx.onerror = () => reject(tx.error || new Error('惑星一覧を読み込めませんでした'));
+      });
+    }
+
+    // SVG生成エンジンの出力を小さなWebPサムネイルへ変換する。
+    // 元の惑星設定・SVGデータは変更せず、一覧表示専用の画像だけを保存する。
+    async function createPlanetThumbnailBlob(svgText) {
+      if (typeof svgText !== 'string' || !svgText.startsWith('<svg')) return null;
+      let bitmap = null;
+      let objectUrl = null;
+      try {
+        const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+        if ('createImageBitmap' in window) {
+          try { bitmap = await createImageBitmap(svgBlob); }
+          catch (bitmapError) { console.warn('createImageBitmap fallback:', bitmapError); }
+        }
+        if (!bitmap) {
+          objectUrl = URL.createObjectURL(svgBlob);
+          bitmap = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('SVGサムネイルを読み込めません'));
+            img.src = objectUrl;
+          });
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = 112;
+        canvas.height = 112;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.clearRect(0, 0, 112, 112);
+        const sourceW = bitmap.width || bitmap.naturalWidth || 1;
+        const sourceH = bitmap.height || bitmap.naturalHeight || 1;
+        const scale = Math.min(104 / sourceW, 104 / sourceH);
+        const drawW = sourceW * scale;
+        const drawH = sourceH * scale;
+        ctx.drawImage(bitmap, (112 - drawW) / 2, (112 - drawH) / 2, drawW, drawH);
+        return await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.82));
+      } catch (error) {
+        console.warn('Planet thumbnail generation skipped:', error);
+        return null;
+      } finally {
+        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    async function generateThumbnailForConfig(config) {
+      const previousConfig = JSON.parse(serializePlanetConfig());
+      try {
+        if (!restoreAppliedLogoConfig(config)) return null;
+        rebuildMesh();
+        const svgText = buildDynamicSvgString();
+        return await createPlanetThumbnailBlob(svgText);
+      } finally {
+        restoreAppliedLogoConfig(previousConfig);
+        rebuildMesh();
+      }
+    }
+
+    // 既存の保存データにも初回表示時にサムネイルを補完する。
+    // サムネイルのないデータだけを対象にし、完了後は再生成しない。
+    async function backfillPlanetThumbnails(records) {
+      if (planetThumbnailMigrationRunning) return;
+      const missing = records.filter(record => !record.thumbnailBlob && record.config);
+      if (!missing.length) return;
+      planetThumbnailMigrationRunning = true;
+      try {
+        for (const record of missing) {
+          const thumbnailBlob = await generateThumbnailForConfig(record.config);
+          if (!thumbnailBlob) continue;
+          record.thumbnailBlob = thumbnailBlob;
+          await genesysPlanetTransaction('readwrite', store => store.put(record));
+        }
+      } catch (error) {
+        console.warn('Planet thumbnail migration paused:', error);
+      } finally {
+        planetThumbnailMigrationRunning = false;
+      }
+    }
+
+    async function saveCurrentPlanet(asNew = false) {
+      const button = document.getElementById(asNew ? 'newPlanetBtn' : 'savePlanetBtn');
+      if (button) button.disabled = true;
+      try {
+        const now = new Date().toISOString();
+        const existing = !asNew && activePlanetId
+          ? await genesysPlanetTransaction('readonly', store => store.get(activePlanetId))
+          : null;
+        let records = await listSavedPlanets();
+        await backfillPlanetThumbnails(records);
+        if (records.some(record => !record.thumbnailBlob) && !planetThumbnailMigrationRunning) {
+          records = await listSavedPlanets();
+        }
+        planetArchiveObjectUrls.forEach(url => URL.revokeObjectURL(url));
+        planetArchiveObjectUrls = [];
+        const policy = getPlanetSavePolicy();
+        const willCreate = !existing;
+        if (willCreate && policy.maxSaved !== null && records.length >= policy.maxSaved) {
+          showToast('⚠️', '現在の保存枠を超えています。既存の惑星を削除せず、保存枠を確認してください');
+          return;
+        }
+        const name = String(state.planetName || '').trim().slice(0, 48) || '名称未設定の惑星';
+        let thumbnailBlob = null;
+        try { thumbnailBlob = await createPlanetThumbnailBlob(buildDynamicSvgString()); }
+        catch (thumbnailError) { console.warn('Planet thumbnail unavailable; saving data without thumbnail:', thumbnailError); }
+        const record = {
+          format: 'GEDA-PLANET',
+          schemaVersion: 1,
+          planetId: existing ? existing.planetId : createPlanetId(),
+          name,
+          config: JSON.parse(serializePlanetConfig()),
+          thumbnailBlob: thumbnailBlob || existing?.thumbnailBlob || null,
+          createdAt: existing ? existing.createdAt : now,
+          updatedAt: now,
+          provenance: existing?.provenance || {
+            origin: pendingPlanetParentId ? 'user-derived' : 'user-created',
+            issuer: null,
+            parentPlanetId: pendingPlanetParentId || null,
+            campaignId: null,
+            sourceRecordId: null
+          },
+          emblemComposition: existing?.emblemComposition || { schemaVersion: 1, items: [] }
+        };
+        await genesysPlanetTransaction('readwrite', store => store.put(record));
+        activePlanetId = record.planetId;
+        pendingPlanetParentId = null;
+        await refreshPlanetArchive();
+        showToast('🪐', `「${name}」を惑星アーカイブに保存しました`);
+      } catch (error) {
+        console.error('Planet archive save failed:', error);
+        showToast('⚠️', error.message || '惑星を保存できませんでした');
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
+    async function loadSavedPlanet(planetId) {
+      try {
+        const record = await genesysPlanetTransaction('readonly', store => store.get(planetId));
+        if (!record || record.format !== 'GEDA-PLANET' || record.schemaVersion !== 1 ||
+            !record.config || typeof record.config !== 'object') {
+          throw new Error('惑星データの形式を確認できません');
+        }
+        const restored = restoreAppliedLogoConfig(record.config);
+        if (!restored) throw new Error('惑星データに不正な設定が含まれています');
+        activePlanetId = record.planetId;
+        syncAllControlsFromState();
+        rebuildMesh();
+        updateSvgEstimateUI();
+        renderAllPreviews();
+        await refreshPlanetArchive();
+        showToast('🪐', `「${record.name}」を読み込みました`);
+      } catch (error) {
+        console.error('Planet archive load failed:', error);
+        showToast('⚠️', error.message || '惑星を読み込めませんでした');
+      }
+    }
+
+    async function deleteSavedPlanet(planetId) {
+      try {
+        const record = await genesysPlanetTransaction('readonly', store => store.get(planetId));
+        if (!record) return;
+        if (!confirm(`「${record.name}」を惑星アーカイブから削除しますか？
+この操作は取り消せません。`)) return;
+        await genesysPlanetTransaction('readwrite', store => store.delete(planetId));
+        if (activePlanetId === planetId) activePlanetId = null;
+        await refreshPlanetArchive();
+        showToast('✓', `「${record.name}」を削除しました`);
+      } catch (error) {
+        console.error('Planet archive delete failed:', error);
+        showToast('⚠️', error.message || '惑星を削除できませんでした');
+      }
+    }
+
+    async function refreshPlanetArchive() {
+      const list = document.getElementById('planetArchiveList');
+      const count = document.getElementById('planetArchiveCount');
+      const active = document.getElementById('planetArchiveActive');
+      if (!list || !count || !active) return;
+      try {
+        const records = await listSavedPlanets();
+        const policy = getPlanetSavePolicy();
+        count.textContent = policy.maxSaved === null
+          ? `${records.length} 件保存 · アプリ上限なし`
+          : `${records.length} / ${policy.maxSaved} 件保存`;
+        active.textContent = activePlanetId ? '保存済み' : '未保存';
+        active.classList.toggle('is-saved', !!activePlanetId);
+        list.replaceChildren();
+        if (!records.length) {
+          const empty = document.createElement('p');
+          empty.className = 'archive-empty';
+          empty.textContent = 'まだ保存された惑星はありません。';
+          list.appendChild(empty);
+          return;
+        }
+        for (const record of records) {
+          const row = document.createElement('div');
+          row.className = 'archive-row' + (record.planetId === activePlanetId ? ' is-current' : '');
+          const thumb = document.createElement('img');
+          thumb.className = 'archive-thumb';
+          thumb.alt = '';
+          thumb.loading = 'lazy';
+          if (record.thumbnailBlob instanceof Blob) {
+            const thumbUrl = URL.createObjectURL(record.thumbnailBlob);
+            planetArchiveObjectUrls.push(thumbUrl);
+            thumb.src = thumbUrl;
+          } else {
+            thumb.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#71717a" stroke-width="1.5"/><path d="M10 24h28M24 9c8 8 8 22 0 30M24 9c-8 8-8 22 0 30" fill="none" stroke="#71717a" stroke-width="1"/></svg>');
+          }
+          const main = document.createElement('div');
+          main.className = 'archive-row-main';
+          const name = document.createElement('span');
+          name.className = 'archive-row-name';
+          name.textContent = record.name || '名称未設定の惑星';
+          const meta = document.createElement('span');
+          meta.className = 'archive-row-meta';
+          const date = record.updatedAt ? new Date(record.updatedAt) : null;
+          meta.textContent = date && !Number.isNaN(date.getTime()) ? `更新 ${date.toLocaleDateString()}` : '保存データ';
+          main.append(name, meta);
+          const load = document.createElement('button');
+          load.type = 'button'; load.className = 'archive-load'; load.textContent = '読み込む';
+          load.addEventListener('click', () => loadSavedPlanet(record.planetId));
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'archive-delete'; del.textContent = '削除';
+          del.setAttribute('aria-label', `${name.textContent}を削除`);
+          del.addEventListener('click', () => deleteSavedPlanet(record.planetId));
+          row.append(thumb, main, load, del);
+          list.appendChild(row);
+        }
+      } catch (error) {
+        console.error('Planet archive refresh failed:', error);
+        count.textContent = '保存領域を利用できません';
+        active.textContent = '未接続';
+        list.replaceChildren();
+        const empty = document.createElement('p');
+        empty.className = 'archive-empty';
+        empty.textContent = error.message || 'このブラウザでは惑星を保存できません。';
+        list.appendChild(empty);
+      }
+    }
+
 
     /**
      * Qcardへ現在のロゴ（SVG文字列＋設定JSON＋メタ情報）を送信・永続化する
@@ -1357,6 +1783,12 @@
         if (typeof cfg.figMorph === 'number') state.figMorph = cfg.figMorph;
         if (typeof cfg.crystalMorph === 'number') state.crystalMorph = cfg.crystalMorph;
         if (typeof cfg.subdivision === 'number') state.subdivision = Math.max(1, Math.min(3, cfg.subdivision));
+        if (cfg.surfaceMode === 'smooth' || cfg.surfaceMode === 'mesh') state.surfaceMode = cfg.surfaceMode;
+        if (Number.isFinite(cfg.coreTempK)) state.coreTempK = Math.max(1000, Math.min(18000, cfg.coreTempK));
+        if (Number.isFinite(cfg.surfaceTempK)) state.surfaceTempK = Math.max(100, Math.min(3000, cfg.surfaceTempK));
+        if (Number.isFinite(cfg.atmosphereDensity)) state.atmosphereDensity = Math.max(0.1, Math.min(3, cfg.atmosphereDensity));
+        if (Number.isFinite(cfg.rotationHours)) state.rotationHours = Math.max(4, Math.min(120, cfg.rotationHours));
+        if (Number.isFinite(cfg.axisTiltDeg)) state.axisTiltDeg = Math.max(0, Math.min(90, cfg.axisTiltDeg));
         if (typeof cfg.twist === 'number') state.twist = cfg.twist;
         if (typeof cfg.flowDir === 'string') state.flowDir = cfg.flowDir;
         if (typeof cfg.shells === 'number') state.shells = Math.max(1, Math.min(4, cfg.shells));
@@ -1431,6 +1863,19 @@
       document.getElementById('crystalMorphVal').textContent = `${state.crystalMorph}%`;
 
       document.getElementById('subdivisionInput').value = state.subdivision;
+      const surfaceModeSelect = document.getElementById('surfaceModeSelect');
+      if (surfaceModeSelect) surfaceModeSelect.value = state.surfaceMode;
+      const envControls = [
+        ['coreTempInput','coreTempVal',state.coreTempK,v=>`${Math.round(v).toLocaleString()} K`],
+        ['surfaceTempInput','surfaceTempVal',state.surfaceTempK,v=>`${Math.round(v).toLocaleString()} K`],
+        ['atmosDensityInput','atmosDensityVal',state.atmosphereDensity,v=>Number(v).toFixed(2)],
+        ['rotationHoursInput','rotationHoursVal',state.rotationHours,v=>`${Math.round(v)} h`],
+        ['axisTiltInput','axisTiltVal',state.axisTiltDeg,v=>`${Math.round(v)}°`]
+      ];
+      envControls.forEach(([inputId,outputId,value,format])=>{
+        const input=document.getElementById(inputId), output=document.getElementById(outputId);
+        if(input) input.value=value; if(output) output.textContent=format(value);
+      });
 
       document.getElementById('twistInput').value = state.twist;
       document.getElementById('twistVal').textContent = `${state.twist.toFixed(1)} rad`;
@@ -1826,8 +2271,8 @@
     function updateSvgEstimateUI() {
       if (!geodesicMesh) return;
       const numShells = state.shells;
-      const visibleFacesPerShell = Math.round(geodesicMesh.triangles.length * 0.56);
-      const totalPolys = state.facetShade > 0 ? visibleFacesPerShell * numShells : 0;
+      const visibleFacesPerShell = state.surfaceMode === 'smooth' ? 0 : Math.round(geodesicMesh.triangles.length * 0.56);
+      const totalPolys = state.surfaceMode !== 'smooth' && state.facetShade > 0 ? visibleFacesPerShell * numShells : 0;
       const isGroupMode = state.svgEngine === 'groupLight';
 
       let estBytes = 2200;
@@ -1835,14 +2280,14 @@
 
       if (isGroupMode) {
         const polyBytes = state.facetShade > 0 ? visibleFacesPerShell * 64 : 0;
-        const edgeBytes = geodesicMesh.edges.length * 11;
+        const edgeBytes = state.surfaceMode === 'smooth' ? 0 : geodesicMesh.edges.length * 11;
         const cssKeyframeBytes = numShells * 820;
         estBytes += polyBytes + edgeBytes + cssKeyframeBytes;
         animCount = numShells + 2;
       } else {
         const steps = state.svgEngine === 'morph18' ? 18 : (state.svgEngine === 'morph24' ? 24 : 36);
         const polyBytes = state.facetShade > 0 ? totalPolys * (110 + steps * 20) : 0;
-        const edgeBytes = numShells * (200 + steps * geodesicMesh.edges.length * 9);
+        const edgeBytes = state.surfaceMode === 'smooth' ? 0 : numShells * (200 + steps * geodesicMesh.edges.length * 9);
         estBytes += polyBytes + edgeBytes;
         animCount = (state.facetShade > 0 ? totalPolys : 0) + numShells * 2 + 1;
       }
@@ -2148,6 +2593,7 @@
       }
 
       const { cssBlock, defsBlock, initialPalette } = buildUnifiedSvgStyleAndDefs(uid, size, palettes, extraCss);
+      const texturePalette = isEffectiveLightMode() ? palettes.light : palettes.dark;
       const canonical = computeShellProjection(size, 0.5, Math.floor(numShells / 2), numShells);
       const safeTitle = escapeXml(state.planetName.trim() || 'Geodesic Fig-Planet Dynamic Logo');
       const configAttr = escapeXml(serializePlanetConfig());
@@ -2190,7 +2636,22 @@
             fallbackFill = initialPalette.facetShadowHex;
           }
 
-          const polyOpacity = (0.34 + 0.50 * shadeStrength * (0.4 + 0.6 * Math.max(0, light.facing))).toFixed(2);
+          const fx=((item.p0.x+item.p1.x+item.p2.x)/3-cx)/(size*.255);
+          const fy=(cy-(item.p0.y+item.p1.y+item.p2.y)/3)/(size*.255);
+          const fz=(item.p0.z+item.p1.z+item.p2.z)/3;
+          const flen=Math.sqrt(fx*fx+fy*fy+fz*fz)||1;
+          const tilt=state.axisTiltDeg*Math.PI/180;
+          const lat=Math.asin(Math.max(-1,Math.min(1,(fy/flen)*Math.cos(tilt)+(fz/flen)*Math.sin(tilt))));
+          const lon=Math.atan2(fx,fz);
+          const activity=Math.max(.12,Math.min(1.8,(state.coreTempK/8500)*(.35+state.surfaceTempK/1800)));
+          const field=.5+atmosphereFbm(lon*4.8,lat*8.5)*(.30+state.atmosphereDensity*.12)+Math.sin(lat*19+atmosphereFbm(lon*1.4,lat*3.2)*2.8)*(.12+activity*.04);
+          const tone=Math.max(0,Math.min(1,(field+.55)/1.1));
+          let faceRgb=tone<.5?lerpColor(texturePalette.outerRgb,texturePalette.midRgb,tone*2):lerpColor(texturePalette.midRgb,texturePalette.innerRgb,(tone-.5)*2);
+          const lightFactor=.48+Math.max(0,light.ndotl)*.52;
+          faceRgb=faceRgb.map(v=>Math.round(v*lightFactor));
+          fallbackFill=rgbToHex(faceRgb);
+          faceClass='';
+          const polyOpacity = (0.40 + 0.46 * shadeStrength * (0.4 + 0.6 * Math.max(0, light.facing))).toFixed(2);
           const pts = `${Math.round(item.p0.x)},${Math.round(item.p0.y)} ${Math.round(item.p1.x)},${Math.round(item.p1.y)} ${Math.round(item.p2.x)},${Math.round(item.p2.y)}`;
           svgParts.push(`        <polygon class="${faceClass}" points="${pts}" fill="${fallbackFill}" fill-opacity="${polyOpacity}"/>`);
         }
@@ -2236,7 +2697,123 @@
       return svgParts.join('\n');
     }
 
+    // Deterministic procedural atmosphere: equirectangular fluid-like bands/vortices
+    // are sampled on a tilted 3D sphere. This is a visual approximation, not CFD.
+    let atmosphereFrameCache = { key: '', canvas: null };
+    function atmosphereHash(ix, iy) {
+      let n = (ix * 374761393 + iy * 668265263) | 0;
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+    }
+    function atmosphereNoise(x, y) {
+      const ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy;
+      const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+      const a=atmosphereHash(ix,iy), b=atmosphereHash(ix+1,iy), c=atmosphereHash(ix,iy+1), d=atmosphereHash(ix+1,iy+1);
+      const ab=a+(b-a)*sx, cd=c+(d-c)*sx;
+      return ab+(cd-ab)*sy;
+    }
+    function atmosphereFbm(x,y) {
+      let sum=0, amp=.55, norm=0;
+      for(let i=0;i<4;i++){ sum+=(atmosphereNoise(x,y)*2-1)*amp; norm+=amp; x*=2.03; y*=2.01; amp*=.52; }
+      return sum/norm;
+    }
+    function mixRgb(a,b,t){ t=Math.max(0,Math.min(1,t)); return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]; }
+    function renderAtmosphereSphereCanvas(outputSize, phase, lightMode=false) {
+      const size=Math.max(96,Math.min(420,Math.round(outputSize)));
+      const cacheKey=[size,Number(phase).toFixed(4),lightMode,state.coreTempK,state.surfaceTempK,state.atmosphereDensity,state.rotationHours,state.axisTiltDeg,state.theme,state.brightness,state.customColors.outerEdge.join(','),state.customColors.midEdge.join(','),state.customColors.innerEdge.join(',')].join('|');
+      if(atmosphereFrameCache.key===cacheKey && atmosphereFrameCache.canvas) return atmosphereFrameCache.canvas;
+      const canvas=document.createElement('canvas'); canvas.width=size; canvas.height=size;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      const palettes=buildThemePalettes(getActiveTheme(),state.brightness);
+      const pal=lightMode?palettes.light:palettes.dark;
+      const colors=[pal.outerRgb,pal.midRgb,pal.innerRgb];
+      const cx=size/2, cy=size/2, radius=size*.405;
+      const image=ctx.createImageData(size,size), data=image.data;
+      const activity=Math.max(.12,Math.min(1.8,(state.coreTempK/8500)*(.35+state.surfaceTempK/1800)));
+      const density=state.atmosphereDensity;
+      const differential=.18+Math.min(1.2,activity*.42)*density;
+      const spin=phase*Math.PI*2*(18/Math.max(4,state.rotationHours));
+      const tilt=state.axisTiltDeg*Math.PI/180, ct=Math.cos(tilt), st=Math.sin(tilt);
+      const lightX=-.48, lightY=-.58, lightZ=.66;
+      const vortices=[
+        {lon:-1.05,lat:.24,r:.23,spin:1.0},{lon:1.72,lat:-.34,r:.14,spin:-.8},
+        {lon:2.55,lat:.56,r:.10,spin:.7},{lon:-2.55,lat:-.62,r:.12,spin:-.9}
+      ];
+      for(let py=0;py<size;py++){
+        const ny=(cy-py)/radius;
+        for(let px=0;px<size;px++){
+          const nx=(px-cx)/radius, rr=nx*nx+ny*ny;
+          if(rr>1) continue;
+          const nz=Math.sqrt(Math.max(0,1-rr));
+          // Inverse tilt about the screen X axis; then sample rotating planet coordinates.
+          const py3=ny*ct+nz*st, pz3=nz*ct-ny*st;
+          let lat=Math.asin(Math.max(-1,Math.min(1,py3)));
+          let lon=Math.atan2(nx,pz3)+spin;
+          // Differential zonal flow: equatorial bands move faster than high latitudes.
+          const latNorm=lat/1.57079632679;
+          lon += Math.sin(lat*2.8)*differential*.42 + Math.sin(lat*7.0)*activity*.045;
+          // Temperature contrast drives the strength of turbulent domain warping.
+          const thermalWarp=(.10+activity*.20)*density;
+          const warp=atmosphereFbm(lon*2.2+4.7,lat*5.4+2.1)*thermalWarp;
+          lon += warp;
+          lat += atmosphereFbm(lon*3.1-8.2,lat*4.2+3.8)*thermalWarp*.20;
+          // Localized vortices with a smooth radial falloff and counter/clockwise flow.
+          for(const v of vortices){
+            let dl=Math.atan2(Math.sin(lon-v.lon),Math.cos(lon-v.lon))*Math.cos(v.lat);
+            let dy=lat-v.lat, dist=Math.sqrt(dl*dl+dy*dy);
+            if(dist<v.r*2.8){ const influence=Math.exp(-(dist*dist)/(v.r*v.r*1.15)); const angle=Math.atan2(dy,dl)+v.spin*influence*2.4*activity; const rr2=dist*(1+influence*.22); lon=v.lon+Math.cos(angle)*rr2/Math.max(.25,Math.cos(v.lat)); lat=v.lat+Math.sin(angle)*rr2; }
+          }
+          const band=Math.sin(lat*19 + atmosphereFbm(lon*1.4,lat*3.2)*2.8 + warp*3.5);
+          const cloud=atmosphereFbm(lon*4.8,lat*8.5)*.72+atmosphereFbm(lon*11.5,lat*17)*.28;
+          const filament=Math.sin(lon*13+band*2.4+cloud*2.0);
+          let field=band*.25+cloud*.58+filament*.10+warp*.55;
+          field=(field+1)*.5;
+          // Atmospheric density increases cloud contrast; thermal activity increases marbling.
+          field=.5+(field-.5)*(0.72+density*.30+activity*.10);
+          let rgb;
+          if(field<.5) rgb=mixRgb(colors[0],colors[1],field*2);
+          else rgb=mixRgb(colors[1],colors[2],(field-.5)*2);
+          const nx3=nx, ny3=ny, nz3=nz;
+          const ndotl=Math.max(0,nx3*lightX+ny3*lightY+nz3*lightZ);
+          const limb=Math.sqrt(Math.max(0,1-rr));
+          const diffuse=.22+.78*ndotl;
+          const edgeGlow=Math.pow(1-limb,2.4)*.26;
+          const shadow= .48 + diffuse*.68;
+          const cloudContrast=1+(field-.5)*.24;
+          const idx=(py*size+px)*4;
+          data[idx]=Math.max(0,Math.min(255,rgb[0]*shadow*cloudContrast+edgeGlow*110));
+          data[idx+1]=Math.max(0,Math.min(255,rgb[1]*shadow*cloudContrast+edgeGlow*130));
+          data[idx+2]=Math.max(0,Math.min(255,rgb[2]*shadow*cloudContrast+edgeGlow*160));
+          data[idx+3]=255;
+        }
+      }
+      ctx.putImageData(image,0,0);
+      atmosphereFrameCache={key:cacheKey,canvas};
+      return canvas;
+    }
+
+    function buildSmoothSphereSvgString() {
+      const size = state.canvasSize;
+      const palettes = buildThemePalettes(getActiveTheme(), state.brightness);
+      const uid = `gfp-${Math.random().toString(36).slice(2, 7)}`;
+      const cx = size / 2, cy = size / 2, radius = size * 0.405;
+      const { cssBlock, defsBlock } = buildUnifiedSvgStyleAndDefs(uid, size, palettes, []);
+      const safeTitle = escapeXml(state.planetName.trim() || 'GENESYS Planet');
+      const configAttr = escapeXml(serializePlanetConfig());
+      const raster = renderAtmosphereSphereCanvas(size, state.phase, isEffectiveLightMode());
+      const imageData = raster.toDataURL('image/webp', 0.86);
+      const svgParts = [
+        `<svg id="${uid}" class="geodesic-fig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${safeTitle}" data-planet-name="${safeTitle}" data-gfp-config="${configAttr}">`,
+        `  <title>${safeTitle}</title>`, `  <metadata>${configAttr}</metadata>`,
+        `  <style>\n${cssBlock}\n  </style>`, defsBlock, buildSvgBackgroundRect(size),
+        `  <image x="${(cx-radius).toFixed(2)}" y="${(cy-radius).toFixed(2)}" width="${(radius*2).toFixed(2)}" height="${(radius*2).toFixed(2)}" href="${imageData}" preserveAspectRatio="none"/>`
+      ];
+      svgParts.push('</svg>');
+      return svgParts.join('\n');
+    }
+
     function buildDynamicSvgString() {
+      if (state.surfaceMode === 'smooth') return buildSmoothSphereSvgString();
       if (state.svgEngine === 'groupLight') {
         return buildGroupLightweightSvgString();
       }
@@ -2397,7 +2974,7 @@
 
       ctx.save();
 
-      if (state.glow > 0) {
+      if (state.glow > 0 && state.surfaceMode !== 'smooth') {
         const glowRadius = size * 0.36;
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowRadius);
         const gAlpha = parseFloat(activePal.glowOpacity);
@@ -2412,6 +2989,14 @@
         ctx.beginPath();
         ctx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      if (state.surfaceMode === 'smooth') {
+        const atmosphereCanvas = renderAtmosphereSphereCanvas(256, phase, isLightMode);
+        const radius = size * 0.405;
+        ctx.drawImage(atmosphereCanvas, cx-radius, cy-radius, radius*2, radius*2);
+        ctx.restore();
+        return;
       }
 
       const renderItems = [];
@@ -2437,16 +3022,27 @@
             const light = computeFacetLighting(p0, p1, p2);
             if (light.facing < -0.05) continue;
 
+            // Face-centred sampling gives the faceted mode the same environment-driven color field.
+            const fx=((p0.x+p1.x+p2.x)/3-cx)/(size*.255);
+            const fy=(cy-(p0.y+p1.y+p2.y)/3)/(size*.255);
+            const fz=((p0.z+p1.z+p2.z)/3);
+            const flen=Math.sqrt(fx*fx+fy*fy+fz*fz)||1;
+            const fny=Math.max(-1,Math.min(1,(fy/ flen)*Math.cos(state.axisTiltDeg*Math.PI/180)+(fz/flen)*Math.sin(state.axisTiltDeg*Math.PI/180)));
+            const flat=Math.asin(fny), flon=Math.atan2(fx,fz)+phase*Math.PI*2*(18/Math.max(4,state.rotationHours));
+            const fActivity=Math.max(.12,Math.min(1.8,(state.coreTempK/8500)*(.35+state.surfaceTempK/1800)));
+            const fField=.5+atmosphereFbm(flon*4.8,flat*8.5)*(.30+state.atmosphereDensity*.12)+Math.sin(flat*19+atmosphereFbm(flon*1.4,flat*3.2)*2.8)*(.12+fActivity*.04);
+            const fTone=Math.max(0,Math.min(1,(fField+.55)/1.1));
+            const faceBaseRgb=fTone<.5?lerpColor(activePal.outerRgb,activePal.midRgb,fTone*2):lerpColor(activePal.midRgb,activePal.innerRgb,(fTone-.5)*2);
             let facetRgb;
             if (light.specular > 0.25) {
-              facetRgb = lerpColor(baseBrightRgb, [255, 255, 255], Math.min(isLightMode ? 0.42 : 0.85, light.specular * 1.1 * shadeStrength));
+              facetRgb = lerpColor(faceBaseRgb, [255, 255, 255], Math.min(isLightMode ? 0.42 : 0.85, light.specular * 1.1 * shadeStrength));
             } else if (light.ndotl >= 0) {
-              facetRgb = lerpColor(baseBrightRgb, activePal.innerRgb, light.diffuse * 0.52 * shadeStrength);
+              facetRgb = lerpColor(faceBaseRgb, activePal.innerRgb, light.diffuse * 0.52 * shadeStrength);
             } else {
               const shadowTarget = isLightMode
-                ? [Math.round(baseBrightRgb[0] * 0.52), Math.round(baseBrightRgb[1] * 0.45), Math.round(baseBrightRgb[2] * 0.62)]
-                : [Math.round(baseBrightRgb[0] * 0.22), Math.round(baseBrightRgb[1] * 0.16), Math.round(baseBrightRgb[2] * 0.32)];
-              facetRgb = lerpColor(baseBrightRgb, shadowTarget, Math.min(0.86, (-light.ndotl * 0.82 + 0.15) * shadeStrength));
+                ? [Math.round(faceBaseRgb[0] * 0.52), Math.round(faceBaseRgb[1] * 0.45), Math.round(faceBaseRgb[2] * 0.62)]
+                : [Math.round(faceBaseRgb[0] * 0.22), Math.round(faceBaseRgb[1] * 0.16), Math.round(faceBaseRgb[2] * 0.32)];
+              facetRgb = lerpColor(faceBaseRgb, shadowTarget, Math.min(0.86, (-light.ndotl * 0.82 + 0.15) * shadeStrength));
             }
 
             const avgZ = (p0.z + p1.z + p2.z) / 3;
@@ -2613,6 +3209,17 @@
           state.planetName = e.target.value;
         });
       }
+      const savePlanetBtn = document.getElementById('savePlanetBtn');
+      if (savePlanetBtn) savePlanetBtn.addEventListener('click', () => saveCurrentPlanet(false));
+      const newPlanetBtn = document.getElementById('newPlanetBtn');
+      if (newPlanetBtn) newPlanetBtn.addEventListener('click', () => {
+        pendingPlanetParentId = activePlanetId;
+        activePlanetId = null;
+        document.getElementById('planetArchiveActive').textContent = '新規保存';
+        document.getElementById('planetArchiveActive').classList.remove('is-saved');
+        refreshPlanetArchive();
+        saveCurrentPlanet(true);
+      });
 
       // Qcardへロゴ適用ボタン
       const applyLogoBtn = document.getElementById('applyLogoToQcardBtn');
@@ -2835,6 +3442,30 @@
         if (!state.isPlaying) renderAllPreviews();
       });
 
+      const surfaceModeSelect = document.getElementById('surfaceModeSelect');
+      if (surfaceModeSelect) surfaceModeSelect.addEventListener('change', (e) => {
+        state.surfaceMode = e.target.value === 'smooth' ? 'smooth' : 'mesh';
+        updateSvgEstimateUI();
+        renderAllPreviews();
+      });
+
+      const atmosphereControls = [
+        ['coreTempInput','coreTempVal','coreTempK',v=>`${Math.round(v).toLocaleString()} K`,Number],
+        ['surfaceTempInput','surfaceTempVal','surfaceTempK',v=>`${Math.round(v).toLocaleString()} K`,Number],
+        ['atmosDensityInput','atmosDensityVal','atmosphereDensity',v=>Number(v).toFixed(2),Number],
+        ['rotationHoursInput','rotationHoursVal','rotationHours',v=>`${Math.round(v)} h`,Number],
+        ['axisTiltInput','axisTiltVal','axisTiltDeg',v=>`${Math.round(v)}°`,Number]
+      ];
+      atmosphereControls.forEach(([inputId,outputId,stateKey,format,parse])=>{
+        const input=document.getElementById(inputId);
+        if(!input) return;
+        input.addEventListener('input',()=>{
+          state[stateKey]=parse(input.value);
+          const output=document.getElementById(outputId); if(output) output.textContent=format(state[stateKey]);
+          if(!state.isPlaying) renderAllPreviews();
+        });
+      });
+
       const subInput = document.getElementById('subdivisionInput');
       subInput.addEventListener('input', (e) => {
         let nextSub = parseInt(e.target.value, 10);
@@ -2942,6 +3573,7 @@
         state.figMorph = 100;
         state.crystalMorph = 0;
         state.subdivision = 2;
+        state.surfaceMode = 'mesh';
         state.twist = 2.4;
         state.flowDir = 'northToSouth';
         state.shells = 1;
@@ -3139,6 +3771,7 @@
       initControls();
       const restored = await loadAppliedLogoConfig();
       await restoreLogoIdentity();
+      await refreshPlanetArchive();
       if (!restored) {
         syncAllControlsFromState();
         rebuildMesh();
