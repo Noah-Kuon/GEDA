@@ -10443,7 +10443,7 @@ var QCARD_LOGO_DB_NAME = 'qcard_logo_db';
 var QCARD_LOGO_CHANNEL = 'qcard_logo_sync';
 var QCARD_LOGO_MAX_BYTES = 400 * 1024;                               // 1バリアントあたりの上限（ヘッダーの小さなアイコンに重いSVGを常時動かさないため）
 var QCARD_LOGO_SVG_NS = 'http://www.w3.org/2000/svg';
-var QCARD_LOGO_ELEMENTS = ['svg','g','defs','title','metadata','style','path','circle','polygon','rect','use','radialGradient','filter','feGaussianBlur','feMerge','feMergeNode','stop','animate'];
+var QCARD_LOGO_ELEMENTS = ['svg','g','defs','title','metadata','style','path','circle','polygon','rect','use','radialGradient','filter','feGaussianBlur','feMerge','feMergeNode','stop','animate','image'];
 var QCARD_LOGO_ATTRS = ['aria-label','attributeName','class','cx','cy','d','data-gfp-config','data-planet-name','dur','fill','fill-opacity','filter','height','href','id','in','offset','points','r','repeatCount','result','role','stdDeviation','stroke','stroke-linecap','stroke-opacity','stroke-width','style','values','viewBox','width','x','xmlns','y','transform','opacity','fill-rule','stroke-linejoin','keyTimes','calcMode','begin','from','to','gradientUnits','x1','y1','x2','y2','fx','fy','stop-color','stop-opacity','preserveAspectRatio'];
 var QCARD_LOGO_ANIM_TARGETS = ['d','points','opacity','fill-opacity','stroke-opacity','r','cx','cy','x','y','width','height','transform'];
 
@@ -10484,8 +10484,11 @@ function qcardLogoSafeCss(css) {
 function qcardLogoAttrOk(name, value, el) {
     value = String(value);
     if (value.length > 300000) return false;
-    if (/javascript:|data:|<|&#/i.test(value) && name !== 'data-gfp-config') return false;
-    if (name === 'href') return /^#[A-Za-z0-9_.:-]+$/.test(value);
+    if (/javascript:|data:|<|&#/i.test(value) && name !== 'data-gfp-config' && !(name === 'href' && el.localName === 'image')) return false;
+    if (name === 'href') {
+        if (el.localName === 'image') return value.length <= 360000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+        return /^#[A-Za-z0-9_.:-]+$/.test(value);
+    }
     if (name === 'style') return qcardLogoSafeCss(value);
     if (name === 'attributeName') return QCARD_LOGO_ANIM_TARGETS.indexOf(value) >= 0;
     if (name === 'data-gfp-config' || name === 'data-planet-name') return value.length <= 30000;
