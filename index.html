@@ -5640,7 +5640,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
                 <div id="scenario-tabs"></div>
             </div>
             <div class="sp-footer">
-                <button class="sp-manage-btn" type="button" title="名前クリックで変更・×で削除・ドラッグで並べ替え" onclick="scenarioManageClick()">⚙ 管理</button>
+                <button class="sp-manage-btn" type="button" title="選択中のシナリオ情報・共通タグ・共通裏面を編集" onclick="scenarioManageClick()">⚙ 設定</button>
                 <button class="scenario-add-btn" id="scenario-add-btn" onclick="addScenario()" data-i18n="scenario_add">＋ 追加</button>
             </div>
 
@@ -6579,10 +6579,33 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
                     <textarea id="qcf-meta-desc" rows="2" placeholder="このシナリオの説明..." style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:2px;color:var(--text);font-size:0.72rem;padding:4px 8px;outline:none;resize:none;line-height:1.5;" oninput="qcfMetaSave()"></textarea>
                 </div>
                 <div style="display:flex;gap:8px;align-items:flex-start;">
-                    <label style="font-size:0.62rem;color:var(--text-dim);font-family:'DM Mono',monospace;width:64px;flex-shrink:0;padding-top:5px;">タグ</label>
+                    <label style="font-size:0.62rem;color:var(--text-dim);font-family:'DM Mono',monospace;width:92px;flex-shrink:0;padding-top:5px;">シナリオ分類タグ</label>
                     <div style="flex:1;">
                         <div id="qcf-tags-list" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;min-height:6px;"></div>
                         <input id="qcf-tag-input" type="text" placeholder="#タグ" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:2px;color:var(--text);font-size:0.68rem;padding:3px 7px;outline:none;box-sizing:border-box;" onkeydown="qcfTagKeydown(event)">
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--border);padding-top:8px;">
+                    <label style="font-size:0.62rem;color:var(--text-dim);font-family:'DM Mono',monospace;width:92px;flex-shrink:0;padding-top:5px;">カード共通タグ</label>
+                    <div style="flex:1;min-width:0;">
+                        <div id="qcf-common-tags-list" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;min-height:6px;"></div>
+                        <input id="qcf-common-tag-input" type="text" placeholder="全カードに適用するタグ" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:2px;color:var(--text);font-size:0.68rem;padding:4px 7px;outline:none;box-sizing:border-box;" onkeydown="qcfCommonTagKeydown(event)">
+                        <button type="button" onclick="qcfSuggestCommonTags()" style="margin-top:5px;background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--text-muted);font-size:0.62rem;padding:4px 7px;cursor:pointer;">全カード共通のタグを候補表示</button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--border);padding-top:8px;">
+                    <label style="font-size:0.62rem;color:var(--text-dim);font-family:'DM Mono',monospace;width:64px;flex-shrink:0;padding-top:5px;">共通裏面</label>
+                    <div style="flex:1;min-width:0;">
+                        <div id="qcf-deckback-preview-wrap" style="display:none;margin-bottom:7px;padding:7px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;">
+                            <img id="qcf-deckback-preview" alt="シナリオ共通裏面" style="display:block;max-width:100%;max-height:150px;object-fit:contain;margin:0 auto;border-radius:2px;">
+                            <div id="qcf-deckback-preview-name" style="font-size:0.58rem;color:var(--text-muted);margin-top:5px;word-break:break-all;text-align:center;"></div>
+                        </div>
+                        <div id="qcf-deckback-empty" style="font-size:0.62rem;color:var(--text-dim);margin:2px 0 6px;">共通裏面画像は登録されていません</div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            <button type="button" class="top-btn" onclick="deckBackImageOpenPicker()" style="font-size:0.62rem;padding:5px 8px;">画像を選択・変更</button>
+                            <button type="button" id="qcf-deckback-remove" class="top-btn" onclick="deckBackImageRemove()" style="display:none;font-size:0.62rem;padding:5px 8px;">解除</button>
+                        </div>
+                        <div style="font-size:0.56rem;color:var(--text-dim);line-height:1.55;margin-top:5px;">カード個別の裏面画像がない場合に、シナリオ内のカードへ共通して適用されます。</div>
                     </div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -8511,6 +8534,7 @@ function deckBackImageSyncUI() {
     var has = !!(active && (active.deckBackMediaId || active.deckBackMediaUrl));
     if (btn) btn.textContent = has ? '✓ 登録済み（変更）' : '画像を選択';
     if (removeBtn) removeBtn.style.display = has ? '' : 'none';
+    if (document.getElementById('qcf-deckback-preview-wrap') && typeof qcfDeckBackPreviewLoad === 'function') qcfDeckBackPreviewLoad();
 }
 function deckBackImageNotifyRefresh() {
     if (typeof window.mobStudyRefreshMedia === 'function') window.mobStudyRefreshMedia();
@@ -10751,6 +10775,8 @@ async function qcardLineageScenarioHash(scenario) {
         deckBackMediaId: scenario.deckBackMediaId || null,
         data: cards.map(function(c) { return qcardLineageCardPayload(c); })
     };
+    // 空の共通タグ項目は含めず、既存シナリオの来歴ハッシュを変えない。
+    if (Array.isArray(scenario.commonTags) && scenario.commonTags.length) payload.commonTags = scenario.commonTags;
     return await qcardSha256Hex(JSON.stringify(payload));
 }
 function qcardFindStoredCard(card) {
@@ -11634,7 +11660,7 @@ async function qcardEmbedTryBuildScenario(opts) {
     var cols = Math.min(19, Math.max(1, parseInt(sc.cols, 10) || 3));
     var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
     var arr = [sc.name || sc.title || '', sc.description || '', Array.isArray(sc.tags) ? sc.tags.map(String) : [],
-               cols, rows, cards];
+               cols, rows, cards, Array.isArray(sc.commonTags) ? sc.commonTags.map(String) : []];
     return await qcardEmbedFinish('s', arr, 'シナリオ（' + filled + '枚）');
 }
 function qcardEmbedUnpackScenario(a) {
@@ -11652,6 +11678,7 @@ function qcardEmbedUnpackScenario(a) {
     return {
         _kind: 's', name: str(a[0], 200) || 'シナリオ', description: str(a[1], 5000),
         tags: Array.isArray(a[2]) ? a[2].filter(function(t){ return typeof t === 'string'; }).slice(0, 50).map(function(t){ return t.slice(0, 100); }) : [],
+        commonTags: Array.isArray(a[6]) ? a[6].filter(function(t){ return typeof t === 'string'; }).slice(0, 50).map(function(t){ return t.slice(0, 100); }) : [],
         cols: cols, rows: rows, cards: cards
     };
 }
@@ -11660,7 +11687,7 @@ function qcardEmbedImportScenario(s) {
     var base = s.name, names = scenarios.map(function(x){ return x.name; }), name = base;
     if (names.indexOf(name) !== -1) { var n = 2; while (names.indexOf(base + ' (' + n + ')') !== -1) n++; name = base + ' (' + n + ')'; }
     var sc = newScenarioMeta(name);
-    sc.title = name; sc.description = s.description; sc.tags = s.tags; sc.cols = s.cols; sc.rows = s.rows;
+    sc.title = name; sc.description = s.description; sc.tags = s.tags; sc.commonTags = Array.isArray(s.commonTags) ? s.commonTags : []; sc.cols = s.cols; sc.rows = s.rows;
     sc.data = s.cards.map(function(c) {
         var card = newCardMeta(c.title || '', c.content || '');
         card.tags = c.tags || []; card.source = c.source || ''; card.sourceUrl = c.sourceUrl || '';
@@ -13178,6 +13205,7 @@ function newScenarioMeta(name) {
         signature:     null,
         license:       'private',
         tags:          [],
+        commonTags:    [],
         share: {
             enabled:       false,
             expiresAt:     null,
@@ -13294,12 +13322,21 @@ function normalizeSearchText(value) {
     return text.trim().toLowerCase();
 }
 
-function getCardSearchText(card) {
+function qcardEffectiveTags(card, scenario) {
+    var out = [], seen = new Set();
+    [].concat((scenario && Array.isArray(scenario.commonTags)) ? scenario.commonTags : [],
+              (card && Array.isArray(card.tags)) ? card.tags : []).forEach(function(tag) {
+        var value = String(tag || '').trim(), key = normalizeSearchText(value);
+        if (value && key && !seen.has(key)) { seen.add(key); out.push(value); }
+    });
+    return out;
+}
+function getCardSearchText(card, scenario) {
     if (!card) return '';
     return [
         card.title,
         card.content,
-        Array.isArray(card.tags) ? card.tags.join(' ') : card.tags,
+        qcardEffectiveTags(card, scenario).join(' '),
         card.source,
         card.sourceUrl,
         card.note
@@ -13307,10 +13344,10 @@ function getCardSearchText(card) {
 }
 
 //  メイン検索・カードリンク検索・シナリオ件数を同じ判定に統一。
-function cardMatchesQuery(card, query) {
+function cardMatchesQuery(card, query, scenario) {
     var q = normalizeSearchText(query);
     if (!q) return false;
-    return getCardSearchText(card).indexOf(q) !== -1;
+    return getCardSearchText(card, scenario).indexOf(q) !== -1;
 }
 
 //  全シナリオを横断してカードを検索する。
@@ -13349,7 +13386,7 @@ function searchCardsAcrossScenarios(query) {
             var title = (searchCard.title || '').trim();
             var content = (searchCard.content || '');
             if (!title && !content.trim()) return; // 空カードは選択肢から除外
-            if (q && !cardMatchesQuery(searchCard, q)) return;
+            if (q && !cardMatchesQuery(searchCard, q, s)) return;
 
             results.push({
                 scenarioName: displayScenarioName(s, si),
@@ -13579,7 +13616,7 @@ function cardLinkFilterPickerImpl(query, resultsEl) {
             var content = String(searchContent || '');
             if (!title && !content.trim()) return;
 
-            var tagText = Array.isArray(card.tags) ? card.tags.join(' ') : (card.tags || '');
+            var tagText = qcardEffectiveTags(card, s).join(' ');
             var haystack = [title, content, tagText, scenarioNameNorm]
                 .map(normalizeSearchText)
                 .filter(Boolean)
@@ -14721,7 +14758,7 @@ function updateGrid(options) {
     // scenario.data 自体は書き換えないため、絞り込みを解除すれば通常表示に戻る。
     if (typeof searchFilterActive !== 'undefined' && searchFilterActive && currentQuery) {
         var lower = normalizeSearchText(currentQuery);
-        var filtered = data.filter(function(card) { return cardMatchesQuery(card, lower); });
+        var filtered = data.filter(function(card) { return cardMatchesQuery(card, lower, active); });
         if (filtered.length === 0) {
             // 一致が0件になった場合（他のシナリオに切り替わった等）は絞り込みを自動解除する
             searchFilterActive = false;
@@ -15352,7 +15389,7 @@ function computeSearchMatchCounts(q) {
     if (!lower) return counts;
     scenarios.forEach(function(s) {
         var n = 0;
-        (s.data || []).forEach(function(card) { if (cardMatchesQuery(card, lower)) n++; });
+        (s.data || []).forEach(function(card) { if (cardMatchesQuery(card, lower, s)) n++; });
         if (n > 0) counts[s.id] = n;
     });
     return counts;
@@ -15395,7 +15432,7 @@ function applySearch(q) {
         var titleVal   = item.querySelector('.title-input').value;
         var contentVal = item.querySelector('.content-textarea').value;
         var liveCard = { title: titleVal, content: contentVal, tags: cardMeta.tags, source: cardMeta.source, sourceUrl: cardMeta.sourceUrl, note: cardMeta.note };
-        var hit = cardMatchesQuery(liveCard, lower);
+        var hit = cardMatchesQuery(liveCard, lower, active);
         if (hit) {
             item.classList.add('search-match');
             matched++;
@@ -16108,11 +16145,33 @@ function setCardMeta(cardItem, patch) {
 
 // タグチップを描画（PC版・モバイル版、存在する方すべてに同期する）
 function metaRenderTagChips(tags) {
+    var active = (typeof getActive === 'function') ? getActive() : null;
+    var common = active && Array.isArray(active.commonTags) ? active.commonTags : [];
+    var commonKeys = new Set(common.map(normalizeSearchText));
     ['meta-tags-display', 'mob-meta-tags-display'].forEach(function(dispId) {
         var disp = document.getElementById(dispId);
         if (!disp) return;
         disp.innerHTML = '';
+        // 共通タグは削除ボタンを付けず、シナリオ設定からのみ変更する。
+        common.forEach(function(tag) {
+            var chip = document.createElement('span');
+            chip.className = 'meta-tag-chip';
+            chip.style.borderColor = 'rgba(67,160,120,0.45)';
+            chip.style.color = 'var(--success)';
+            chip.title = 'シナリオ共通タグ（シナリオ設定から変更）';
+            var tagName = document.createElement('span');
+            tagName.textContent = '#' + String(tag);
+            chip.appendChild(tagName);
+            var commonMark = document.createElement('span');
+            commonMark.textContent = '共通';
+            commonMark.style.fontSize = '0.52rem';
+            commonMark.style.opacity = '0.72';
+            commonMark.style.letterSpacing = '0.02em';
+            chip.appendChild(commonMark);
+            disp.appendChild(chip);
+        });
         (tags || []).forEach(function(tag) {
+            if (commonKeys.has(normalizeSearchText(tag))) return;
             var chip = document.createElement('span');
             chip.className = 'meta-tag-chip';
             chip.innerHTML = '#' + escapeHtml(tag)
@@ -17311,6 +17370,67 @@ function clearAll() {
 }
 
 // ===== QCF METADATA PANEL =====
+var qcfDeckBackPreviewObjectUrl = null;
+async function qcfDeckBackPreviewLoad() {
+    var scenario = getActive();
+    var wrap = document.getElementById('qcf-deckback-preview-wrap');
+    var img = document.getElementById('qcf-deckback-preview');
+    var name = document.getElementById('qcf-deckback-preview-name');
+    var empty = document.getElementById('qcf-deckback-empty');
+    var remove = document.getElementById('qcf-deckback-remove');
+    if (!wrap || !img || !empty || !remove) return;
+    var scenarioId = scenario && scenario.id;
+    var mediaId = scenario && scenario.deckBackMediaId;
+    var mediaUrl = scenario && scenario.deckBackMediaUrl;
+    if (qcfDeckBackPreviewObjectUrl) {
+        URL.revokeObjectURL(qcfDeckBackPreviewObjectUrl);
+        qcfDeckBackPreviewObjectUrl = null;
+    }
+    img.removeAttribute('src');
+    wrap.style.display = 'none';
+    remove.style.display = 'none';
+    empty.style.display = '';
+    empty.textContent = (mediaId || mediaUrl) ? '登録画像を読み込んでいます…' : '共通裏面画像は登録されていません';
+    if (!mediaId && !mediaUrl) return;
+    try {
+        var src = mediaUrl || '';
+        var filename = '';
+        if (mediaId && typeof mediaDB !== 'undefined') {
+            var record = await mediaDB.get(mediaId);
+            if (getActive()?.id !== scenarioId) return;
+            if (record && record.blob) {
+                qcfDeckBackPreviewObjectUrl = URL.createObjectURL(record.blob);
+                src = qcfDeckBackPreviewObjectUrl;
+                filename = record.originalFilename || '共通裏面画像';
+            }
+        }
+        if (!src) throw new Error('画像データが見つかりません');
+        if (getActive()?.id !== scenarioId) return;
+        img.onload = function() {
+            if (getActive()?.id !== scenarioId) return;
+            wrap.style.display = '';
+            empty.style.display = 'none';
+            remove.style.display = '';
+        };
+        img.onerror = function() {
+            if (getActive()?.id !== scenarioId) return;
+            wrap.style.display = 'none';
+            empty.style.display = '';
+            empty.textContent = '登録情報はありますが、画像を表示できません';
+            remove.style.display = '';
+        };
+        img.src = src;
+        if (name) name.textContent = filename || 'シナリオ共通裏面';
+        // キャッシュ済み画像などで load が先に完了する場合に備える
+        if (img.complete && img.naturalWidth > 0) img.onload();
+    } catch (err) {
+        if (getActive()?.id !== scenarioId) return;
+        empty.style.display = '';
+        empty.textContent = '登録画像を読み込めませんでした';
+        remove.style.display = '';
+        console.warn('[QCF] deck back preview failed:', err);
+    }
+}
 function qcfMetaLoad() {
     var a = getActive(); if (!a) return;
     // 旧 meta オブジェクトが残っていれば吸収
@@ -17334,6 +17454,8 @@ function qcfMetaLoad() {
     document.getElementById('qcf-meta-updated').textContent = fmtTs(a.updatedAt);
     document.getElementById('qcf-meta-cards').textContent   = (a.data || []).length + ' 枚';
     qcfTagsRender(a.tags || []);
+    qcfCommonTagsRender(a.commonTags || []);
+    qcfDeckBackPreviewLoad();
 }
 
 function qcfMetaSave() {
@@ -17381,6 +17503,77 @@ function qcfTagRemove(idx) {
     a.tags.splice(idx, 1);
     qcfTagsRender(a.tags);
     saveScenarios();
+}
+
+// シナリオ共通タグ：card.tags とは独立して一元管理する。
+function qcfCommonTagsRender(tags) {
+    var list = document.getElementById('qcf-common-tags-list');
+    if (!list) return;
+    list.innerHTML = (Array.isArray(tags) ? tags : []).map(function(tag, i) {
+        return '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(67,160,120,0.12);border:1px solid rgba(67,160,120,0.3);border-radius:2px;padding:2px 6px;font-size:0.6rem;color:var(--success);font-family:\'DM Mono\',monospace;">'
+            + escapeHtml(String(tag))
+            + '<span onclick="qcfCommonTagRemove(' + i + ')" style="cursor:pointer;opacity:0.65;font-size:0.7rem;margin-left:2px;" title="解除">×</span></span>';
+    }).join('');
+}
+function qcfCommonTagsRefreshViews() {
+    // 開いたままのカード情報にも共通タグの追加・解除を即時反映する。
+    if (typeof editCardItem !== 'undefined' && editCardItem && typeof getCardMeta === 'function') {
+        var meta = getCardMeta(editCardItem);
+        if (typeof metaRenderTagChips === 'function') metaRenderTagChips(meta ? (meta.tags || []) : []);
+    }
+    if (typeof currentQuery !== 'undefined' && currentQuery && typeof applySearch === 'function') applySearch(currentQuery);
+}
+function qcfCommonTagKeydown(e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key !== 'Enter' && e.key !== ',') return;
+    e.preventDefault();
+    var input = document.getElementById('qcf-common-tag-input');
+    var val = input.value.trim().replace(/,/g, '');
+    if (!val) return;
+    var a = getActive(); if (!a) return;
+    if (!Array.isArray(a.commonTags)) a.commonTags = [];
+    if (!a.commonTags.some(function(t){ return normalizeSearchText(t) === normalizeSearchText(val); })) a.commonTags.push(val);
+    a.updatedAt = nowMs();
+    qcfCommonTagsRender(a.commonTags); saveScenarios(); input.value = '';
+    qcfCommonTagsRefreshViews();
+}
+function qcfCommonTagRemove(idx) {
+    var a = getActive(); if (!a || !Array.isArray(a.commonTags)) return;
+    a.commonTags.splice(idx, 1); a.updatedAt = nowMs();
+    qcfCommonTagsRender(a.commonTags); saveScenarios();
+    qcfCommonTagsRefreshViews();
+}
+function qcfSuggestCommonTags() {
+    var a = getActive(); if (!a || !Array.isArray(a.data) || !a.data.length) { showToast('カードがありません'); return; }
+    var cards = a.data.filter(function(card){ return card && !qcardEmbedIsEmptyScenarioCard(card); });
+    if (!cards.length) return;
+    var counts = new Map();
+    cards.forEach(function(card) {
+        var seen = new Set();
+        (Array.isArray(card.tags) ? card.tags : []).forEach(function(tag) {
+            var value = String(tag || '').trim(); var key = normalizeSearchText(value);
+            if (!value || !key || seen.has(key)) return;
+            seen.add(key);
+            var entry = counts.get(key) || { value: value, count: 0 };
+            entry.count++; counts.set(key, entry);
+        });
+    });
+    var candidates = Array.from(counts.values()).filter(function(x){ return x.count === cards.length; }).map(function(x){ return x.value; });
+    if (!candidates.length) { showToast('全カードに共通するタグはありません'); return; }
+    var existing = new Set((a.commonTags || []).map(normalizeSearchText));
+    candidates = candidates.filter(function(tag){ return !existing.has(normalizeSearchText(tag)); });
+    if (!candidates.length) { showToast('候補はすでに共通タグに設定されています'); return; }
+    if (!confirm('全カードに設定されているタグを共通タグに追加しますか？\n\n' + candidates.join('、'))) return;
+    if (!Array.isArray(a.commonTags)) a.commonTags = [];
+    candidates.forEach(function(tag){ a.commonTags.push(tag); });
+    // ユーザーが変換を承認したタグだけ、各カードの個別タグから移す。
+    var candidateKeys = new Set(candidates.map(normalizeSearchText));
+    cards.forEach(function(card) {
+        if (Array.isArray(card.tags)) card.tags = card.tags.filter(function(tag){ return !candidateKeys.has(normalizeSearchText(tag)); });
+    });
+    a.updatedAt = nowMs(); qcfCommonTagsRender(a.commonTags); saveScenarios();
+    qcfCommonTagsRefreshViews();
+    showToast('共通タグを設定しました');
 }
 
 function qcfShareComingSoon() {
@@ -18001,6 +18194,7 @@ async function buildQCFv2(s) {
         originId:      s.originId      || '',
         license:       s.license       || 'private',
         tags:          s.tags          || [],
+        commonTags:    Array.isArray(s.commonTags) ? s.commonTags : [],
         cols:          s.cols          || 4,
         rows:          s.rows          || 4,
         cardCount:     cards.length,
@@ -18027,8 +18221,8 @@ async function buildQCF(s) {
             createdBy:    card.createdBy    || '',
             updatedBy:    card.updatedBy    || '',
             originCardId: card.originCardId || '',
-            // フェーズ1メタデータ
-            tags:         card.tags         || [],
+            // QCF v1には共通タグ項目がないため、互換出力ではカードタグへ統合する。
+            tags:         qcardEffectiveTags(card, s),
             source:       card.source       || '',
             sourceUrl:    card.sourceUrl    || '',
             note:         card.note         || '',
@@ -18366,8 +18560,8 @@ async function exportJSON() {
 // tags はカンマ区切り文字列として1セルに格納
 var CSV_HEADER = ['scenario', 'uri', 'title', 'content', 'tags', 'source', 'url', 'note'];
 
-function cardToCSVRow(scenarioName, card) {
-    var tagsStr = Array.isArray(card.tags) ? card.tags.join(',') : (card.tags || '');
+function cardToCSVRow(scenarioName, card, scenario) {
+    var tagsStr = qcardEffectiveTags(card, scenario).join(',');
     return [
         csvEscape(scenarioName),
         csvEscape(card.uri        || ''),
@@ -18385,7 +18579,7 @@ function exportCSV() {
     var rows = [CSV_HEADER];
     scenarios.forEach(function(s) {
         (s.data || []).forEach(function(card) {
-            rows.push(cardToCSVRow(displayScenarioName(s, scenarios.indexOf(s)), card));
+            rows.push(cardToCSVRow(displayScenarioName(s, scenarios.indexOf(s)), card, s));
         });
     });
     var csv  = rows.map(function(r){ return r.join(','); }).join(CRLF);
@@ -18415,7 +18609,7 @@ function exportActiveCSV() {
     var rows = [CSV_HEADER];
     var sName = displayScenarioName(a, scenarios.indexOf(a));
     (a.data || []).forEach(function(card) {
-        rows.push(cardToCSVRow(sName, card));
+        rows.push(cardToCSVRow(sName, card, a));
     });
     var csv  = rows.map(function(r){ return r.join(','); }).join(CRLF);
     var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
@@ -18633,8 +18827,9 @@ function buildScenarioMD(s) {
         var cardMeta = [];
         if (card.uri)
             cardMeta.push('uri: '    + card.uri);   // 永続URI（必須）
-        if (card.tags && card.tags.length)
-            cardMeta.push('tags: '   + card.tags.join(', '));
+        var effectiveTags = qcardEffectiveTags(card, s);
+        if (effectiveTags.length)
+            cardMeta.push('tags: '   + effectiveTags.join(', '));
         if (card.source)
             cardMeta.push('source: ' + card.source);
         if (card.sourceUrl)
@@ -19215,6 +19410,7 @@ async function qcfV2ToScenario(json, zip) {
         signature:     json.signature    || null,
         license:       json.license      || 'private',
         tags:          json.tags         || [],
+        commonTags:    Array.isArray(json.commonTags) ? json.commonTags : [],
         deckBackMediaId: deckBackNewId || undefined,
         share:         json.share        || { enabled: false, expiresAt: null, downloadLimit: 0 }
     };
@@ -21888,7 +22084,7 @@ function rdSaveRate(v) {
             typeof currentQuery !== 'undefined' && currentQuery &&
             typeof cardMatchesQuery === 'function' && typeof normalizeSearchText === 'function') {
             var lowerQ = normalizeSearchText(currentQuery);
-            var filteredAll = all.filter(function(card) { return cardMatchesQuery(card, lowerQ); });
+            var filteredAll = all.filter(function(card) { return cardMatchesQuery(card, lowerQ, active); });
             if (filteredAll.length) return filteredAll;
         }
         if (appMode === 'edit') {
@@ -23862,13 +24058,13 @@ window.addEventListener('load', function() {
         if (pop) pop.classList.remove('open');
         if (btn) btn.classList.remove('open');
     };
-    // 「⚙ 管理」：一覧（既存の名前変更／削除／ドラッグ並べ替え導線）にフォーカスを移すだけの入口
+    // 「⚙ 設定」：現在選択中のシナリオ設定を直接開く。
     window.scenarioManageClick = function() {
-        var input = document.getElementById('scenario-search-input');
-        if (input) input.value = '';
-        window.filterScenarioPopover('');
-        var tabs = document.getElementById('scenario-tabs');
-        if (tabs) tabs.scrollIntoView({ block: 'nearest' });
+        if (typeof window.closeScenarioPopover === 'function') window.closeScenarioPopover();
+        if (typeof window.openDataModal === 'function') window.openDataModal();
+        var scenarioTab = document.querySelector('.dm-tab[onclick*="dm-scenario"]');
+        if (scenarioTab && typeof window.dmTab === 'function') window.dmTab(scenarioTab, 'dm-scenario');
+        if (typeof window.qcfMetaLoad === 'function') window.qcfMetaLoad();
     };
 
     // ポップオーバー外クリック・Escape で閉じる
@@ -25985,7 +26181,7 @@ QCARD_SCHEMA.exportRowToCard = function(row) {
         return {
             core: {
                 title: scenario.title || scenario.name || '', description: scenario.description || '',
-                tags: scenario.tags || [], cols: scenario.cols || 4, rows: scenario.rows || 4,
+                tags: scenario.tags || [], commonTags: Array.isArray(scenario.commonTags) ? scenario.commonTags : [], cols: scenario.cols || 4, rows: scenario.rows || 4,
                 createdAt: scenario.createdAt || null, updatedAt: scenario.updatedAt || null
             },
             deckMedia: deckMedia,
