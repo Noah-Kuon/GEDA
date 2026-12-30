@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEDA / QCARD ADAPTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070b;--surface:#0a0e16;--surface2:#10151f;--surface3:#161d2b;--border:#1d2536;--border2:#2a3448;--accent:#5b9bf2;--accent2:#8b7ff0;--accent-glow:rgba(91,155,242,.16);--text:#d6e0f0;--muted:#6b7d99;--dim:#445269;--success:#3ecf9a;--warning:#d9a24b;--danger:#e2657a;--mono:'DM Mono',monospace;--display:'Syne',sans-serif;--body:'Noto Sans JP','Helvetica Neue',sans-serif;--record:'Noto Serif JP',serif}
+:root.light{--bg:#eef1f6;--surface:#fff;--surface2:#f4f6fa;--surface3:#e8ecf4;--border:#d7dde8;--border2:#c1c9da;--accent:#2f6fe0;--accent2:#6a5ae0;--accent-glow:rgba(47,111,224,.12);--text:#16202f;--muted:#57647c;--dim:#94a0b5;--success:#108a67;--warning:#a5690a;--danger:#c92f47}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;-webkit-font-smoothing:antialiased}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E")}
+button,textarea{font:inherit}button{cursor:pointer}.top{height:50px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:9px;font:500 12px var(--mono);letter-spacing:.12em;white-space:nowrap}.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent-glow)}.version{font:10px var(--mono);color:var(--dim);border:1px solid var(--border);padding:3px 6px;border-radius:2px}.topright{margin-left:auto;display:flex;align-items:center;gap:8px}.status{font:10px var(--mono);letter-spacing:.08em;color:var(--success)}.topbtn{border:1px solid var(--border);background:var(--surface2);color:var(--muted);padding:5px 9px;border-radius:3px;font:10px var(--mono)}
+/* SYSTEM mode removes introductory copy while preserving every operation and safety notice. */
+body.system .eyebrow,body.system #lead,body.system .flow,body.system .promptbox p{display:none}
+body.system .wrap{padding-top:28px}body.system h1{font:500 15px var(--mono);letter-spacing:.12em;color:var(--accent);margin-bottom:18px}body.system .promptbox{margin-bottom:10px}body.system .adapter-settings h3{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase}body.system .paneltitle{letter-spacing:.14em}
+.wrap{max-width:1180px;margin:0 auto;padding:42px 26px 60px;position:relative}.eyebrow{font:10px var(--mono);letter-spacing:.18em;color:var(--accent);margin-bottom:13px}h1{font:800 clamp(27px,4vw,42px)/1.12 var(--display);letter-spacing:-.035em;margin:0}.lead{color:var(--muted);font-size:13px;line-height:1.9;margin:13px 0 30px;max-width:700px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:27px;border:1px solid var(--border);background:var(--surface)}.step{padding:12px 14px;border-right:1px solid var(--border);min-width:0}.step:last-child{border:0}.stepnum{font:10px var(--mono);color:var(--accent);margin-bottom:5px}.steplabel{font-size:11px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:16px;align-items:start}.panel{border:1px solid var(--border);background:var(--surface);min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);gap:10px}.paneltitle{font:11px var(--mono);letter-spacing:.11em;color:var(--text)}.meta{font:9px var(--mono);color:var(--dim);white-space:nowrap}.panelbody{padding:16px}.hint{font-size:11px;color:var(--muted);line-height:1.8;margin:0 0 12px}
+textarea{width:100%;min-height:300px;resize:vertical;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:3px;padding:14px;font:11px/1.8 var(--body);outline:none;tab-size:2}textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}#jsonSource{font-family:var(--mono);min-height:220px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{border:1px solid var(--border2);background:var(--surface2);color:var(--text);padding:9px 13px;border-radius:3px;font-size:11px;transition:.15s}.btn:hover{border-color:var(--accent);color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#07101d;font-weight:700}.btn.primary:hover{filter:brightness(1.08)}.btn:disabled{opacity:.4;cursor:not-allowed}.note{font-size:10px;color:var(--dim);line-height:1.7;margin-top:12px}
+.promptbox{border:1px solid var(--border);background:var(--surface2);padding:13px;margin-bottom:14px}.prompttop{display:flex;align-items:center;justify-content:space-between;gap:10px}.prompttop strong{font-size:11px;font-weight:500}.promptbox p{font-size:10px;color:var(--muted);line-height:1.7;margin:7px 0 0}.promptbox .btn{padding:7px 10px;white-space:nowrap}
+.resultstate{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);margin-bottom:14px;font-size:11px;color:var(--muted)}.state-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}.resultstate.ok{border-color:rgba(62,207,154,.35);color:var(--success)}.resultstate.ok .state-dot{background:var(--success);box-shadow:0 0 8px rgba(62,207,154,.3)}.resultstate.bad{border-color:rgba(226,101,122,.4);color:var(--danger)}.resultstate.bad .state-dot{background:var(--danger)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.metric{padding:11px;background:var(--surface2);border:1px solid var(--border)}.metric strong{display:block;font:20px var(--mono);color:var(--text);font-weight:400}.metric span{font:9px var(--mono);color:var(--dim);letter-spacing:.06em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:430px;overflow:auto;padding-right:2px}.card{padding:12px;border:1px solid var(--border);background:var(--surface2);min-width:0}.cardtop{display:flex;align-items:center;gap:7px;margin-bottom:9px}.cardindex{font:10px var(--mono);color:var(--accent)}.cardtag{font:9px var(--mono);color:var(--muted);border:1px solid var(--border);padding:2px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card h3{font:500 13px/1.5 var(--record);margin:0 0 7px;color:var(--text)}.card p{font-size:10px;line-height:1.7;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}.cardfoot{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;display:flex;justify-content:space-between;gap:6px;font:9px var(--mono);color:var(--dim)}.empty{border:1px dashed var(--border2);padding:35px 15px;text-align:center;color:var(--dim);font-size:11px;line-height:2}.errors{font-size:10px;line-height:1.7;color:var(--danger);margin:8px 0 0;padding-left:18px}
+.transfer{margin-top:16px;padding:15px;background:var(--surface);border:1px solid var(--border)}.transferrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.transfer strong{font-size:12px;font-weight:500}.transfer p{font-size:10px;color:var(--muted);line-height:1.7;margin:7px 0 0}.advanced{margin-top:16px;border:1px solid var(--border);background:var(--surface)}.advanced summary{padding:13px 16px;cursor:pointer;color:var(--muted);font-size:11px;list-style:none}.advanced summary::-webkit-details-marker{display:none}.advanced summary:after{content:"＋";float:right;color:var(--dim)}.advanced[open] summary:after{content:"−"}.advanced .panelbody{border-top:1px solid var(--border)}.footer{margin-top:26px;border-top:1px solid var(--border);padding-top:13px;display:flex;justify-content:space-between;gap:12px;font:9px var(--mono);letter-spacing:.06em;color:var(--dim)}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(15px);opacity:0;pointer-events:none;background:var(--surface3);border:1px solid var(--border2);color:var(--text);padding:10px 15px;border-radius:3px;font-size:11px;transition:.2s;z-index:10;box-shadow:0 8px 25px #0005}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:780px){.wrap{padding:30px 14px 40px}.layout{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--border)}.cards{max-height:none}.top{padding:0 13px}.status{display:none}}@media(max-width:420px){.cards{grid-template-columns:1fr}.panelbody{padding:12px}.wrap{padding-top:25px}textarea{min-height:270px}.prompttop{align-items:flex-start;flex-direction:column}}
+</style>
+<style>
+.adapter-settings{border:1px solid var(--border);background:var(--surface2);padding:14px;margin-bottom:16px}
+.adapter-settings h3{font-size:12px;font-weight:600;margin:0 0 12px;color:var(--text)}
+.adapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.adapter-field{min-width:0}.adapter-field.full{grid-column:1/-1}
+.adapter-field label,.adapter-label{display:block;font-size:10px;color:var(--muted);margin:0 0 6px}
+.adapter-field input,.adapter-field select,.adapter-field textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:3px;padding:9px;font:11px var(--body);min-height:36px}
+.adapter-field textarea{min-height:105px;line-height:1.7;resize:vertical}
+.adapter-checks{display:flex;flex-wrap:wrap;gap:8px 14px}.adapter-checks label{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text);margin:0}.adapter-checks input{width:auto;min-height:0;accent-color:var(--accent)}
+.prompt-preview{width:100%;min-height:120px;margin-top:12px;font:10px/1.7 var(--body)}
+@media(max-width:560px){.adapter-grid{grid-template-columns:1fr}.adapter-field.full{grid-column:auto}}
+.chip{display:inline-block;margin:0 4px 4px 0;padding:1px 7px;border:1px solid var(--border2);border-radius:10px;background:var(--surface3);color:var(--muted);font-size:9px;line-height:1.7}
+.cardmeta{margin-top:8px}.srcs{list-style:none;margin:8px 0 0;padding:0;border-top:1px dashed var(--border2)}.srcs li{margin-top:5px;font-size:9px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.srcs .stype{display:inline-block;margin-right:5px;padding:0 5px;border:1px solid var(--border2);border-radius:3px;font-family:var(--mono,monospace);font-size:8px;color:var(--accent)}
+.srcs .sbad{margin-left:5px;color:#e0a23a;font-size:8px}.srcnone{margin-top:8px;font-size:9px;color:var(--dim)}
+.errors.warn{border-color:#8a6a2a;color:#e0b45a}.errors.warn li::marker{color:#e0b45a}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><span class="dot"></span><span>G.E.D.A.</span><span style="color:var(--dim)">/</span><span>QCARD ADAPTER</span></div>
+ <span class="version">GEDA-CARD 1.0</span>
+ <div class="topright"><span class="status">● LOCAL PROCESS</span><button class="topbtn" id="langBtn" type="button" aria-label="Switch language">EN</button><button class="topbtn" id="modeBtn" type="button" aria-label="Switch interface mode">GUIDED</button><button class="topbtn" id="themeBtn" type="button">◐ THEME</button></div>
+</header>
+<main class="wrap">
+ <div class="eyebrow">INFORMATION INTERCHANGE / 01</div>
+ <h1 id="hero">情報を、カードへ。</h1>
+ <p class="lead" id="lead">いつものAIに依頼し、その回答を貼り付けるだけ。明示された見出しに沿ってカードへ整えます。ここではAIによる意味判断や、内容の書き換えは行いません。</p>
+ <section class="flow">
+  <div class="step"><div class="stepnum">01 / ASK</div><div class="steplabel" data-ja="いつものAIに依頼" data-en="Ask your AI">いつものAIに依頼</div></div>
+  <div class="step"><div class="stepnum">02 / PASTE</div><div class="steplabel" data-ja="回答を貼り付け" data-en="Paste its answer">回答を貼り付け</div></div>
+  <div class="step"><div class="stepnum">03 / REVIEW</div><div class="steplabel" data-ja="カードを確認" data-en="Review cards">カードを確認</div></div>
+  <div class="step"><div class="stepnum">04 / TRANSFER</div><div class="steplabel" data-ja="Qcardへ受け渡し" data-en="Send to Qcard">Qcardへ受け渡し</div></div>
+ </section>
+ <div class="layout">
+  <section class="panel">
+   <div class="panelhead"><div class="paneltitle" id="inputTitle">INPUT / AI RESPONSE</div><span class="meta" id="inputMeta">PLAIN TEXT</span></div>
+   <div class="panelbody">
+    <section class="adapter-settings" aria-label="Prompt settings">
+     <h3 id="settingsHeading">依頼内容の設定</h3>
+     <div class="adapter-grid">
+      <div class="adapter-field full"><label id="materialLabel" for="adapterMaterial">整理する内容・テーマ</label><textarea id="adapterMaterial" placeholder="文章を貼り付けるか、調べたいテーマ・質問を入力してください。"></textarea></div>
+      <div class="adapter-field"><label id="purposeLabel" for="adapterPurpose">目的・対象者</label><select id="adapterPurpose"><option value="general">一般向け・基礎理解</option><option value="school">小中高校生向け</option><option value="exam">受験・試験対策</option><option value="university">大学・専門学習</option><option value="research">研究・実務向け</option><option value="custom">指定なし・AIに判断させる</option></select></div>
+      <div class="adapter-field"><label id="countLabel" for="adapterCount">カード枚数（目安）</label><select id="adapterCount"><option value="auto">自動</option><option value="5">5枚</option><option value="10" selected>10枚</option><option value="20">20枚</option><option value="30">30枚</option><option value="50">50枚</option></select></div>
+      <div class="adapter-field"><label id="densityLabel" for="adapterDensity">情報密度</label><select id="adapterDensity"><option value="compact">簡潔</option><option value="standard" selected>標準</option><option value="detailed">詳しく</option></select></div>
+      <div class="adapter-field"><span class="adapter-label" id="focusLabel">重点項目</span><div class="adapter-checks">
+       <label><input type="checkbox" name="adapterFocus" value="facts" checked>事実・要点</label>
+       <label><input type="checkbox" name="adapterFocus" value="causes" checked>因果・関係</label>
+       <label><input type="checkbox" name="adapterFocus" value="terms">用語・定義</label>
+       <label><input type="checkbox" name="adapterFocus" value="examples">具体例</label>
+       <label><input type="checkbox" name="adapterFocus" value="questions">確認問題</label>
+      </div></div>
+      <div class="adapter-field full"><span class="adapter-label" id="metaLabel">付けて出力する情報</span><div class="adapter-checks"><label><input type="checkbox" id="adapterTags" checked><span id="metaTagsText">タグ（検索・分類用）</span></label><label><input type="checkbox" id="adapterSources" checked><span id="metaSourcesText">出典（資料名・URL・該当箇所・引用）</span></label></div></div>
+      <div class="adapter-field full"><span class="adapter-label" id="generationLabel">AI生成情報</span><div class="adapter-checks"><label><input type="checkbox" id="adapterRecordModel" checked><span id="recordModelText">AIモデル情報を記録する</span></label></div><div class="adapter-grid" style="margin-top:9px"><div class="adapter-field"><label id="providerLabel" for="adapterProvider">AI提供元</label><input id="adapterProvider" type="text" maxlength="120" placeholder="例：OpenAI"></div><div class="adapter-field"><label id="modelLabel" for="adapterModel">AIモデル名</label><input id="adapterModel" type="text" maxlength="300" placeholder="例：GPT-6"></div></div><p class="hint" id="generationHint" style="margin:7px 0 0">モデル名・提供元は手動入力です。記録日時はアダプタでカード化した時刻になります。</p></div>
+   <div class="adapter-field full"><label id="promptPlacementLabel" for="adapterPromptPlacement">依頼内容カード</label><select id="adapterPromptPlacement"><option value="none">出力しない</option><option value="first">先頭に配置</option><option value="last">最後尾に配置</option></select><p class="hint" id="promptPlacementHint" style="margin:6px 0 0">コピーした依頼文を、AIの回答とは独立した「依頼内容カード」として追加します。配置はカード化後も変更できます。</p></div>
+     </div>
+     <details style="margin-top:12px"><summary id="promptPreviewToggle" style="font-size:10px;color:var(--muted);cursor:pointer">生成される依頼文を確認</summary><textarea id="promptPreview" class="prompt-preview" readonly></textarea></details>
+    </section>
+    <div class="promptbox">
+     <div class="prompttop"><strong id="promptTitle">まず、AIへの依頼文をコピー</strong><button class="btn" id="copyPrompt">依頼文をコピー</button></div>
+     <p id="promptHint">コピーした文章を、普段使っているAIとの会話に貼り付けてください。回答はJSONではなく、見出し付きの通常テキストで返すよう依頼します。</p>
+    </div>
+    <p class="hint" id="inputHint">AIの回答を下に貼り付けてください。カードの区切りは「## 見出し」で示します。</p>
+    <textarea id="source" spellcheck="false" aria-label="AI response"></textarea>
+    <div class="actions">
+     <button class="btn primary" id="parseBtn">カードに整える</button>
+     <button class="btn" id="sampleBtn">サンプルを表示</button>
+     <button class="btn" id="clearBtn">クリア</button>
+    </div>
+    <div class="note" id="limits">文章の内容は変更しません。見出しをカードのタイトルとして扱い、次の見出しまでを本文として取り込みます。見出し直後の「タグ：」「出典：」の行は、タグ・出典として取り込みます。</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div class="paneltitle" id="previewTitle">PREVIEW / CARDS</div><span class="meta" id="previewMeta">WAITING FOR INPUT</span></div>
+   <div class="panelbody">
+    <div class="resultstate" id="state"><span class="state-dot"></span><span id="stateText">入力待ち — AIの回答を貼り付けてください。</span></div>
+    <div class="summary">
+     <div class="metric"><strong id="count">—</strong><span>CARDS</span></div>
+     <div class="metric"><strong id="bytes">—</strong><span>SIZE</span></div>
+     <div class="metric"><strong id="schema">—</strong><span>FORMAT</span></div>
+    </div>
+    <div class="adapter-field full" style="margin:0 0 12px"><label id="scenarioTitleLabel" for="scenarioTitleInput">シナリオ名（編集できます）</label><input id="scenarioTitleInput" type="text" maxlength="200" required value="" placeholder="シナリオ名"></div>
+    <div id="cardList" class="empty">ここにカードのプレビューが表示されます。<br>確認後、GEDA-CARD形式に整えます。</div>
+    <ul id="errors" class="errors" hidden></ul>
+     <ul id="warnings" class="errors warn" hidden></ul>
+   </div>
+  </section>
+ </div>
+ <section class="transfer">
+  <div class="transferrow"><strong id="transferTitle">Qcardへの受け渡し</strong><button class="btn primary" id="sendBtn" disabled>GEDA-CARDをコピー</button></div>
+  <p id="transferText">このモックアップでは、確認済みカードをGEDA-CARD 1.0形式に変換してコピーできます。Qcard本体への直接接続・保存はまだ行いません。</p>
+ </section>
+ <details class="advanced">
+  <summary id="advancedTitle">上級者向け：GEDA-CARD JSONを直接読み込む</summary>
+  <div class="panelbody">
+   <p class="hint" id="jsonHint">すでにGEDA-CARD 1.0形式のデータがある場合は、ここから直接検証できます。</p>
+   <textarea id="jsonSource" spellcheck="false" aria-label="GEDA-CARD JSON" placeholder='{"format":"GEDA-CARD","version":"1.0", ...}'></textarea>
+   <div class="actions"><button class="btn primary" id="jsonValidate">JSONを検証してプレビュー</button><button class="btn" id="jsonSample">JSONサンプル</button></div>
+  </div>
+ </details>
+ <footer class="footer"><span>GEDA SYSTEM / QCARD ADAPTER</span><span>LOCAL PROCESS · NOT CONNECTED</span></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const sampleText=`シナリオ名：知識の整理と再利用
+説明：AIで整理した情報をカードとして保存するサンプル。
+
+## 1. 情報をカードに分ける意味
+タグ：情報整理、カード、再利用
+出典：知識整理の基本｜種別：book｜箇所：第2章｜引用：小さな情報単位に分ける
+長い文章を小さな情報単位に分けると、必要な内容を見つけやすくなり、別の文脈でも再利用しやすくなる。
+
+## 2. 共通フォーマットの役割
+タグ：GEDA-CARD、データ交換
+出典：GEDA-CARD仕様メモ｜種別：web｜URL：https://example.com/geda-card
+異なるAIやアプリケーションの間で情報を受け渡すには、共通のデータ形式が必要になる。GEDA-CARDはそのための交換形式として利用する。
+
+## 3. Qcardでの保存
+タグ：Qcard、検証
+出典：Qcard利用ガイド｜種別：web｜URL：未確認
+受け取ったカードはQcard側で検証され、シナリオ内のカードとして保存される。アダプタはQcardの保存データを直接変更しない。`;
+
+const sampleTextEn=`Scenario: Organizing and reusing knowledge
+Description: A sample showing how AI-organized information can be stored as cards.
+
+## 1. Why divide information into cards
+Tags: Information organization, Cards, Reuse
+Source: Fundamentals of knowledge organization | type: book | section: Chapter 2 | quote: Divide information into small units
+Dividing long text into smaller units of information makes it easier to find relevant details and reuse them in a different context.
+
+## 2. The role of a common format
+Tags: GEDA-CARD, Data exchange
+Source: GEDA-CARD specification note | type: web | URL: https://example.com/geda-card
+A common data format is needed to transfer information between different AI systems and applications. GEDA-CARD serves as an interchange format for this purpose.
+
+## 3. Saving in Qcard
+Tags: Qcard, Validation
+Source: Qcard user guide | type: web | URL: unverified
+Cards received by Qcard are validated and stored within a scenario. The adapter does not directly modify Qcard's stored data.`;
+
+const sampleJson={format:"GEDA-CARD",version:"1.0",title:"知識の整理と再利用",description:"AIで整理した情報をカードとして保存するサンプル。",cards:[
+{key:"knowledge-001",title:"情報をカードに分ける意味",content:"長い文章を小さな情報単位に分けると、必要な内容を見つけやすくなり、別の文脈でも再利用しやすくなる。",tags:[],origin:"unknown",sourceRefs:[]},
+{key:"knowledge-002",title:"共通フォーマットの役割",content:"異なるAIやアプリケーションの間で情報を受け渡すには、共通のデータ形式が必要になる。GEDA-CARDはそのための交換形式として利用する。",tags:[],origin:"unknown",sourceRefs:[]},
+{key:"knowledge-003",title:"Qcardでの保存",content:"受け取ったカードはQcard側で検証され、シナリオ内のカードとして保存される。アダプタはQcardの保存データを直接変更しない。",tags:[],origin:"unknown",sourceRefs:[]}
+]};
+let current=null, currentMode="text", lang="ja", interfaceMode="guided", lastCopiedPrompt="";
+try{const savedLang=localStorage.getItem("geda-adapter-language-v1");if(savedLang==="en"||savedLang==="ja")lang=savedLang;const savedMode=localStorage.getItem("geda-adapter-interface-v1");if(savedMode==="system"||savedMode==="guided")interfaceMode=savedMode}catch(e){}
+let lastPlainTextBase=null, lastPlainTextTitle="", lastPlainTextDescription="", lastPlainTextRaw="", lastPlainTextExtras=[], lastPlainTextWarnings=[], lastPlainTextImportedAt="";
+const PROMPT_PLACEMENT_KEY="geda-adapter-prompt-placement-v1";
+const PROMPT_CONTENT_KEY="geda-adapter-last-copied-prompt-v1";
+function loadCopiedPrompt(){try{return localStorage.getItem(PROMPT_CONTENT_KEY)||""}catch(e){return ""}}
+function saveCopiedPrompt(value){try{localStorage.setItem(PROMPT_CONTENT_KEY,value);lastCopiedPrompt=value;return true}catch(e){lastCopiedPrompt=value;return false}}
+lastCopiedPrompt=loadCopiedPrompt();
+function getPromptPlacement(){try{const v=localStorage.getItem(PROMPT_PLACEMENT_KEY);return ["none","first","last"].includes(v)?v:"none"}catch(e){return "none"}}
+function setPromptPlacement(v){if(["none","first","last"].includes(v)){try{localStorage.setItem(PROMPT_PLACEMENT_KEY,v)}catch(e){}}}
+function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function bytes(s){return new TextEncoder().encode(s).length}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setState(ok,msg){$("#state").className="resultstate "+(ok?"ok":"bad");$("#stateText").textContent=msg;$("#previewMeta").textContent=ok?"READY":"CHECK REQUIRED"}
+function showCards(cards, raw, format, extras){
+ current={format:"GEDA-CARD",version:"1.0",title:"",description:"",cards};
+ currentMode="text";
+ const titleInput=$("#scenarioTitleInput");if(titleInput)titleInput.value=current.title;
+ $("#count").textContent=cards.length;$("#bytes").textContent=(bytes(raw)/1024).toFixed(1)+" KB";$("#schema").textContent=format;
+ $("#errors").hidden=true;renderWarnings([]);$("#cardList").className="cards";$("#cardList").innerHTML="";
+ cards.forEach((c,i)=>{const ex=(extras&&extras[i])||{},tags=Array.isArray(c.tags)?c.tags:[],refs=Array.isArray(c.sourceRefs)?c.sourceRefs:[];
+  const el=document.createElement("article");el.className="card";
+  const tagHtml=tags.length?`<div class="cardmeta">${tags.map(t=>`<span class="chip">${escapeHtml(t)}</span>`).join("")}</div>`:"";
+  const srcHtml=refs.length?`<ul class="srcs">${refs.map((r,j)=>{let host="";try{if(r.url)host=new URL(r.url).host}catch(e){}
+   return `<li><span class="stype">${escapeHtml(r.type||"")}</span>${escapeHtml(r.title||"")}${host?` · ${escapeHtml(host)}`:""}${r.section?` · ${escapeHtml(r.section)}`:""}${r.quote?` · 「${escapeHtml(r.quote.length>60?r.quote.slice(0,60)+"…":r.quote)}」`:""}${ex.unverified&&ex.unverified[j]?`<span class="sbad">${lang==="ja"?"URL未確認":"URL unverified"}</span>`:""}</li>`}).join("")}</ul>`:(ex.noSource?`<div class="srcnone">${lang==="ja"?"出典なし":"No source"}</div>`:"");
+  el.innerHTML=`<div class="cardtop"><span class="cardindex">${String(i+1).padStart(2,"0")}</span><span class="cardtag">CARD</span>${ex.requestCard?`<span class="cardtag">REQUEST</span>`:""}</div><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.content)}</p>${tagHtml}${srcHtml}<div class="cardfoot"><span>${escapeHtml(c.key)}</span><span>${lang==="ja"?"タグ":"TAGS"} ${tags.length} · ${lang==="ja"?"出典":"SRC"} ${refs.length} · READY</span></div>`;$("#cardList").appendChild(el)});
+ $("#sendBtn").disabled=false;$("#sendBtn").textContent=lang==="ja"?"GEDA-CARDをコピー":"Copy GEDA-CARD";
+ setState(true,lang==="ja"?"カードを整えました。内容を確認してください。":"Cards are ready. Please review the content.");
+}
+function fail(message){
+ renderWarnings([]);current=null;$("#sendBtn").disabled=true;$("#count").textContent="—";$("#schema").textContent="—";$("#bytes").textContent=$("#source").value.trim()?(bytes($("#source").value)/1024).toFixed(1)+" KB":"—";
+ $("#cardList").className="empty";$("#cardList").textContent=lang==="ja"?"カードの区切りを認識できません。見出し形式を確認してください。":"Could not identify card boundaries. Check the heading format.";
+ $("#errors").hidden=false;$("#errors").innerHTML="<li>"+escapeHtml(message)+"</li>";setState(false,message);$("#previewMeta").textContent="CHECK REQUIRED";
+}
+const META_TAGS_RE=/^(?:[-*・•]\s*)?(?:タグ|Tags?)\s*[:：]\s*(.*)$/i;
+const META_SRC_RE=/^(?:[-*・•]\s*)?(?:出典|参考資料|参考文献|Sources?|References?)\s*[:：]\s*(.*)$/i;
+const NONE_RE=/^(?:なし|無し|未確認|不明|未設定|none|n\/a|na|unknown|-|—|－|ー)$/i;
+const metaNorm=s=>s.replace(/\*\*|__/g,"").trim();
+const isTagsLine=s=>META_TAGS_RE.test(metaNorm(s)), isSrcLine=s=>META_SRC_RE.test(metaNorm(s));
+function extractMeta(lines){
+ let a=0,b=lines.length;const tags=[],srcs=[];
+ const take=(s)=>{const n=metaNorm(s);let m=n.match(META_TAGS_RE);if(m){tags.push(m[1]);return true}m=n.match(META_SRC_RE);if(m){srcs.push(m[1]);return true}return false};
+ while(a<b){if(!lines[a].trim()){a++;continue}if(take(lines[a]))a++;else break}      // 見出しの直後のメタ行
+ const tail=[];let e=b;while(e>a){if(!lines[e-1].trim()){e--;continue}if(isTagsLine(lines[e-1])||isSrcLine(lines[e-1])){tail.unshift(lines[e-1]);e--}else break}   // 本文末尾のメタ行（念のため許容）
+ tail.forEach(take);
+ return{tags,srcs,body:lines.slice(a,e)};
+}
+function parseTags(rawList,warn){
+ const out=[],seen=new Set();
+ rawList.forEach(raw=>{
+  const hash=raw.includes("#")&&!/[、,，;；]/.test(raw);
+  (hash?raw.split("#"):raw.split(/[、,，;；]/)).forEach(p=>{
+   let t=p.replace(/^#+/,"").trim().replace(/^[「『"'“]+|[」』"'”]+$/g,"").trim();
+   if(!t||NONE_RE.test(t))return;
+   if(t.length>40){warn(lang==="ja"?"タグ「"+t.slice(0,12)+"…」は40文字を超えるため除外しました。":"Tag '"+t.slice(0,12)+"…' exceeded 40 characters and was omitted.");return}
+   const k=t.toLocaleLowerCase();if(seen.has(k))return;seen.add(k);out.push(t);
+  });
+ });
+ if(out.length>50){warn(lang==="ja"?"タグが50件を超えたため、先頭の50件だけを使います.":"More than 50 tags were found; only the first 50 are used.");out.length=50}
+ return out;
+}
+function normType(v){
+ const s=(v||"").trim().toLowerCase();if(!s)return"";
+ if(/^(web|website|ウェブ|ウェブサイト|サイト|ホームページ|webページ|ウェブページ)$/.test(s))return"web";
+ if(/^(document|doc|paper|report|pdf|文書|論文|報告書|レポート|資料|文献|ドキュメント)$/.test(s))return"document";
+ if(/^(book|書籍|本|教科書|テキスト)$/.test(s))return"book";
+ if(/^(other|その他|他)$/.test(s))return"other";
+ return"";
+}
+function cleanUrl(v,warn){
+ let s=String(v||"").trim();
+ if(!s)return{url:"",unverified:false};
+ if(NONE_RE.test(s)||/^(未確認|不明|unverified|not verified|unknown)$/i.test(s))return{url:"",unverified:true};
+ // URLを含むMarkdownリンクは、表示文字列ではなくリンク先を優先して抽出する。
+ // [[URL](URL)] のような二重括弧や、前後に説明がある場合も扱う。
+ const targets=[...s.matchAll(/\]\s*\(\s*(https?:\/\/[^\s)<>]+)\s*\)/gi)];
+ if(targets.length)s=targets[targets.length-1][1];
+ else {
+  const angle=s.match(/<\s*(https?:\/\/[^\s<>]+)\s*>/i);
+  const token=s.match(/https?:\/\/[^\s<>\]」』”’]+/i);
+  if(angle)s=angle[1];else if(token)s=token[0];
+ }
+ s=s.trim().replace(/^[<\[（("'“‘]+/,"").replace(/[>\]）)、，。；;!?！？"'”’」』]+$/g,"");
+ // URL末尾の句読点だけを除去。クエリ文字列や内部記号は変更しない。
+ while(/[.,，。；;]$/.test(s))s=s.slice(0,-1);
+ try{const u=new URL(s);if((u.protocol!=="http:"&&u.protocol!=="https:")||u.username||u.password||s.length>2000)throw 0;return{url:u.href,unverified:false}}
+ catch(e){warn(lang==="ja"?"URL「"+s.slice(0,40)+"」はHTTP/HTTPSの正しい形式ではないため、URLだけ除外しました。":"URL '"+s.slice(0,40)+"' is not a valid HTTP/HTTPS URL and was omitted.");return{url:"",unverified:true}}
+}
+
+function parseSource(raw,warn){
+ raw=raw.trim();
+ if(!raw||NONE_RE.test(raw))return{none:true,unverified:/^未確認|^不明/.test(raw)};
+ const segs=raw.split(/[｜|]/).map(x=>x.trim()).filter(x=>x!=="");
+ let title="",type="",urlRaw="",section="",quote="",hasUrlLabel=false;
+ segs.forEach(seg=>{
+  const m=seg.match(/^(種別|タイプ|type|URL|リンク|link|箇所|該当箇所|場所|section|引用|quote)\s*[:：=]\s*([\s\S]*)$/i);
+  if(m){const k=m[1].toLowerCase(),v=m[2].trim();
+   if(/^(種別|タイプ|type)$/.test(k))type=v;
+   else if(/^(url|リンク|link)$/.test(k)){urlRaw=v;hasUrlLabel=true}
+   else if(/^(箇所|該当箇所|場所|section)$/.test(k))section=v;
+   else quote=v.replace(/^[「『"“]|[」』"”]$/g,"");
+  }else if(!title){title=seg}
+  else if(/^https?:\/\//i.test(seg)&&!urlRaw){urlRaw=seg}
+ });
+ const md=title.match(/^\[([^\]]+)\]\((\S+?)\)$/);if(md){title=md[1].trim();if(!urlRaw)urlRaw=md[2]}
+ if(/^https?:\/\//i.test(title)&&!urlRaw){urlRaw=title;title=""}
+ // URL欄にMarkdownリンクが入っていても、リンク先URLだけを取り出す。
+ const urlMarkdown=urlRaw.match(/^\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/i);
+ if(urlMarkdown)urlRaw=urlMarkdown[2];
+ const cu=cleanUrl(urlRaw,warn);
+ if(!title&&cu.url){try{title=new URL(cu.url).hostname}catch(e){}}
+ if(!title){warn(lang==="ja"?"資料名がない出典があったため、除外しました。":"A source without a title was omitted.");return null}
+ if(title.length>300){warn(lang==="ja"?"資料名が300文字を超えるため、短縮しました。":"A source title exceeded 300 characters and was shortened.");title=title.slice(0,300)}
+ if(section.length>300){warn(lang==="ja"?"出典の箇所が300文字を超えるため、除外しました。":"A source location exceeded 300 characters and was omitted.");section=""}
+ if(quote.length>2000){warn(lang==="ja"?"出典の引用が2000文字を超えるため、除外しました。":"A source quotation exceeded 2,000 characters and was omitted.");quote=""}
+ let t=normType(type);if(!t)t=cu.url?"web":"other";
+ const ref={type:t,title};if(cu.url)ref.url=cu.url;if(section)ref.section=section;if(quote)ref.quote=quote;
+ return{ref,unverified:cu.unverified||(hasUrlLabel&&!cu.url)};
+}
+function buildMetaForCard(meta,idx,warnings){
+ const warn=m=>warnings.push(lang==="ja"?"カード"+idx+"："+m:"Card "+idx+": "+m);
+ const tags=parseTags(meta.tags,warn),sourceRefs=[],unverified=[],seen=new Set();let none=false;
+ meta.srcs.forEach(raw=>{const r=parseSource(raw,warn);if(!r)return;if(r.none){none=true;return}
+  const k=r.ref.title+"|"+(r.ref.url||"")+"|"+(r.ref.section||"");if(seen.has(k))return;seen.add(k);
+  if(r.unverified)warn(lang==="ja"?"出典「"+r.ref.title+"」のURLは未確認として保存します。資料名などを確認してください。":"The URL for source '"+r.ref.title+"' is unverified. Check the source details.");
+  if(sourceRefs.length>=20){if(sourceRefs.length===20)warn(lang==="ja"?"出典が20件を超えたため、先頭の20件だけを使います。":"More than 20 sources were found; only the first 20 are used.");sourceRefs.push(null);return}
+  sourceRefs.push(r.ref);unverified.push(!!r.unverified)});
+ const refs=sourceRefs.filter(Boolean);
+ return{tags,sourceRefs:refs,extra:{unverified:unverified,noSource:none&&!refs.length}};
+}
+function renderWarnings(list){
+ let ul=$("#warnings");if(!ul)return;
+ if(!list.length){ul.hidden=true;ul.innerHTML="";return}
+ ul.hidden=false;ul.innerHTML=list.slice(0,30).map(x=>"<li>"+escapeHtml(x)+"</li>").join("")+(list.length>30?(lang==="ja"?"<li>…ほか"+(list.length-30)+"件</li>":"<li>…and "+(list.length-30)+" more</li>"):"");
+}
+
+function renderPlainTextCards(warnings=lastPlainTextWarnings){
+ if(!lastPlainTextBase)return;
+ const placement=getPromptPlacement();
+ const recordModel=$("#adapterRecordModel").checked;
+ const provider=$("#adapterProvider").value.trim(), model=$("#adapterModel").value.trim();
+ const hasGeneration=recordModel&&!!provider&&!!model;
+ const result=lastPlainTextBase.map(c=>{
+  const card={...c,tags:[...(c.tags||[])],sourceRefs:[...(c.sourceRefs||[])]};
+  if(hasGeneration){card.origin="ai";card.generation={method:"ai",provider,model,generatedAt:lastPlainTextImportedAt||new Date().toISOString()};}
+  return card;
+ });
+ const extras=lastPlainTextExtras.map(x=>({...x}));
+ if(recordModel&&(!provider||!model))warnings=[...warnings,lang==="ja"?"AI生成情報を記録する設定ですが、提供元とモデル名の両方が入力されていないため、生成情報は記録していません。":"Model recording is enabled, but generation metadata was not recorded because both provider and model are required."];
+ const wantsCard=placement!=="none";
+ const promptAvailable=!!lastCopiedPrompt.trim();
+ const canAddPromptCard=result.length<500;
+ if(wantsCard&&promptAvailable&&canAddPromptCard){
+  const promptTitle=lang==="ja"?"依頼内容の設定":"Request settings";
+  const disclaimer=lang==="ja"?"\n\n【AI生成内容に関する注意】\nこのカードに含まれる情報は、AIによって生成された回答に基づいています。内容の正確性・完全性は保証されず、誤りや古い情報が含まれる可能性があります。重要な判断や情報の再利用にあたっては、信頼できる一次資料・公式情報などで確認してください。":"\n\n[Notice about AI-generated content]\nThe information in this card is based on an AI-generated response. Its accuracy and completeness are not guaranteed, and it may contain errors or outdated information. Verify important claims against reliable primary or official sources before relying on or reusing them.";
+  const promptContent=(lang==="ja"?"生成に使用した依頼文\n\n":"Prompt used for generation\n\n")+lastCopiedPrompt.trim()+disclaimer;
+  const promptCard={key:"adapter-request-"+Math.random().toString(36).slice(2,10),title:promptTitle,content:promptContent,tags:lang==="ja"?["依頼内容","生成設定","プロンプト"]:["Request","Generation settings","Prompt"],origin:"human",sourceRefs:[]};
+  const promptExtra={unverified:[],noSource:false,requestCard:true};
+  if(placement==="first"){result.unshift(promptCard);extras.unshift(promptExtra)}else{result.push(promptCard);extras.push(promptExtra)}
+ }
+ showCards(result,lastPlainTextRaw,"TEXT",extras);
+ current.title=lastPlainTextTitle;current.description=lastPlainTextDescription;
+ $("#scenarioTitleInput").value=current.title;
+ renderWarnings(warnings);
+ if(wantsCard&&!promptAvailable){setState(true,lang==="ja"?"カードを整えました。依頼文が保存されていないため、依頼内容カードは追加していません。先に依頼文をコピーしてください。":"Cards are ready. The request card was not added because no copied prompt is stored. Copy the prompt first.");}
+ else if(wantsCard&&!canAddPromptCard){setState(true,lang==="ja"?"カード数が上限の500件に達しているため、依頼内容カードを追加できません。":"The 500-card limit has been reached, so the request card could not be added.");}
+ else if(wantsCard){setState(true,lang==="ja"?"依頼内容カードを独立して追加しました。配置はいつでも変更できます。":"A separate request card has been added. You can change its position anytime.");}
+ else if(warnings.length){setState(true,lang==="ja"?"カードを整えました。注意事項があります。内容を確認してください。":"Cards are ready, with notes. Please review the content.");}
+}
+
+function normalizeAdapterInput(value){
+ // 意味・本文・カード境界は変更せず、文字コード由来の表記差だけを整える。
+ const original=String(value||"");
+ const text=original.replace(/\r\n?/g,"\n").replace(/\uFEFF/g,"").replace(/\u200B/g,"");
+ return{text,changed:text!==original};
+}
+function parsePlainText(){
+ const originalRaw=$("#source").value.trim();
+ const normalized=normalizeAdapterInput(originalRaw);
+ const raw=normalized.text.trim();if(!raw){fail(lang==="ja"?"文章が入力されていません。":"No text was provided.");return}
+ const lines=raw.split("\n");
+ let title="",description="",cards=[],active=null,body=[];
+ const flush=()=>{if(active){cards.push({title:active,lines:body.slice()});active=null;body=[]}};
+ for(const line of lines){
+  const metaTitle=line.match(/^\s*(?:シナリオ名|Scenario)\s*[:：]\s*(.+?)\s*$/i);
+  const metaDesc=line.match(/^\s*(?:説明|Description)\s*[:：]\s*(.+?)\s*$/i);
+  if(!active&&metaTitle){title=metaTitle[1];continue}
+  if(!active&&metaDesc){description=metaDesc[1];continue}
+  const heading=line.match(/^\s{0,3}#{1,3}\s+(?:\d{1,3}\s*[.)．、:：\-]\s*)?(.+?)\s*#*\s*$/);
+  if(heading){flush();active=heading[1].trim();continue}
+  if(active)body.push(line);
+ }
+ flush();
+ if(!cards.length){fail(lang==="ja"?"「## カードタイトル」の見出しが見つかりません。依頼文をAIに送り、見出し付きで再出力してください。":"No card headings found. Ask your AI to return the answer with headings.");return}
+ if(cards.length>500){fail(lang==="ja"?"カード数が500件を超えています。":"The card count exceeds 500.");return}
+ const warnings=[],extras=[];
+ lastPlainTextImportedAt=new Date().toISOString();
+ const prepared=cards.map((c,i)=>{const meta=extractMeta(c.lines);const built=buildMetaForCard(meta,i+1,warnings);extras.push(built.extra);return{title:c.title,content:meta.body.join("\n").trim(),tags:built.tags,sourceRefs:built.sourceRefs}});
+ const empty=prepared.findIndex(c=>!c.content);if(empty>=0){fail(lang==="ja"?"カード"+(empty+1)+"の本文が空です。":"Card "+(empty+1)+" has no body.");return}
+ lastPlainTextBase=prepared.map((c,i)=>({key:"adapter-"+String(i+1).padStart(3,"0")+"-"+Math.random().toString(36).slice(2,8),title:c.title,content:c.content,tags:c.tags,origin:"unknown",sourceRefs:c.sourceRefs}));
+ lastPlainTextTitle=title||(lang==="ja"?"新しいシナリオ":"New scenario");lastPlainTextDescription=description||"";lastPlainTextRaw=originalRaw;lastPlainTextExtras=extras;lastPlainTextWarnings=warnings.slice();
+ if(normalized.changed)warnings.unshift(lang==="ja"?"入力の改行・不可視文字を正規化しました。":"Normalized line endings and invisible characters in the input.");
+ renderPlainTextCards(lastPlainTextWarnings);
+}
+const promptLabels={
+ ja:{purpose:{general:"一般向けに、前提知識を補いながら基礎から理解できる構成",school:"小中高校生にも理解できる平易な表現と段階的な説明",exam:"受験・試験対策向けに、重要事項・混同しやすい点・理解確認を重視",university:"大学・専門学習向けに、概念・根拠・専門用語を適切な深さで扱う",research:"研究・実務向けに、根拠・条件・限界・未確定事項を明確に区別",custom:"対象者を固定せず、内容に適した説明レベルを選択"},density:{compact:"簡潔に整理し、重複を避ける",standard:"理解に必要な説明を保ち、過不足なく整理する",detailed:"背景・理由・条件・例外も含めて詳しく整理する"},focus:{facts:"事実・要点",causes:"因果関係・相互関係",terms:"用語・定義",examples:"具体例",questions:"理解確認の問い"}},
+ en:{purpose:{general:"Build foundational understanding for a general audience",school:"Use accessible language and step-by-step explanations for school students",exam:"Prioritize key points, common confusions, and knowledge checks for exam preparation",university:"Handle concepts, evidence, and terminology at university or specialist depth",research:"Clearly distinguish evidence, conditions, limitations, and unresolved points for research or professional use",custom:"Choose an appropriate level for the material without fixing an audience"},density:{compact:"Be concise and avoid repetition",standard:"Keep explanations sufficient for understanding without unnecessary detail",detailed:"Include background, reasoning, conditions, and exceptions"},focus:{facts:"Facts and key points",causes:"Causal and conceptual relationships",terms:"Terms and definitions",examples:"Examples",questions:"Comprehension questions"}}
+};
+function buildPrompt(){
+ const en=lang==="en", material=$("#adapterMaterial").value.trim(), purpose=$("#adapterPurpose").value, count=$("#adapterCount").value, density=$("#adapterDensity").value;
+ const focus=[...document.querySelectorAll('input[name="adapterFocus"]:checked')].map(x=>promptLabels[lang].focus[x.value]);
+ const wantTags=$("#adapterTags").checked, wantSources=$("#adapterSources").checked;
+ const countText=count==="auto"?(en?"Choose a suitable number based on the material.":"内容に応じて適切な枚数を選んでください。"):(en?`Aim for about ${count} cards.`:`カードは約${count}枚を目安にしてください。`);
+ const L=promptLabels[lang], out=[], add=(...a)=>a.forEach(x=>{if(x!==null&&x!==undefined)out.push(x)});
+ if(!en){
+  add("次の内容を、Qcardに取り込める知識カードに整理してください。","","【依頼の条件】","目的・対象者："+L.purpose[purpose],"情報密度："+L.density[density],countText,"重点項目："+(focus.length?focus.join("、"):"内容に応じて必要な項目を選択"),"");
+  add("【Qcardのカード構造】","Qcardは1枚のカードを次の要素に分けて保存します。回答はこの構造に合わせてください。","・タイトル：カードの主題を表す短い見出し（1行、50文字程度まで）","・本文：1つの知識を、そのカードだけで理解できるようにまとめた文章（1カード1テーマ）");
+  if(wantTags)add("・タグ：検索・分類に使うキーワード");
+  if(wantSources)add("・出典：根拠にした資料の情報（種別・資料名・URL・該当箇所・引用）");
+  add("","【出力形式】※この形式を厳守してください。コードブロックやJSONにはせず、通常の文章で出力します。","シナリオ名：（全体のテーマ）","説明：（1〜2文の概要）","","## 1. カードタイトル");
+  if(wantTags)add("タグ：タグ1、タグ2、タグ3");
+  if(wantSources)add("出典：資料名｜種別：web｜URL：https://example.com/page｜箇所：第2章｜引用：原文の一部");
+  add("（ここから本文。次の「## 」見出しの前まで）","","## 2. 次のカードタイトル","…（以降も同じ形式で、番号を連番にして続ける）","","【各項目の書き方】","・見出しは「## 番号. タイトル」とし、番号は1からの連番にします。");
+  if(wantTags||wantSources)add("・"+[wantTags?"「タグ：」":null,wantSources?"「出典：」":null].filter(Boolean).join("と")+"の行は、見出しの直後（本文より前）に置き、行頭の語は変えないでください。");
+  if(wantTags)add("・タグ：1カードに2〜5個。読点「、」で区切り、1つ20文字以内の名詞・用語にします。同じタグを重複させない、「#」や括弧を付けない。カードの内容に実際に出てくる用語・分野名から選びます。");
+  if(wantSources)add("・出典：根拠にした資料ごとに1行（1カードに複数行可）。先頭に資料名を書き、続けて「｜」区切りで必要な項目だけを付けます。","　- 種別：web（Webページ）／document（論文・報告書・PDFなどの文書）／book（書籍）／other（その他）のいずれか。","　- URL：実際に開いて内容を確認できたものだけを書きます。推測・補完・URLの作成は禁止です。確認できない場合は「URL：未確認」と書きます。","　- 箇所：章・節・ページ・見出しなど、根拠の場所。","　- 引用：原文の一部をそのまま短く（100文字以内）。要約や言い換えは書きません。","　- 根拠にできる資料を特定できないカードは「出典：なし」と書き、資料名・著者・URLを創作しません。");
+  add("・本文：元の意味と重要情報を保ち、内容を創作・推測で補いません。確認できた事実、解釈、不確実な点、未解決の問いを区別します。本文の途中に「## 」で始まる行を置きません。","・カード枚数は目安です。枚数に合わせるために重要情報を削らないでください。","","【出力前の確認】","□見出しの番号が連番になっている");
+  if(wantTags||wantSources)add("□"+[wantTags?"タグ":null,wantSources?"出典":null].filter(Boolean).join("・")+"の行が、本文より前にある");
+  if(wantSources)add("□URLは、確認できたものだけ（確認できないものは「未確認」）");
+  add("□コードブロック・JSON・前置きや締めの文章がない","","【整理する内容】",material||"[ここに文章を貼り付けるか、テーマを入力]");
+ }else{
+  add("Organize the material below into knowledge cards that can be imported into Qcard.","","[Conditions]","Audience and purpose: "+L.purpose[purpose],"Information density: "+L.density[density],countText,"Focus areas: "+(focus.length?focus.join(", "):"Select only what is useful for the material."),"");
+  add("[Qcard card structure]","Qcard stores each card as the following elements. Match your answer to this structure.","- Title: a short heading naming the topic (one line, about 50 characters at most)","- Body: one piece of knowledge written so the card can be understood on its own (one topic per card)");
+  if(wantTags)add("- Tags: keywords used for search and classification");
+  if(wantSources)add("- Source: the materials the card is based on (type, title, URL, location, quotation)");
+  add("","[Output format] Follow this format exactly. Use plain text, not JSON or a code block.","Scenario: (overall theme)","Description: (1-2 sentence overview)","","## 1. Card title");
+  if(wantTags)add("Tags: tag1, tag2, tag3");
+  if(wantSources)add("Source: Title of the material | type: web | URL: https://example.com/page | section: Chapter 2 | quote: a short excerpt");
+  add("(Body starts here and continues until the next '## ' heading.)","","## 2. Next card title","... (continue in the same format with consecutive numbers)","","[How to write each part]","- Headings are '## number. Title', numbered consecutively from 1.");
+  if(wantTags||wantSources)add("- Put the "+[wantTags?"'Tags:'":null,wantSources?"'Source:'":null].filter(Boolean).join(" and ")+" line(s) right after the heading, before the body. Do not change the label at the start of each line.");
+  if(wantTags)add("- Tags: 2 to 5 per card, separated by commas, each a noun or term of at most 20 characters. No duplicates; no '#' or brackets. Choose words that actually appear in the card or name its field.");
+  if(wantSources)add("- Source: one line per material the card relies on (several lines are allowed). Start with the title, then add only the needed items separated by '|'.","  - type: one of web (web page), document (paper, report, PDF), book, other.","  - URL: only a URL you actually opened and verified. Never guess, complete, or invent one. If you cannot verify it, write 'URL: unverified'.","  - section: chapter, section, page, or heading that supports the card.","  - quote: a short verbatim excerpt (within 100 characters). Do not paraphrase or summarize here.","  - If no material can be identified for a card, write 'Source: none'. Never invent titles, authors, or URLs.");
+  add("- Body: preserve the meaning and important details; do not fill gaps with invention or guesses. Distinguish confirmed facts, interpretation, uncertainty, and open questions. Do not put lines starting with '## ' inside a body.","- The card count is a guideline. Do not omit essential information just to meet it.","","[Check before answering]","[ ] Headings are numbered consecutively");
+  if(wantTags||wantSources)add("[ ] The "+[wantTags?"Tags":null,wantSources?"Source":null].filter(Boolean).join(" / ")+" line(s) come before the body");
+  if(wantSources)add("[ ] URLs are only those you verified (otherwise 'unverified')");
+  add("[ ] No code block, JSON, preface, or closing remarks","","[Material]",material||"[Paste the material or enter a topic here]");
+ }
+ return out.join("\n");
+}
+function refreshPrompt(){const p=buildPrompt();$("#promptPreview").value=p;}
+["adapterMaterial","adapterPurpose","adapterCount","adapterDensity"].forEach(id=>$("#"+id).addEventListener("input",refreshPrompt));
+document.querySelectorAll('input[name="adapterFocus"]').forEach(el=>el.addEventListener("change",refreshPrompt));
+const META_KEY="geda-adapter-meta-v1";
+(function(){try{const v=JSON.parse(localStorage.getItem(META_KEY)||"{}");if(v.tags===false)$("#adapterTags").checked=false;if(v.sources===false)$("#adapterSources").checked=false;if(v.recordModel===false)$("#adapterRecordModel").checked=false;if(typeof v.provider==="string")$("#adapterProvider").value=v.provider;if(typeof v.model==="string")$("#adapterModel").value=v.model}catch(e){}})();
+function saveAdapterMeta(){try{localStorage.setItem(META_KEY,JSON.stringify({tags:$("#adapterTags").checked,sources:$("#adapterSources").checked,recordModel:$("#adapterRecordModel").checked,provider:$("#adapterProvider").value,model:$("#adapterModel").value}))}catch(e){}}
+["adapterTags","adapterSources","adapterRecordModel","adapterProvider","adapterModel"].forEach(id=>$("#"+id).addEventListener("change",()=>{saveAdapterMeta();if(currentMode==="text"&&lastPlainTextBase)renderPlainTextCards();refreshPrompt()}));
+["adapterProvider","adapterModel"].forEach(id=>$("#"+id).addEventListener("input",()=>{saveAdapterMeta();if(currentMode==="text"&&lastPlainTextBase)renderPlainTextCards()}));
+$("#adapterPromptPlacement").value=getPromptPlacement();
+$("#adapterPromptPlacement").addEventListener("change",e=>{setPromptPlacement(e.target.value);if(currentMode==="text"&&lastPlainTextBase)renderPlainTextCards();toast(lang==="ja"?"依頼内容カードの配置を更新しました":"Request card placement updated")});
+refreshPrompt();
+$("#scenarioTitleInput").addEventListener("input",()=>{if(!current)return;const value=$("#scenarioTitleInput").value;current.title=value;if(currentMode==="text")lastPlainTextTitle=value;$("#sendBtn").disabled=!value.trim();});
+$("#scenarioTitleInput").addEventListener("change",()=>{if(!current)return;const value=$("#scenarioTitleInput").value.trim();current.title=value;if(currentMode==="text")lastPlainTextTitle=value;$("#scenarioTitleInput").value=value;$("#sendBtn").disabled=!value;});
+$("#copyPrompt").onclick=async()=>{try{refreshPrompt();const prompt=$("#promptPreview").value;await navigator.clipboard.writeText(prompt);const saved=saveCopiedPrompt(prompt);toast(lang==="ja"?(saved?"依頼文をコピーし、このブラウザに保存しました":"依頼文をコピーしました。保存容量の制限により、再読み込み後は保持されない場合があります"):(saved?"Prompt copied and saved in this browser":"Prompt copied; browser storage was unavailable"))}catch(e){toast(lang==="ja"?"コピーできませんでした":"Could not copy")}};
+$("#parseBtn").onclick=parsePlainText;
+$("#sampleBtn").onclick=()=>{$("#source").value=lang==="ja"?sampleText:sampleTextEn;parsePlainText();toast(lang==="ja"?"サンプルを表示しました":"Sample loaded")};
+$("#clearBtn").onclick=()=>{$("#source").value="";$("#scenarioTitleInput").value="";current=null;lastPlainTextBase=null;lastPlainTextWarnings=[];lastPlainTextImportedAt="";$("#sendBtn").disabled=true;$("#count").textContent=$("#bytes").textContent=$("#schema").textContent="—";$("#cardList").className="empty";$("#cardList").textContent=lang==="ja"?"ここにカードのプレビューが表示されます。":"Card preview will appear here.";$("#errors").hidden=true;setState(false,lang==="ja"?"入力待ち — AIの回答を貼り付けてください。":"Waiting for input.");$("#previewMeta").textContent="WAITING FOR INPUT"};
+function validateJson(){
+ const raw=$("#jsonSource").value.trim();let obj;const errors=[];
+ try{obj=JSON.parse(raw)}catch(e){errors.push(lang==="ja"?"JSONとして読み取れません。":"Unable to parse the JSON.")}
+ if(!errors.length){
+  if(!obj||Array.isArray(obj)||typeof obj!=="object")errors.push(lang==="ja"?"ルートはオブジェクト形式にしてください。":"The root value must be an object.");
+  else{
+   if(obj.format!=="GEDA-CARD"||obj.version!=="1.0")errors.push(lang==="ja"?"GEDA-CARD 1.0形式ではありません。":"This is not GEDA-CARD 1.0 format.");
+   if(typeof obj.title!=="string"||!obj.title.trim())errors.push(lang==="ja"?"titleが必要です。":"A title is required.");
+   if(!Array.isArray(obj.cards)||!obj.cards.length||obj.cards.length>500)errors.push(lang==="ja"?"cardsは1〜500件の配列にしてください。":"Cards must be an array containing 1–500 items.");
+   (Array.isArray(obj.cards)?obj.cards:[]).forEach((c,i)=>{if(!c||typeof c!=="object"||typeof c.key!=="string"||typeof c.title!=="string"||typeof c.content!=="string"||!c.title.trim()||!c.content.trim())errors.push(lang==="ja"?"カード"+(i+1)+"の必須項目が不正です。":"Card "+(i+1)+" has invalid required fields.");if(c.origin&&!["ai","human","mixed","unknown"].includes(c.origin))errors.push(lang==="ja"?"カード"+(i+1)+"のoriginが不正です。":"Card "+(i+1)+" has an invalid origin value.")});
+  }
+  if(bytes(raw)>10*1024*1024)errors.push(lang==="ja"?"データは10MB以内にしてください。":"Data must be 10 MB or smaller.");
+ }
+ if(errors.length){current=null;$("#sendBtn").disabled=true;$("#errors").hidden=false;$("#errors").innerHTML=errors.map(x=>"<li>"+escapeHtml(x)+"</li>").join("");$("#cardList").className="empty";$("#cardList").textContent="有効なJSONを確認するとプレビューが表示されます。";$("#count").textContent=$("#schema").textContent="—";$("#bytes").textContent=(bytes(raw)/1024).toFixed(1)+" KB";setState(false,errors[0]);return}
+ current=obj;currentMode="json";$("#source").value="";showCards(obj.cards,raw,"JSON");current=obj;currentMode="json";$("#scenarioTitleInput").value=obj.title;$("#count").textContent=obj.cards.length;$("#bytes").textContent=(bytes(raw)/1024).toFixed(1)+" KB";$("#schema").textContent="JSON 1.0";$("#sendBtn").disabled=false;toast("GEDA-CARDを検証しました");
+}
+const sampleJsonEn={format:"GEDA-CARD",version:"1.0",title:"Organizing and reusing knowledge",description:"A sample showing how AI-organized information can be stored as cards.",cards:[
+{key:"knowledge-001",title:"Why divide information into cards",content:"Dividing long text into smaller units of information makes it easier to find relevant details and reuse them in a different context.",tags:[],origin:"unknown",sourceRefs:[]},
+{key:"knowledge-002",title:"The role of a common format",content:"A common data format is needed to transfer information between different AI systems and applications. GEDA-CARD serves as an interchange format for this purpose.",tags:[],origin:"unknown",sourceRefs:[]},
+{key:"knowledge-003",title:"Saving in Qcard",content:"Cards received by Qcard are validated and stored within a scenario. The adapter does not directly modify Qcard's stored data.",tags:[],origin:"unknown",sourceRefs:[]}
+]};
+$("#jsonValidate").onclick=validateJson;
+$("#jsonSample").onclick=()=>{$("#jsonSource").value=JSON.stringify(lang==="ja"?sampleJson:sampleJsonEn,null,2);validateJson()};
+$("#sendBtn").onclick=async()=>{if(!current)return;if(!String(current.title||"").trim()){toast(lang==="ja"?"シナリオ名を入力してください。":"Enter a scenario title.");$("#scenarioTitleInput").focus();return;}try{await navigator.clipboard.writeText(JSON.stringify(current,null,2));toast(lang==="ja"?"GEDA-CARDをコピーしました。Qcard連携は未接続です。":"GEDA-CARD copied. Qcard is not connected yet.")}catch(e){toast(lang==="ja"?"コピーできませんでした。":"Could not copy.")}};
+$("#themeBtn").onclick=()=>{document.documentElement.classList.toggle("light");localStorage.setItem("geda-adapter-theme",document.documentElement.classList.contains("light")?"light":"dark")};
+if(localStorage.getItem("geda-adapter-theme")==="light")document.documentElement.classList.add("light");
+const labels={
+ ja:{hero:"QCARD ADAPTER",lead:"AIの回答を受け取り、見出しに沿ってカード形式へ整えます。本文の意味判断・書き換えは行いません。",promptTitle:"AIへの依頼文",promptHint:"依頼文をコピーし、普段使用しているAIに貼り付けてください。回答を受け取ったら、下の入力欄に貼り付けます。",inputHint:"AIの回答を貼り付けてください。カードの区切りは「## 見出し」で示します。",parse:"カードに整える",sample:"サンプルを表示",clear:"クリア",waiting:"入力待ち — AIの回答を貼り付けてください。",transfer:"Qcardへの受け渡し",send:"GEDA-CARDをコピー",transferText:"確認したカードをGEDA-CARD 1.0形式に変換してコピーします。Qcardへの直接接続・保存は行いません。",advanced:"GEDA-CARD JSONを直接読み込む",jsonHint:"GEDA-CARD 1.0形式のデータを直接検証できます."},
+ en:{hero:"QCARD ADAPTER",lead:"Receive an AI response and structure it into cards using explicit headings. The adapter does not interpret meaning or rewrite the content.",promptTitle:"Prompt for AI",promptHint:"Copy the prompt and paste it into the AI service you use. Then paste its response into the input field below.",inputHint:"Paste the AI response. Card boundaries are identified by headings beginning with “## ”.",parse:"Create cards",sample:"Load sample",clear:"Clear",waiting:"Waiting for input — paste the AI response.",transfer:"Transfer to Qcard",send:"Copy GEDA-CARD",transferText:"Convert the reviewed cards to GEDA-CARD 1.0 and copy the result. Direct connection and saving to Qcard are not available.",advanced:"Import GEDA-CARD JSON",jsonHint:"Validate existing GEDA-CARD 1.0 data directly here."}
+};
+function setText(id,value){const el=$("#"+id);if(el)el.textContent=value}
+function applyLanguage(){
+ const ja=lang==="ja",t=labels[lang];document.documentElement.lang=lang;
+ const text={
+  hero:t.hero,lead:t.lead,settingsHeading:ja?"依頼内容の設定":"Prompt settings",materialLabel:ja?"整理する内容・テーマ":"Material or topic",purposeLabel:ja?"目的・対象者":"Purpose and audience",countLabel:ja?"カード枚数（目安）":"Target card count",densityLabel:ja?"情報密度":"Information density",focusLabel:ja?"重点項目":"Focus areas",metaLabel:ja?"付けて出力する情報":"Information to include",metaTagsText:ja?"タグ（検索・分類用）":"Tags (search and classification)",metaSourcesText:ja?"出典（資料名・URL・該当箇所・引用）":"Sources (title, URL, location, quotation)",generationLabel:ja?"AI生成情報":"AI generation metadata",recordModelText:ja?"AIモデル情報を記録する":"Record AI model information",providerLabel:ja?"AI提供元":"AI provider",modelLabel:ja?"AIモデル名":"AI model name",promptPlacementLabel:ja?"依頼内容カード":"Request card",promptPlacementHint:ja?"コピーした依頼文を、AIの回答とは独立したカードとして追加します。配置はカード化後も変更できます。":"Add the copied prompt as a separate card, independent of the AI response. Its position can be changed after parsing.",promptPreviewToggle:ja?"生成される依頼文を確認":"Preview generated prompt",promptTitle:t.promptTitle,promptHint:t.promptHint,inputHint:t.inputHint,limits:ja?"本文の内容は変更しません。見出しをカードのタイトル、次の見出しまでを本文として扱います。見出し直後の「タグ：」「出典：」はメタ情報として取り込みます。":"Card content is not rewritten. Headings become card titles; text up to the next heading becomes the body. “Tags:” and “Source:” lines immediately after a heading are treated as metadata.",inputTitle:ja?"入力 / AI回答":"INPUT / AI RESPONSE",previewTitle:ja?"プレビュー / カード":"PREVIEW / CARDS",scenarioTitleLabel:ja?"シナリオ名（編集できます）":"Scenario title (editable)",stateText:t.waiting,transferTitle:t.transfer,transferText:t.transferText,advancedTitle:t.advanced,jsonHint:t.jsonHint,jsonValidate:ja?"JSONを検証してプレビュー":"Validate JSON and preview",jsonSample:ja?"JSONサンプル":"JSON sample"
+ };
+ Object.entries(text).forEach(([id,v])=>setText(id,v));
+ setText("parseBtn",t.parse);setText("sampleBtn",t.sample);setText("clearBtn",t.clear);setText("sendBtn",t.send);
+ setText("langBtn",ja?"EN":"日本語");setText("modeBtn",interfaceMode==="guided"?"GUIDED":"SYSTEM");
+ const status=$(".status");if(status)status.textContent=ja?"● ローカル処理":"● LOCAL PROCESS";
+ const placement=ja?["出力しない","先頭に配置","最後尾に配置"]:["Do not output","Place first","Place last"];
+ [...$("#adapterPromptPlacement").options].forEach((o,i)=>o.textContent=placement[i]);
+ const optionSets={adapterPurpose:ja?["一般向け・基礎理解","小中高校生向け","受験・試験対策","大学・専門学習","研究・実務向け","指定なし・AIに判断させる"]:["General / foundational","School students","Exam preparation","University / specialist","Research / professional","Unspecified / let AI choose"],adapterCount:ja?["自動","5枚","10枚","20枚","30枚","50枚"]:["Auto","5 cards","10 cards","20 cards","30 cards","50 cards"],adapterDensity:ja?["簡潔","標準","詳しく"]:["Concise","Standard","Detailed"]};
+ Object.entries(optionSets).forEach(([id,opts])=>[...$("#"+id).options].forEach((o,i)=>o.textContent=opts[i]));
+ const focusNames=ja?{facts:"事実・要点",causes:"因果・関係",terms:"用語・定義",examples:"具体例",questions:"確認問題"}:{facts:"Facts / key points",causes:"Causal links",terms:"Terms / definitions",examples:"Examples",questions:"Knowledge checks"};
+ document.querySelectorAll('input[name="adapterFocus"]').forEach(el=>{el.parentElement.lastChild.textContent=focusNames[el.value]});
+ $("#adapterMaterial").placeholder=ja?"文章を貼り付けるか、調べたいテーマ・質問を入力してください。":"Paste text or enter a topic or question to research.";
+ $("#adapterProvider").placeholder=ja?"例：OpenAI、Google、Anthropic":"e.g. OpenAI, Google, Anthropic";$("#adapterModel").placeholder=ja?"例：GPT-6、Gemini 2.5 Pro":"e.g. GPT-6, Gemini 2.5 Pro";$("#scenarioTitleInput").placeholder=ja?"シナリオ名":"Scenario title";
+ setText("generationHint",ja?"提供元・モデル名は現在手動入力です。記録日時はアダプタでカード化した時刻です。":"Provider and model are currently entered manually. The timestamp records when the adapter creates the cards.");
+ $("#source").setAttribute("aria-label",ja?"AIの回答":"AI response");$("#jsonSource").setAttribute("aria-label","GEDA-CARD JSON");
+ document.querySelectorAll("[data-ja]").forEach(el=>el.textContent=el.dataset[lang]);
+ try{localStorage.setItem("geda-adapter-language-v1",lang)}catch(e){}
+ document.body.classList.toggle("system",interfaceMode==="system");
+ if(currentMode==="text"&&lastPlainTextBase)renderPlainTextCards();
+}
+$("#langBtn").onclick=()=>{lang=lang==="ja"?"en":"ja";applyLanguage();refreshPrompt()};
+$("#modeBtn").onclick=()=>{interfaceMode=interfaceMode==="guided"?"system":"guided";try{localStorage.setItem("geda-adapter-interface-v1",interfaceMode)}catch(e){}applyLanguage()};
+applyLanguage();
+$("#sampleBtn").click();
+</script>
+</body>
+</html>
