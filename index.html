@@ -1501,6 +1501,18 @@ gtag('config', 'G-N4YT1WL75G', {
         }
         .meta-input::placeholder { color: var(--text-dim); }
         .meta-input:focus { color: var(--text); }
+        .meta-url-row { gap: 8px; }
+        .meta-url-open {
+            display: inline-flex; align-items: center; justify-content: center;
+            flex: 0 0 28px; width: 28px; height: 28px; padding: 0;
+            border: 1px solid var(--border); border-radius: 4px;
+            background: var(--surface2); color: var(--text-dim);
+            font-size: 0.9rem; line-height: 1; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .meta-url-open:hover { color: var(--accent); border-color: var(--accent); }
+        .meta-url-open:active { background: var(--surface3); }
+        .meta-url-open:disabled { opacity: .28; cursor: default; }
         /* タグ専用 */
         #meta-tags-input { font-size: 0.72rem; }
         /* タグのビジュアル表示（入力欄の下） */
@@ -5980,9 +5992,9 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
                 <div id="mob-meta-tags-display"></div>
 
                 <div class="meta-row-links-section" id="mob-meta-links-section">
-                    <div class="meta-section-label">🔗 Links</div>
+                    <div class="meta-section-label">↔ Links</div>
                     <div id="mob-meta-links-list"></div>
-                    <button type="button" id="mob-meta-link-add-btn" class="meta-clip-btn" onclick="mobCardLinkOpenPicker()">🔗 カードをリンク</button>
+                    <button type="button" id="mob-meta-link-add-btn" class="meta-clip-btn" onclick="mobCardLinkOpenPicker()">↔ カードをリンク</button>
                     <div class="backlinks-section" id="mob-backlinks-section">
                         <button type="button" class="backlinks-toggle" id="mob-backlinks-toggle" onclick="toggleBacklinks('mob')"><span class="backlinks-caret">▸</span><span>↩ 被リンク</span><span class="backlinks-count"></span></button>
                         <div class="backlinks-list" id="mob-backlinks-list"></div>
@@ -5994,10 +6006,11 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
                     <input class="meta-input" id="mob-meta-source-input" placeholder="出典" autocomplete="off"
                            onblur="metaSaveField('source', this.value)">
                 </div>
-                <div class="meta-row">
-                    <span class="meta-icon">🔗</span>
+                <div class="meta-row meta-url-row">
+                    <span class="meta-icon" aria-hidden="true">🌐</span>
                     <input class="meta-input" id="mob-meta-url-input" type="url" placeholder="URL" autocomplete="off" spellcheck="false"
-                           onblur="metaSaveField('sourceUrl', this.value)">
+                           onblur="metaSaveField('sourceUrl', this.value)" oninput="updateCardSourceUrlButton('mob-meta-url-input')">
+                    <button type="button" class="meta-url-open" onclick="openCardSourceUrl('mob-meta-url-input')" title="URLを開く" aria-label="URLを開く">↗</button>
                 </div>
                 <div class="meta-row">
                     <span class="meta-icon">📝</span>
@@ -6138,13 +6151,13 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 <!-- Card Link v0.1：カード選択ポップオーバー（.scenario-popover のパターンを流用） -->
 <div id="card-link-picker-backdrop" onclick="cardLinkClosePicker()"></div>
 <div class="card-link-picker" id="card-link-picker">
-    <div class="sp-section-label" style="margin-bottom:8px;">🔗 カードをリンク</div>
+    <div class="sp-section-label" style="margin-bottom:8px;">↔ カードをリンク</div>
     <input type="text" id="card-link-search-input" class="sp-search-input"
            placeholder="🔍 タイトル・本文・TAG・シナリオ名で検索…" oninput="cardLinkFilterPicker(this.value)"
            onkeydown="if(event.key==='Escape'){cardLinkClosePicker();}"
            oncompositionend="cardLinkFilterPicker(this.value)">
     <div class="clp-divider"></div>
-    <div class="sp-section-label" style="margin-bottom:4px;">🔗 URIを直接指定</div>
+    <div class="sp-section-label" style="margin-bottom:4px;">↔ URIを直接指定</div>
     <div class="clp-uri-row">
         <input type="text" id="card-link-uri-input" class="sp-search-input clp-uri-input"
                placeholder="fig://…"
@@ -6162,7 +6175,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
     <button id="edit-mode-btn" onclick="toggleEditMode()" title="編集モード">✏️</button>
     <button type="button" id="overlay-clear-card-btn" onclick="clearCurrentCard()" title="このカードを空にする" aria-label="このカードを空にする">🧹</button>
     <button type="button" id="overlay-undo-clear-btn" onclick="undoClearCurrentCard()" title="カードを元に戻す" aria-label="カードを元に戻す">↶</button>
-    <button id="share-card-btn" onclick="openCardShareMenu()" title="共有（カード／シナリオ）">🔗</button>
+    <button id="share-card-btn" onclick="openCardShareMenu()" title="共有（カード／シナリオ）" aria-label="カードを共有">↗</button>
     <!-- 本文内検索バー -->
     <div id="overlay-find-bar">
         <span class="find-icon">🔍</span>
@@ -6295,10 +6308,10 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
              閲覧モード：リンク一覧表示＋クリック遷移のみ。編集モード：追加・削除・ラベル編集も可能。
              ゲームブック的機能（次へ/戻る/分岐/履歴）はv0.1に含めない。 -->
         <div class="meta-row-links-section" id="meta-links-section">
-            <div class="meta-section-label">🔗 Links</div>
+            <div class="meta-section-label">↔ Links</div>
             <div id="meta-links-list"></div>
             <button type="button" class="meta-clip-btn" id="meta-link-add-btn" onclick="cardLinkOpenPicker()">
-                🔗 カードをリンク
+                ↔ カードをリンク
             </button>
             <div class="backlinks-section" id="backlinks-section">
                 <button type="button" class="backlinks-toggle" id="backlinks-toggle" onclick="toggleBacklinks('pc')"><span class="backlinks-caret">▸</span><span>↩ 被リンク</span><span class="backlinks-count"></span></button>
@@ -6331,13 +6344,14 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
             </div>
 
             <!-- URL -->
-            <div class="meta-row">
-                <span class="meta-icon">🔗</span>
+            <div class="meta-row meta-url-row">
+                <span class="meta-icon" aria-hidden="true">🌐</span>
                 <span class="meta-label">URL</span>
                 <input class="meta-input" id="meta-url-input"
                        type="url" placeholder="URL"
                        autocomplete="off" spellcheck="false"
-                       onblur="metaSaveField('sourceUrl', this.value)">
+                       onblur="metaSaveField('sourceUrl', this.value)" oninput="updateCardSourceUrlButton('meta-url-input')">
+                <button type="button" class="meta-url-open" onclick="openCardSourceUrl('meta-url-input')" title="URLを開く" aria-label="URLを開く">↗</button>
             </div>
 
             <!-- メモ -->
@@ -6572,7 +6586,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
             <div class="dm-section-label">このシナリオを共有</div>
             <div class="dm-action-row">
                 <button class="dm-action" onclick="qcardShareScenarioFromMenu(); closeDataModal();">
-                    <span class="dm-icon">🔗</span>
+                    <span class="dm-icon">↗</span>
                     <div><div class="dm-label">シナリオを共有</div><div class="dm-desc">共有URLを発行してコピー</div></div>
                 </button>
                 <button class="dm-action" onclick="shareCurrentScenarioAsQR()">
@@ -11444,7 +11458,7 @@ function openCardShareMenu() {
         '</div>' +
         '<div id="qcard-cs-desc" style="font-size:.72rem;color:var(--text-muted);margin-top:10px;">' + qcardShareScopeDescText(scope) + '</div>' +
         '<div class="qcard-cs-actions">' +
-        '<button class="qcard-cs-btn" type="button" onclick="createCardShareUrl()">🔗 共有URLを作成</button>' +
+        '<button class="qcard-cs-btn" type="button" onclick="createCardShareUrl()">↗ 共有URLを作成</button>' +
         '<button class="qcard-cs-btn" type="button" onclick="createCardShareQR()">▦ QRで表示</button>' +
         '</div>' +
         '<div id="qcard-cs-status" class="qcard-cs-status"></div>';
@@ -13508,7 +13522,7 @@ function renderCardLinks(cardItem) {
 
             var icon = document.createElement('span');
             icon.className = 'link-icon';
-            icon.textContent = '🔗';
+            icon.textContent = '↔';
 
             var labelInput = document.createElement('input');
             labelInput.className = 'link-label-input';
@@ -13942,7 +13956,7 @@ function showTutorial() {
                 </div>
             </div>
             <div class="tutorial-step">
-                <div class="step-icon">🔗</div>
+                <div class="step-icon">↔</div>
                 <div class="step-body">
                     <div class="step-title">カード同士をつなげる</div>
                     <div class="step-desc">関連するカードをリンクでつなぎ、知識と知識の関係を作っていけます。つながりは自動的に双方向に把握できます。</div>
@@ -15700,7 +15714,7 @@ function overlayMetaSync(cardItem) {
     var urlInput  = document.getElementById('meta-url-input');
     var noteInput = document.getElementById('meta-note-input');
     if (srcInput)  srcInput.value  = meta ? (meta.source    || '') : '';
-    if (urlInput)  urlInput.value  = meta ? (meta.sourceUrl || '') : '';
+    if (urlInput)  { urlInput.value = meta ? (meta.sourceUrl || '') : ''; updateCardSourceUrlButton(urlInput.id); }
     if (noteInput) noteInput.value = meta ? (meta.note      || '') : '';
 
     // ── 学習ステータス ──
@@ -15752,12 +15766,40 @@ function overlayMetaSync(cardItem) {
         var backlinkCount = meta && meta.uri ? getBacklinksForCard(meta.uri).length : 0;
         var bits = [];
         if (tagCount)  bits.push('🏷' + tagCount);
-        if (linkCount) bits.push('🔗' + linkCount);
+        if (linkCount) bits.push('↔' + linkCount);
         if (backlinkCount) bits.push('↩' + backlinkCount);
         if (meta && meta.hidden) bits.push('👁非表示');
         summaryEl.textContent = bits.join('  ');
     }
     metaAccordionApply();
+}
+
+// ===== CARD SOURCE URL OPEN =====
+// URL欄に保存された参照先を、Qcardを離れず新しいタブで開く。
+function updateCardSourceUrlButton(inputId) {
+    var input = document.getElementById(inputId);
+    var row = input && input.closest('.meta-url-row');
+    var button = row && row.querySelector('.meta-url-open');
+    if (!button) return;
+    var valid = false;
+    try {
+        var parsed = new URL(String(input.value || '').trim());
+        valid = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (e) {}
+    button.disabled = !valid;
+}
+
+function openCardSourceUrl(inputId) {
+    var input = document.getElementById(inputId);
+    var raw = input ? String(input.value || '').trim() : '';
+    if (!raw) return false;
+    var parsed;
+    try { parsed = new URL(raw); } catch (e) { return false; }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    // 保存処理は既存の metaSaveField を利用し、データ形式は変更しない。
+    if (typeof metaSaveField === 'function') metaSaveField('sourceUrl', raw);
+    window.open(parsed.href, '_blank', 'noopener,noreferrer');
+    return false;
 }
 
 // ===== CARD CLIPBOARD v0.1 =====
@@ -16325,7 +16367,7 @@ function mobMetaSync(cardItem) {
     var urlInput  = document.getElementById('mob-meta-url-input');
     var noteInput = document.getElementById('mob-meta-note-input');
     if (srcInput)  srcInput.value  = meta ? (meta.source    || '') : '';
-    if (urlInput)  urlInput.value  = meta ? (meta.sourceUrl || '') : '';
+    if (urlInput)  { urlInput.value = meta ? (meta.sourceUrl || '') : ''; updateCardSourceUrlButton(urlInput.id); }
     if (noteInput) noteInput.value = meta ? (meta.note      || '') : '';
 
     var badge  = document.getElementById('mob-meta-study-badge');
@@ -16359,7 +16401,7 @@ function mobMetaSync(cardItem) {
     var linkCount = meta && meta.links ? meta.links.length : 0;
     var bits = [];
     if (tagCount)  bits.push('🏷' + tagCount);
-    if (linkCount) bits.push('🔗' + linkCount);
+    if (linkCount) bits.push('↔' + linkCount);
     if (isHidden)  bits.push('👁非表示');
     var summaryEl = document.getElementById('mob-meta-summary');
     if (summaryEl) summaryEl.textContent = bits.join('  ');
@@ -21946,7 +21988,7 @@ function rdSaveRate(v) {
         var clipLinkMenuBtn = document.createElement('button');
         clipLinkMenuBtn.type = 'button';
         clipLinkMenuBtn.className = 'mob-clip-menu-item mob-clip-link-menu';
-        clipLinkMenuBtn.textContent = '🔗 カードをリンク';
+        clipLinkMenuBtn.textContent = '↔ カードをリンク';
         var clipPasteNewBtn = document.createElement('button');
         clipPasteNewBtn.type = 'button';
         clipPasteNewBtn.className = 'mob-clip-menu-item mob-clip-paste-new';
@@ -22251,7 +22293,7 @@ function rdSaveRate(v) {
                     chip.className = 'mob-link-chip';
                     var found = (typeof findCardByUri === 'function') ? findCardByUri(link.targetUri) : null;
                     if (found) {
-                        chip.textContent = '🔗 ' + (link.label || found.card.title || '無題');
+                        chip.textContent = '↔ ' + (link.label || found.card.title || '無題');
                         chip.addEventListener('click', function(e) {
                             e.stopPropagation();
                             navigateToCardByUri(link.targetUri);
