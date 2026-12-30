@@ -110,6 +110,8 @@
     #planetArchivePanel .archive-row-name{display:block;font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #planetArchivePanel .archive-row-meta{display:block;font-size:9px;color:#a1a1aa;margin-top:2px}
     #planetArchivePanel .archive-load{background:#27272a;color:#c4b5fd;border:1px solid #52525b;white-space:nowrap}
+    #planetArchivePanel .archive-apply{background:rgba(13,148,136,.16);border:1px solid rgba(45,212,191,.35);color:#99f6e4;border-radius:7px;font-size:9px;font-weight:700;padding:6px 8px;white-space:nowrap}
+    #planetArchivePanel .archive-apply:disabled{opacity:.42;cursor:not-allowed}
     #planetArchivePanel .archive-delete{background:transparent;color:#a1a1aa;border:1px solid transparent;padding-left:7px;padding-right:7px}
     #planetArchivePanel .archive-delete:hover{color:#fca5a5;border-color:rgba(248,113,113,.3)}
     #planetArchivePanel .archive-empty{font-size:10px;color:#71717a;padding:8px 2px}
@@ -1005,6 +1007,7 @@
     let genesysPlanetDbPromise = null;
     let planetArchiveObjectUrls = [];
     let planetThumbnailMigrationRunning = false;
+    let planetArchivePreviewObserver = null;
 
     // 保存枠は惑星データから分離。現在はローカル保存を上限なしで提供する。
     // 将来は認証済みサーバー資格情報をこのポリシーに接続し、ブラウザ値を権限判定に使わない。
@@ -1240,7 +1243,89 @@
       }
     }
 
+    // アーカイブの表示範囲に入ったジオデックだけ、軽量なベクターアニメーションを生成する。
+    // 滑面は画像フレーム方式のため、ここでは従来の静止サムネイルを維持する。
+    function renderPlanetArchiveMotionPreview(record, img) {
+      if (!record || !img || img.dataset.motionReady === '1' ||
+          !record.config || record.config.surfaceMode === 'smooth') return;
+      img.dataset.motionReady = '1';
+      const previousConfig = JSON.parse(serializePlanetConfig());
+      try {
+        if (!restoreAppliedLogoConfig(record.config)) return;
+        state.planetName = String(record.name || state.planetName || '').slice(0, 120);
+        state.surfaceMode = 'mesh';
+        rebuildMesh();
+        const svgText = buildDynamicSvgString();
+        if (typeof svgText !== 'string' || new Blob([svgText]).size > QCARD_LOGO_MAX_BYTES) return;
+        const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }));
+        planetArchiveObjectUrls.push(url);
+        img.onload = () => { img.dataset.motionActive = '1'; };
+        img.onerror = () => { URL.revokeObjectURL(url); img.dataset.motionActive = '0'; };
+        img.src = url;
+      } catch (error) {
+        console.warn('Animated archive preview skipped:', error);
+      } finally {
+        restoreAppliedLogoConfig(previousConfig);
+        rebuildMesh();
+      }
+    }
+
+    function observePlanetArchivePreview(record, img) {
+      if (!('IntersectionObserver' in window)) return; // 非対応環境では軽量な静止サムネイルを維持
+      if (!planetArchivePreviewObserver) {
+        planetArchivePreviewObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const target = entry.target;
+            planetArchivePreviewObserver.unobserve(target);
+            const record = target.__genesysPlanetRecord;
+            renderPlanetArchiveMotionPreview(record, target);
+          });
+        }, { root: document.getElementById('planetArchiveList'), rootMargin: '48px', threshold: 0.05 });
+      }
+      img.__genesysPlanetRecord = record;
+      planetArchivePreviewObserver.observe(img);
+    }
+
+    async function applySavedPlanetToQcard(planetId, button) {
+      if (button) button.disabled = true;
+      let previousConfig = null;
+      const previousActiveId = activePlanetId;
+      try {
+        const record = await genesysPlanetTransaction('readonly', store => store.get(planetId));
+        if (!record || record.format !== 'GEDA-PLANET' || record.schemaVersion !== 1 ||
+            !record.config || typeof record.config !== 'object') throw new Error('惑星データを確認できません');
+        if (record.config.surfaceMode === 'smooth') {
+          showToast('ℹ️', '滑面ロゴはQcardの負担を避けるため、現在は適用対象外です');
+          return;
+        }
+        previousConfig = JSON.parse(serializePlanetConfig());
+        if (!restoreAppliedLogoConfig(record.config)) throw new Error('惑星設定を読み込めません');
+        state.planetName = String(record.name || state.planetName).slice(0, 120);
+        state.surfaceMode = 'mesh';
+        rebuildMesh();
+        await applyLogoToQcard(record.planetId);
+      } catch (error) {
+        console.error('Archived planet logo apply failed:', error);
+        showToast('⚠️', error.message || 'Qcardへ適用できませんでした');
+      } finally {
+        if (previousConfig) {
+          restoreAppliedLogoConfig(previousConfig);
+          activePlanetId = previousActiveId;
+          syncAllControlsFromState();
+          rebuildMesh();
+          updateSvgEstimateUI();
+          renderAllPreviews();
+          refreshPlanetArchive();
+        }
+        if (button) button.disabled = false;
+      }
+    }
+
     async function refreshPlanetArchive() {
+      if (planetArchivePreviewObserver) { planetArchivePreviewObserver.disconnect(); planetArchivePreviewObserver = null; }
+      planetArchiveObjectUrls.forEach(url => { try { URL.revokeObjectURL(url); } catch (_) {} });
+      planetArchiveObjectUrls = [];
       const list = document.getElementById('planetArchiveList');
       const count = document.getElementById('planetArchiveCount');
       const active = document.getElementById('planetArchiveActive');
@@ -1272,6 +1357,7 @@
             const thumbUrl = URL.createObjectURL(record.thumbnailBlob);
             planetArchiveObjectUrls.push(thumbUrl);
             thumb.src = thumbUrl;
+            observePlanetArchivePreview(record, thumb);
           } else {
             thumb.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#71717a" stroke-width="1.5"/><path d="M10 24h28M24 9c8 8 8 22 0 30M24 9c-8 8-8 22 0 30" fill="none" stroke="#71717a" stroke-width="1"/></svg>');
           }
@@ -1288,11 +1374,17 @@
           const load = document.createElement('button');
           load.type = 'button'; load.className = 'archive-load'; load.textContent = '読み込む';
           load.addEventListener('click', () => loadSavedPlanet(record.planetId));
+          const apply = document.createElement('button');
+          apply.type = 'button'; apply.className = 'archive-apply';
+          apply.textContent = record.config?.surfaceMode === 'smooth' ? '対象外' : 'Qcardへ';
+          apply.disabled = record.config?.surfaceMode === 'smooth';
+          apply.title = record.config?.surfaceMode === 'smooth' ? '滑面ロゴはQcardの負担を避けるため適用対象外です' : 'この惑星をQcardのロゴに適用';
+          apply.addEventListener('click', () => applySavedPlanetToQcard(record.planetId, apply));
           const del = document.createElement('button');
           del.type = 'button'; del.className = 'archive-delete'; del.textContent = '削除';
           del.setAttribute('aria-label', `${name.textContent}を削除`);
           del.addEventListener('click', () => deleteSavedPlanet(record.planetId));
-          row.append(thumb, main, load, del);
+          row.append(thumb, main, load, apply, del);
           list.appendChild(row);
         }
       } catch (error) {
@@ -1663,7 +1755,11 @@
       } catch (e) { showToast('⚠️', e.message || '復元コードを登録できませんでした'); }
     }
 
-    async function applyLogoToQcard() {
+    async function applyLogoToQcard(archivePlanetId = null) {
+      if (state.surfaceMode === 'smooth') {
+        showToast('ℹ️', '滑面ロゴはQcardの負担を避けるため、現在は適用対象外です');
+        return false;
+      }
       if (!geodesicMesh) {
         rebuildMesh();
       }
@@ -1697,6 +1793,7 @@
         svgDark,
         svgEngine: state.svgEngine,
         config: parsedConfig,
+        archivePlanetId: archivePlanetId ? String(archivePlanetId).slice(0, 80) : null,
         appliedAt: logoIdentity.appliedAt,
         logoIdentity: { v: logoIdentity.v, logoId: logoIdentity.logoId, svgFingerprint: logoIdentity.svgFingerprint, identityHash: logoIdentity.identityHash, commonIdentityId: logoIdentity.commonIdentityId, deviceId: logoIdentity.deviceId, parentLogoId: logoIdentity.parentLogoId, algorithm: logoIdentity.algorithm }
       };
@@ -1707,7 +1804,7 @@
       } catch (err) {
         console.warn('IndexedDB save failed:', err);
         showToast('⚠️', 'この端末に保存できませんでした（ブラウザの設定や空き容量をご確認ください）');
-        return;
+        return false;
       }
 
       // 2. クラウドにはブラウザ内で暗号化したデータだけを保存する。失敗しても同一端末への適用は継続する。
@@ -1743,6 +1840,7 @@
       showToast(cloudSaved ? '☁️' : '🪐', cloudSaved
         ? `「${displayPlanetName}」をQcardへ適用し、暗号化してクラウドに保存しました`
         : `「${displayPlanetName}」をQcardへ適用しました。クラウド保存は未完了です`);
+      return true;
     }
 
     /**
@@ -2807,17 +2905,39 @@
       const configAttr = escapeXml(serializePlanetConfig());
       // Smooth mode is rasterized per frame, then embedded as a compact SVG image sequence.
       // This preserves the existing physically shaded sphere while making its surface complete a 360° spin.
-      const frameCount = 24;
-      const frameSize = 192;
-      const frameUrls = [];
+      // Qcard側のSVG検証上限（SVG全体400KiB／values属性300,000文字）を超えないよう、
+      // 解像度・フレーム数・品質を段階的に下げて収まる組み合わせを選ぶ。
+      // 生成サイズが上限を超えた場合も、静止フレームは必ず残してロゴ自体が消えないようにする。
       const lightMode = isEffectiveLightMode();
-      for (let i = 0; i < frameCount; i++) {
-        const frame = renderAtmosphereSphereCanvas(frameSize, i / frameCount, lightMode);
-        frameUrls.push(frame.toDataURL('image/webp', 0.50));
+      const candidates = [
+        { frames: 12, pixels: 128, quality: 0.34 },
+        { frames: 8, pixels: 112, quality: 0.30 },
+        { frames: 6, pixels: 96, quality: 0.26 }
+      ];
+      let frameUrls = [];
+      for (const candidate of candidates) {
+        const urls = [];
+        for (let i = 0; i < candidate.frames; i++) {
+          const frame = renderAtmosphereSphereCanvas(candidate.pixels, i / candidate.frames, lightMode);
+          urls.push(frame.toDataURL('image/webp', candidate.quality));
+        }
+        const valuesLength = urls.join(';').length;
+        const estimatedSvgLength = valuesLength + urls[0].length + 50000;
+        if (valuesLength <= 260000 && estimatedSvgLength <= 350000) {
+          frameUrls = urls;
+          break;
+        }
+      }
+      // 極端に複雑な模様でも、最低限の静止ロゴを維持する。
+      if (!frameUrls.length) {
+        const frame = renderAtmosphereSphereCanvas(96, 0, lightMode);
+        frameUrls = [frame.toDataURL('image/webp', 0.24)];
       }
       const duration = Math.max(1, Number(state.loopDuration) || 24).toFixed(1);
       const imageAttrs = `x="0" y="0" width="${size}" height="${size}" preserveAspectRatio="none"`;
-      const animation = `<animate attributeName="href" values="${frameUrls.join(';')}" dur="${duration}s" calcMode="discrete" repeatCount="indefinite"/>`;
+      const animation = frameUrls.length > 1
+        ? `<animate attributeName="href" values="${frameUrls.join(';')}" dur="${duration}s" calcMode="discrete" repeatCount="indefinite"/>`
+        : '';
       const svgParts = [
         `<svg id="${uid}" class="geodesic-fig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${safeTitle}" data-planet-name="${safeTitle}" data-gfp-config="${configAttr}">`,
         `  <title>${safeTitle}</title>`, `  <metadata>${configAttr}</metadata>`,
