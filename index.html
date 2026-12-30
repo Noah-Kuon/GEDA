@@ -5491,7 +5491,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 .top-bar{height:48px!important;padding:0 16px!important;gap:10px!important}
 .app-logo-link{flex:0 0 auto!important;max-width:max-content!important}
 .app-logo{gap:6px!important;flex:0 0 auto!important}
-.app-logo-icon{width:24px!important;height:24px!important;flex:0 0 24px!important}
+.app-logo-icon{width:30px!important;height:30px!important;flex:0 0 30px!important}
 .app-logo-brand{width:auto!important;min-width:0!important;flex:0 0 auto!important}
 .app-logo-brand-main{font-family:'Syne',sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.06em!important}
 /* ヘッダーでは惑星名を表示せず、ロゴとQCARD表記だけにして幅を固定 */
@@ -10557,7 +10557,7 @@ var QCARD_LOGO_MAX_BYTES = 400 * 1024;                               // 1バリ�
 var QCARD_LOGO_SVG_NS = 'http://www.w3.org/2000/svg';
 var QCARD_LOGO_ELEMENTS = ['svg','g','defs','title','metadata','style','path','circle','polygon','rect','use','radialGradient','filter','feGaussianBlur','feMerge','feMergeNode','stop','animate','image'];
 var QCARD_LOGO_ATTRS = ['aria-label','attributeName','class','cx','cy','d','data-gfp-config','data-planet-name','dur','fill','fill-opacity','filter','height','href','id','in','offset','points','r','repeatCount','result','role','stdDeviation','stroke','stroke-linecap','stroke-opacity','stroke-width','style','values','viewBox','width','x','xmlns','y','transform','opacity','fill-rule','stroke-linejoin','keyTimes','calcMode','begin','from','to','gradientUnits','x1','y1','x2','y2','fx','fy','stop-color','stop-opacity','preserveAspectRatio'];
-var QCARD_LOGO_ANIM_TARGETS = ['d','points','opacity','fill-opacity','stroke-opacity','r','cx','cy','x','y','width','height','transform'];
+var QCARD_LOGO_ANIM_TARGETS = ['d','points','opacity','fill-opacity','stroke-opacity','r','cx','cy','x','y','width','height','transform','href'];
 
 function qcardLogoDb() {
     return new Promise(function(resolve, reject) {
@@ -10596,7 +10596,7 @@ function qcardLogoSafeCss(css) {
 function qcardLogoAttrOk(name, value, el) {
     value = String(value);
     if (value.length > 300000) return false;
-    if (/javascript:|data:|<|&#/i.test(value) && name !== 'data-gfp-config' && !(name === 'href' && el.localName === 'image')) return false;
+    if (/javascript:|data:|<|&#/i.test(value) && name !== 'data-gfp-config' && !(name === 'href' && el.localName === 'image') && !(name === 'values' && el.localName === 'animate' && el.getAttribute('attributeName') === 'href')) return false;
     if (name === 'href') {
         if (el.localName === 'image') return value.length <= 360000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
         return /^#[A-Za-z0-9_.:-]+$/.test(value);
@@ -10610,6 +10610,7 @@ function qcardLogoAttrOk(name, value, el) {
     }
     if (el.localName === 'animate' && name === 'values') {
         var target = el.getAttribute('attributeName');
+        if (target === 'href') return /^(?:data:image\/webp;base64,[A-Za-z0-9+/]+={0,2})(?:;(?:data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}))*$/.test(value);
         return (target === 'd' || target === 'points') ? /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,;\s]*$/.test(value) : /^[0-9eE+\-.;\s]*$/.test(value);
     }
     if (name === 'd') return /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]*$/.test(value);
