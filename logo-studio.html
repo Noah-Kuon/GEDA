@@ -126,35 +126,40 @@
     }
   </style>
 
+<style id="geda-common-header-v01">
+.geda-common-header{height:48px;min-height:48px;box-sizing:border-box;position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:0 16px;background:rgba(9,9,11,.94);border-bottom:1px solid rgba(63,63,70,.8);backdrop-filter:blur(14px);color:#f4f4f5}
+.geda-common-brand{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font:700 12px 'Syne',sans-serif;letter-spacing:.06em;white-space:nowrap}
+.geda-common-mark{width:24px;height:24px;display:grid;place-items:center;color:#d4d4d8}.geda-common-mark svg,.geda-common-mark img{width:24px;height:24px;object-fit:contain}.geda-common-mark img{display:none}.geda-common-mark.has-logo img{display:block}.geda-common-mark.has-logo svg{display:none}
+.geda-common-switch{height:28px;display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #3f3f46;border-radius:7px;background:#18181b}
+.geda-common-switch a,.geda-common-switch span{display:flex;align-items:center;height:22px;padding:0 9px;border-radius:5px;color:#a1a1aa;text-decoration:none;font:600 11px 'Noto Sans JP',sans-serif;white-space:nowrap}
+.geda-common-switch [aria-current=page]{background:#27272a;color:#fafafa}
+.geda-common-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.geda-common-status{display:inline-flex;align-items:center;gap:7px;color:#34d399;font:10px ui-monospace,monospace;letter-spacing:.06em;white-space:nowrap}
+.geda-common-status>span{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.geda-common-menu{display:none;background:transparent;border:1px solid #3f3f46;border-radius:6px;color:#e4e4e7;padding:4px 8px}
+.geda-common-mobile-menu{position:absolute;right:12px;top:52px;min-width:160px;padding:6px;background:#18181b;border:1px solid #3f3f46;border-radius:9px;box-shadow:0 12px 30px #0008}
+.geda-common-mobile-menu a,.geda-common-mobile-menu span{display:block;padding:10px 12px;color:#d4d4d8;text-decoration:none;font:600 12px 'Noto Sans JP',sans-serif}
+.geda-common-mobile-menu [aria-current=page]{color:#fff;background:#27272a;border-radius:5px}
+@media(max-width:760px){.geda-common-header{padding:0 12px;gap:10px}.geda-common-switch{display:none}.geda-common-menu{display:block}.geda-common-status{font-size:9px}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-purple-500 selection:text-white">
 
   <!-- ヘッダー -->
-  <header class="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-purple-500/20">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-            <circle cx="12" cy="12" r="4"></circle>
-            <line x1="12" y1="2" x2="12" y2="8"></line>
-            <line x1="21" y1="17" x2="15.5" y2="14"></line>
-            <line x1="3" y1="17" x2="8.5" y2="14"></line>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">GEDA GENESYS</h1>
-          <p class="text-xs text-zinc-400">惑星生成・登録機構  /  PLANET GENERATION & REGISTRATION SYSTEM</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <a href="/" class="text-xs px-3 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 transition" title="Qcardへ戻る">← Qcardへ戻る</a>
-        <span id="loopBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          360° LOOP  /  READY
-        </span>
-      </div>
+  <header class="geda-common-header">
+    <a class="geda-common-brand" href="/" aria-label="Qcard">
+      <span class="geda-common-mark" aria-hidden="true"><img id="gedaCommonLogo" alt=""><svg id="gedaCommonLogoFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon><circle cx="12" cy="12" r="4"></circle></svg></span>
+      <span>QCARD</span>
+    </a>
+    <nav class="geda-common-switch" aria-label="アプリ">
+      <a href="/">Qcard</a><a href="/qcard-adapter.html">Adapter</a>
+    </nav>
+    <div class="geda-common-right">
+      <span id="loopBadge" class="geda-common-status"><span></span>360° LOOP / READY</span>
+    </div>
+    <button class="geda-common-menu" id="gedaHeaderMenuBtn" type="button" aria-expanded="false" aria-controls="gedaHeaderMobileMenu" aria-label="メニュー">☰</button>
+    <div class="geda-common-mobile-menu" id="gedaHeaderMobileMenu" hidden>
+      <a href="/">Qcard</a><a href="/qcard-adapter.html">Adapter</a>
     </div>
   </header>
 
@@ -3781,5 +3786,15 @@
       requestAnimationFrame(animate);
     });
   </script>
+<script>
+(()=>{const b=document.getElementById('gedaHeaderMenuBtn'),m=document.getElementById('gedaHeaderMobileMenu');if(!b||!m)return;
+const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false')};
+async function loadRegisteredLogo(){try{const req=indexedDB.open('qcard_logo_db',1);const db=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});if(!db.objectStoreNames.contains('logo')){db.close();return}const rec=await new Promise((resolve,reject)=>{const tx=db.transaction('logo','readonly'),r=tx.objectStore('logo').get('applied');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);tx.oncomplete=()=>db.close()});if(!rec||localStorage.getItem('qcard_logo_visible')==='0')return;const light=localStorage.getItem('kp_theme')==='light';const svg=(light?rec.svgLight:rec.svgDark)||rec.svgLight||rec.svg;if(typeof svg!=='string'||!svg.trim().startsWith('<svg'))return;const img=document.getElementById('gedaCommonLogo'),mark=img?.parentElement;if(!img||!mark)return;const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));img.onload=()=>mark.classList.add('has-logo');img.onerror=()=>URL.revokeObjectURL(url);img.src=url;}catch(_){/* 標準マークを維持 */}}
+loadRegisteredLogo();
+b.addEventListener('click',()=>{const open=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',String(open))});
+document.addEventListener('click',e=>{if(!b.contains(e.target)&&!m.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
+</script>
 </body>
 </html>
