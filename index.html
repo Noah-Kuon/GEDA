@@ -5458,6 +5458,23 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
 }
 </style>
 
+
+<style id="qcard-workspace-unified-ui-v1">
+.qcard-work-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);flex:none}
+.qcard-work-switch a,.qcard-work-switch span{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:0 10px;border-radius:5px;font-size:.68rem;font-weight:600;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.qcard-work-current{background:var(--surface3);color:var(--text)}
+.qcard-work-link{color:var(--text-dim);transition:background .15s,color .15s}
+.qcard-work-link:hover{background:var(--surface3);color:var(--text)}
+@media(max-width:640px){.qcard-work-switch{gap:1px;padding:2px}.qcard-work-switch a,.qcard-work-switch span{min-height:23px;padding:0 7px;font-size:.62rem}.top-bar{gap:6px}.top-bar>.divider{margin-left:1px;margin-right:1px}}
+</style>
+<style id="qcard-workspace-transition-v1">
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:workspace-out .14s ease-out both}
+::view-transition-new(root){animation:workspace-in .18s ease-out both}
+@keyframes workspace-out{to{opacity:.82;filter:blur(1px)}}
+@keyframes workspace-in{from{opacity:.82;filter:blur(1px)}to{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
 </head>
 <body class="edit-mode-active">
 
@@ -5466,6 +5483,10 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
     <a class="app-logo-link" href="/logo-studio.html" aria-label="ロゴスタジオを開く" title="ロゴスタジオ">
         <div class="app-logo"><img class="app-logo-icon" id="app-logo-icon" alt="" aria-hidden="true"><span class="app-logo-brand"><span class="app-logo-brand-main">QCARD <span style="color:var(--text-dim);font-weight:400;">/ Q-ARCHIVE</span></span><span class="app-logo-planet" id="app-logo-planet" aria-label="惑星ネーム"></span></span></div>
     </a>
+    <nav class="qcard-work-switch" aria-label="作業画面">
+        <span class="qcard-work-current" aria-current="page">Qcard</span>
+        <a class="qcard-work-link" href="/qcard-adapter.html">Adapter</a>
+    </nav>
     <div class="divider"></div>
 
     <!-- MODE TOGGLE -->
