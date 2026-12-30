@@ -10,7 +10,7 @@
 :root{--bg:#05070b;--surface:#0a0e16;--surface2:#10151f;--surface3:#161d2b;--border:#1d2536;--border2:#2a3448;--accent:#5b9bf2;--accent2:#8b7ff0;--accent-glow:rgba(91,155,242,.16);--text:#d6e0f0;--muted:#6b7d99;--dim:#445269;--success:#3ecf9a;--warning:#d9a24b;--danger:#e2657a;--mono:'DM Mono',monospace;--display:'Syne',sans-serif;--body:'Noto Sans JP','Helvetica Neue',sans-serif;--record:'Noto Serif JP',serif}
 :root.light{--bg:#eef1f6;--surface:#fff;--surface2:#f4f6fa;--surface3:#e8ecf4;--border:#d7dde8;--border2:#c1c9da;--accent:#2f6fe0;--accent2:#6a5ae0;--accent-glow:rgba(47,111,224,.12);--text:#16202f;--muted:#57647c;--dim:#94a0b5;--success:#108a67;--warning:#a5690a;--danger:#c92f47}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;-webkit-font-smoothing:antialiased}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E")}
-button,textarea{font:inherit}button{cursor:pointer}.top{height:50px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:9px;font:500 12px var(--mono);letter-spacing:.12em;white-space:nowrap}.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent-glow)}.version{font:10px var(--mono);color:var(--dim);border:1px solid var(--border);padding:3px 6px;border-radius:2px}.topright{margin-left:auto;display:flex;align-items:center;gap:8px}.status{font:10px var(--mono);letter-spacing:.08em;color:var(--success)}.topbtn{border:1px solid var(--border);background:var(--surface2);color:var(--muted);padding:5px 9px;border-radius:3px;font:10px var(--mono)}
+button,textarea{font:inherit}button{cursor:pointer}.top{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:9px;font:500 12px var(--mono);letter-spacing:.12em;white-space:nowrap}.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent-glow)}.version{font:10px var(--mono);color:var(--dim);border:1px solid var(--border);padding:3px 6px;border-radius:2px}.topright{margin-left:auto;display:flex;align-items:center;gap:8px}.status{font:10px var(--mono);letter-spacing:.08em;color:var(--success)}.topbtn{border:1px solid var(--border);background:var(--surface2);color:var(--muted);padding:5px 9px;border-radius:3px;font:10px var(--mono)}
 /* SYSTEM mode removes introductory copy while preserving every operation and safety notice. */
 body.system .eyebrow,body.system #lead,body.system .flow,body.system .promptbox p{display:none}
 body.system .wrap{padding-top:28px}body.system h1{font:500 15px var(--mono);letter-spacing:.12em;color:var(--accent);margin-bottom:18px}body.system .promptbox{margin-bottom:10px}body.system .adapter-settings h3{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase}body.system .paneltitle{letter-spacing:.14em}
@@ -59,11 +59,24 @@ textarea{width:100%;min-height:300px;resize:vertical;background:var(--surface2);
 @keyframes workspace-in{from{opacity:.82;filter:blur(1px)}to{opacity:1;filter:none}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
+<style id="geda-common-header-v01">
+.top{height:48px!important;padding:0 16px!important;gap:10px!important}
+.brand-logo{width:24px!important;height:24px!important}
+.brand-word{font-family:'Syne',sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.06em!important}
+.geda-app-switch{height:28px;box-sizing:border-box}
+.geda-app-switch a,.geda-app-switch span{min-height:22px!important;padding:0 9px!important;font:600 11px 'Noto Sans JP',sans-serif!important}
+@media(max-width:760px){
+ .top{padding:0 12px!important}
+ .geda-app-switch{gap:1px!important;padding:2px!important}
+ .geda-app-switch a,.geda-app-switch span{padding:0 5px!important;font-size:10px!important}
+ .topright .status,.topright #modeBtn{display:none!important}
+}
+</style>
 </head>
 <body>
 <header class="top">
- <a class="brand brand-home" href="/" aria-label="Qcardへ戻る"><img id="adapterLogo" class="brand-logo" alt=""><span class="brand-word">QCARD</span><span class="brand-sub">/ ADAPTER</span></a>
- <nav class="qcard-work-switch" aria-label="作業画面"><a class="qcard-work-link" href="/">Qcard</a><span class="qcard-work-current" aria-current="page">Adapter</span></nav>
+ <a class="brand brand-home" href="/" aria-label="Qcardへ戻る"><img id="adapterLogo" class="brand-logo" alt=""><span class="brand-word">QCARD</span></a>
+ <nav class="qcard-work-switch geda-app-switch" aria-label="アプリ"><a class="qcard-work-link" href="/">Qcard</a><span class="qcard-work-current" aria-current="page">Adapter</span></nav>
  <span class="version">GEDA-CARD 1.0</span>
  <div class="topright"><span class="status">● LOCAL PROCESS</span><button class="topbtn" id="langBtn" type="button" aria-label="Switch language">EN</button><button class="topbtn" id="modeBtn" type="button" aria-label="Switch interface mode">GUIDED</button><button class="topbtn" id="themeBtn" type="button">◐ THEME</button><button class="topbtn settings-open" id="adapterSettingsBtn" type="button" aria-expanded="false">⚙</button></div>
  <div class="adapter-settings-pop" id="adapterSettingsPop" hidden><div class="asp-title" id="aspTitle">表示設定</div><div class="asp-row"><span id="aspLangLabel">言語</span><div><button type="button" class="asp-choice" data-asp-lang="ja">日本語</button><button type="button" class="asp-choice" data-asp-lang="en">English</button></div></div><div class="asp-row"><span id="aspThemeLabel">テーマ</span><div><button type="button" class="asp-choice" data-asp-theme="dark">Dark</button><button type="button" class="asp-choice" data-asp-theme="light">Light</button></div></div><div class="asp-row"><span id="aspModeLabel">画面</span><div><button type="button" class="asp-choice" data-asp-mode="guided">GUIDED</button><button type="button" class="asp-choice" data-asp-mode="system">SYSTEM</button></div></div></div>
