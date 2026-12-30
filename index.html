@@ -10610,7 +10610,10 @@ function qcardLogoAttrOk(name, value, el) {
     }
     if (el.localName === 'animate' && name === 'values') {
         var target = el.getAttribute('attributeName');
-        if (target === 'href') return /^(?:data:image\/webp;base64,[A-Za-z0-9+/]+={0,2})(?:;(?:data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}))*$/.test(value);
+        if (target === 'href') {
+            // GENESYSの滑面ロゴ用。各フレームはWebP data URLのみ、全体長は上限内に制限。
+            return value.length <= 280000 && /^(?:data:image\/webp;base64,[A-Za-z0-9+/]+={0,2})(?:;(?:data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}))*$/.test(value);
+        }
         return (target === 'd' || target === 'points') ? /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,;\s]*$/.test(value) : /^[0-9eE+\-.;\s]*$/.test(value);
     }
     if (name === 'd') return /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]*$/.test(value);
@@ -10690,6 +10693,7 @@ async function qcardLogoIngest() {
         var cfg = null; try { var j = JSON.stringify(rec.config || null); if (j && j.length <= 30000) cfg = JSON.parse(j); } catch (_) {}
         await qcardLogoPut('applied', {
             v: 1, planetName: String(rec.planetName || '').slice(0, 200), svgLight: light.svg, svgDark: dark.svg, config: cfg,
+            archivePlanetId: rec.archivePlanetId ? String(rec.archivePlanetId).slice(0, 80) : null,
             appliedAt: String(rec.appliedAt || ''), engine: String(rec.svgEngine || ''), hash: await qcardSha256Hex(light.svg + '\n' + dark.svg),
             logoIdentity: (rec.logoIdentity && typeof rec.logoIdentity === 'object') ? {
                 v: Number(rec.logoIdentity.v || 1), logoId: String(rec.logoIdentity.logoId || '').slice(0, 80),
