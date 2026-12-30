@@ -6513,7 +6513,7 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
             <input type="file" id="importFileObsidian" accept=".zip,.md,.markdown" multiple style="display:none" onchange="importObsidian(event)">
             <hr class="dm-divider">
             <div class="dm-section-label">テキストを貼り付け</div>
-            <textarea id="paste-import-area" placeholder="QCF・JSON・Markdown をここに貼り付け…" style="width:100%;height:56px;resize:vertical;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-size:0.7rem;padding:8px 10px;font-family:'DM Mono',monospace;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+            <textarea id="paste-import-area" placeholder="GEDA-CARD・QCF・JSON・Markdown をここに貼り付け…" style="width:100%;height:56px;resize:vertical;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-size:0.7rem;padding:8px 10px;font-family:'DM Mono',monospace;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
             <button class="dm-action" style="margin-top:6px;" onclick="importFromPaste()">
                 <span class="dm-icon">📥</span>
                 <div><div class="dm-label">読み込む</div></div>
@@ -8975,8 +8975,8 @@ const I18N = {
         dm_label_license:   'ライセンス',
         dm_export:          'エクスポート',
         dm_import:          'インポート',
-        dm_paste_label:     'テキストを貼り付け（QCF / JSON / MD）',
-        dm_paste_ph:        'QCF・JSON・Markdownをここに貼り付け…',
+        dm_paste_label:     'テキストを貼り付け（GEDA-CARD / QCF / JSON / MD）',
+        dm_paste_ph:        'GEDA-CARD・QCF・JSON・Markdownをここに貼り付け…',
         dm_btn_load:        '読み込む',
         dm_warn_replace:    '追加 or 全置換 を選択できます。全置換は現在のデータが消去されます。',
         // OVERLAY MEDIA
@@ -9222,8 +9222,8 @@ const I18N = {
         dm_label_license:   'License',
         dm_export:          'Export',
         dm_import:          'Import',
-        dm_paste_label:     'Paste text (QCF / JSON / MD)',
-        dm_paste_ph:        'Paste QCF, JSON or Markdown here…',
+        dm_paste_label:     'Paste text (GEDA-CARD / QCF / JSON / MD)',
+        dm_paste_ph:        'Paste GEDA-CARD, QCF, JSON or Markdown here…',
         dm_btn_load:        'Load',
         dm_warn_replace:    'Choose Append or Replace All. Replace All will erase current data.',
         // OVERLAY MEDIA
@@ -19212,6 +19212,18 @@ function importFromPaste() {
     var text = ta ? ta.value.trim() : '';
     if (!text) { showToast(t('toast_no_paste')); return; }
 
+    // GEDA-CARD 1.0はファイル読み込みと同じ専用検証・追加経路へ送る。
+    // 汎用のdetectFormat/parseDocumentではGEDA-CARDを扱わないため、先に分岐する。
+    try {
+        var pastedJson = JSON.parse(text);
+        if (pastedJson && pastedJson.format === 'GEDA-CARD') {
+            importJSONFromText(null, text);
+            return;
+        }
+    } catch (pasteJsonError) {
+        // JSONでない場合は従来どおりMarkdown等の汎用貼り付け処理へ進む。
+    }
+
     // QMS Phase 0: detectFormat → parseDocument の一本化された入口
     var format = detectFormat(text);
     var result = parseDocument(text, format);
@@ -27263,6 +27275,37 @@ async function qcardPurgeAllTrash(){
   addButtons();
   window.addEventListener('load',function(){addButtons();try{decoratePC();if(document.body.classList.contains('mob-scenario-sheet-open'))window.mobRenderScenarioSheetList()}catch(e){}});
 })();
+// QCARD ADAPTER one-click handoff: same-origin, one-time payload.
+(function qcardReceiveGedaTransfer(){
+    var transferKey = 'qcard_geda_card_transfer_v1';
+    function receive(){
+        try {
+            var params = new URLSearchParams(window.location.search || '');
+            if (params.get('geda-transfer') !== '1') return;
+            var raw = localStorage.getItem(transferKey);
+            if (!raw) return;
+            // 先に消費して、再読み込みによる二重取り込みを防止する。
+            localStorage.removeItem(transferKey);
+            var packet = JSON.parse(raw);
+            if (!packet || packet.format !== 'GEDA-CARD-TRANSFER' || packet.version !== '1.0' || typeof packet.payload !== 'string') {
+                showToast('Adapterからの受け渡しデータを確認できません。');
+                return;
+            }
+            importJSONFromText(null, packet.payload);
+            // URLに転送フラグを残さない。
+            params.delete('geda-transfer');
+            var cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+        } catch (err) {
+            console.error('[GEDA transfer] receive failed:', err);
+            try { localStorage.removeItem(transferKey); } catch (_) {}
+            showToast('Adapterからの受け渡しに失敗しました。JSON貼り付けでお試しください。');
+        }
+    }
+    if (document.readyState === 'complete') setTimeout(receive, 0);
+    else window.addEventListener('load', receive, {once:true});
+})();
+
 </script>
 </body>
 </html>
