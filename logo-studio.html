@@ -2732,7 +2732,7 @@
       const palettes=buildThemePalettes(getActiveTheme(),state.brightness);
       const pal=lightMode?palettes.light:palettes.dark;
       const colors=[pal.outerRgb,pal.midRgb,pal.innerRgb];
-      const cx=size/2, cy=size/2, radius=size*.405;
+      const cx=size/2, cy=size/2, radius=size*.455;
       const image=ctx.createImageData(size,size), data=image.data;
       const activity=Math.max(.12,Math.min(1.8,(state.coreTempK/8500)*(.35+state.surfaceTempK/1800)));
       const density=state.atmosphereDensity;
@@ -2801,17 +2801,28 @@
       const size = state.canvasSize;
       const palettes = buildThemePalettes(getActiveTheme(), state.brightness);
       const uid = `gfp-${Math.random().toString(36).slice(2, 7)}`;
-      const cx = size / 2, cy = size / 2, radius = size * 0.405;
+      const cx = size / 2, cy = size / 2, radius = size * 0.455;
       const { cssBlock, defsBlock } = buildUnifiedSvgStyleAndDefs(uid, size, palettes, []);
       const safeTitle = escapeXml(state.planetName.trim() || 'GENESYS Planet');
       const configAttr = escapeXml(serializePlanetConfig());
-      const raster = renderAtmosphereSphereCanvas(size, state.phase, isEffectiveLightMode());
-      const imageData = raster.toDataURL('image/webp', 0.86);
+      // Smooth mode is rasterized per frame, then embedded as a compact SVG image sequence.
+      // This preserves the existing physically shaded sphere while making its surface complete a 360° spin.
+      const frameCount = 24;
+      const frameSize = 192;
+      const frameUrls = [];
+      const lightMode = isEffectiveLightMode();
+      for (let i = 0; i < frameCount; i++) {
+        const frame = renderAtmosphereSphereCanvas(frameSize, i / frameCount, lightMode);
+        frameUrls.push(frame.toDataURL('image/webp', 0.50));
+      }
+      const duration = Math.max(1, Number(state.loopDuration) || 24).toFixed(1);
+      const imageAttrs = `x="0" y="0" width="${size}" height="${size}" preserveAspectRatio="none"`;
+      const animation = `<animate attributeName="href" values="${frameUrls.join(';')}" dur="${duration}s" calcMode="discrete" repeatCount="indefinite"/>`;
       const svgParts = [
         `<svg id="${uid}" class="geodesic-fig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${safeTitle}" data-planet-name="${safeTitle}" data-gfp-config="${configAttr}">`,
         `  <title>${safeTitle}</title>`, `  <metadata>${configAttr}</metadata>`,
         `  <style>\n${cssBlock}\n  </style>`, defsBlock, buildSvgBackgroundRect(size),
-        `  <image x="${(cx-radius).toFixed(2)}" y="${(cy-radius).toFixed(2)}" width="${(radius*2).toFixed(2)}" height="${(radius*2).toFixed(2)}" href="${imageData}" preserveAspectRatio="none"/>`
+        `  <image ${imageAttrs} href="${frameUrls[0]}">${animation}</image>`
       ];
       svgParts.push('</svg>');
       return svgParts.join('\n');
@@ -2998,8 +3009,8 @@
 
       if (state.surfaceMode === 'smooth') {
         const atmosphereCanvas = renderAtmosphereSphereCanvas(256, phase, isLightMode);
-        const radius = size * 0.405;
-        ctx.drawImage(atmosphereCanvas, cx-radius, cy-radius, radius*2, radius*2);
+        const radius = size * 0.455;
+        ctx.drawImage(atmosphereCanvas, 0, 0, size, size);
         ctx.restore();
         return;
       }
