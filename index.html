@@ -6024,6 +6024,13 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
                         <span id="mob-meta-hidden-label">このカードを非表示にする</span>
                     </label>
                 </div>
+                <div class="meta-row" id="mob-meta-row-shareable">
+                    <span class="meta-icon">↗</span>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                        <input type="checkbox" id="mob-meta-shareable-toggle" onchange="mobMetaToggleShareable(this.checked)">
+                        <span style="font-size:0.72rem;color:var(--text-dim);" id="mob-meta-shareable-label">共有対象にする</span>
+                    </label>
+                </div>
             </div>
 
             <!-- システム情報：普段は畳んでおく（低頻度・アーカイブ的な情報） -->
@@ -6372,6 +6379,14 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
                            style="accent-color:var(--accent);"
                            onchange="metaToggleHidden(this.checked)">
                     <span style="font-size:0.72rem;color:var(--text-dim);" id="meta-hidden-label">このカードを非表示にする</span>
+                </label>
+            </div>
+            <div class="meta-row" id="meta-row-shareable">
+                <span class="meta-icon">↗</span>
+                <span class="meta-label">共有</span>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" id="meta-shareable-toggle" style="accent-color:var(--accent);" onchange="metaToggleShareable(this.checked)">
+                    <span style="font-size:0.72rem;color:var(--text-dim);" id="meta-shareable-label">共有対象にする</span>
                 </label>
             </div>
         </div>
@@ -11418,19 +11433,43 @@ window.qcardOnShareScopeChange = function(value) {
     if (desc) desc.textContent = qcardShareScopeDescText(value);
 };
 
-function qcardSetCurrentCardShareable(checked) {
-    var uri = window._qcardCardShareUri || null;
-    var scenarioId = window._qcardCardShareScenarioId || null;
+function qcardSetCardShareableForItem(item, checked) {
+    var uri = item && item.dataset ? item.dataset.uri : null;
+    var scenarioId = activeScenarioId;
     var scenario = Array.isArray(scenarios) ? scenarios.find(function(x) { return x && x.id === scenarioId; }) : null;
     var card = scenario && Array.isArray(scenario.data) ? scenario.data.find(function(c) { return c && c.uri === uri; }) : null;
     if (!card) { showToast('カードを取得できませんでした'); return; }
     if (checked) delete card.shareExcluded;
     else card.shareExcluded = true;
     if (typeof saveScenarios === 'function') saveScenarios();
-    var status = document.getElementById('qcard-cs-status');
-    if (status) status.textContent = checked ? 'このカードは共有対象です。' : 'このカードは共有対象外です。シナリオ共有にも含まれません。';
+    // PC・モバイルのCard Info表示を同じ保存状態へ同期する。
+    ['meta-shareable-toggle', 'mob-meta-shareable-toggle'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.checked = checked;
+    });
+    ['meta-shareable-label', 'mob-meta-shareable-label'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = checked ? '共有対象にする' : '共有対象外';
+    });
+    var status = document.getElementById('qcard-cs-share-status');
+    if (status) status.textContent = checked ? 'このカードは共有対象です。' : 'このカードは共有対象外です。CARD INFOから変更できます。';
+    var desc = document.getElementById('qcard-cs-desc');
+    if (desc) desc.textContent = qcardShareScopeDescText(qcardGetShareScope());
     window._qcardLastCardShareUrl = null;
 }
+function qcardSetCurrentCardShareable(checked) {
+    var item = qcardResolveShareCardItem();
+    qcardSetCardShareableForItem(item, checked);
+}
+function metaToggleShareable(checked) {
+    qcardSetCardShareableForItem(editCardItem, !!checked);
+}
+function mobMetaToggleShareable(checked) {
+    editCardItem = window._mobCurrentEl;
+    qcardSetCardShareableForItem(editCardItem, !!checked);
+}
+window.metaToggleShareable = metaToggleShareable;
+window.mobMetaToggleShareable = mobMetaToggleShareable;
 
 function qcardResolveShareCardItem() {
     // 共有対象はポップアップ表示時に固定した URI + シナリオID を正本にする。
@@ -11479,10 +11518,9 @@ function openCardShareMenu() {
             '<label><input type="radio" name="qcard-share-scope" value="card" ' + (scope === 'card' ? 'checked' : '') + ' onchange="qcardOnShareScopeChange(this.value)"> このカードだけ</label>' +
             '<label><input type="radio" name="qcard-share-scope" value="scenario" ' + (scope === 'scenario' ? 'checked' : '') + ' onchange="qcardOnShareScopeChange(this.value)"> シナリオ全体（全' + qcardActiveCardCount() + '枚）</label>' +
         '</div>' +
-        '<label class="qcard-cs-private-toggle" style="display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px;border:1px solid var(--border);border-radius:7px;font-size:.76rem;cursor:pointer;">' +
-            '<input id="qcard-cs-shareable" type="checkbox" ' + (!card.shareExcluded ? 'checked' : '') + ' onchange="qcardSetCurrentCardShareable(this.checked)">' +
-            '<span><strong>共有対象にする</strong><small style="display:block;color:var(--text-muted);font-size:.66rem;margin-top:3px;">OFFにすると、シナリオ共有にも含まれません。</small></span>' +
-        '</label>' +
+        '<div id="qcard-cs-share-status" style="font-size:.72rem;color:var(--text-muted);margin-top:14px;padding:9px 10px;border:1px solid var(--border);border-radius:7px;">' +
+            (card.shareExcluded === true ? 'このカードは共有対象外です。CARD INFOから変更できます。' : 'このカードは共有対象です。') +
+        '</div>' +
         '<div id="qcard-cs-desc" style="font-size:.72rem;color:var(--text-muted);margin-top:10px;">' + qcardShareScopeDescText(scope) + '</div>' +
         '<div class="qcard-cs-actions">' +
         '<button class="qcard-cs-btn" type="button" onclick="createCardShareUrl()">↗ 共有URLを作成</button>' +
@@ -15776,6 +15814,22 @@ function overlayMetaSync(cardItem) {
     var isHidden     = meta ? !!meta.hidden : false;
     if (hiddenToggle) hiddenToggle.checked = isHidden;
     if (hiddenLabel)  hiddenLabel.textContent = isHidden ? '非表示中' : 'このカードを非表示にする';
+    var shareableToggle = document.getElementById('mob-meta-shareable-toggle');
+    var shareableLabel = document.getElementById('mob-meta-shareable-label');
+    var shareScenario = Array.isArray(scenarios) ? scenarios.find(function(x){ return x && x.id === activeScenarioId; }) : null;
+    var shareCard = shareScenario && Array.isArray(shareScenario.data) ? shareScenario.data.find(function(x){ return x && x.uri === cardItem.dataset.uri; }) : null;
+    var isShareable = !(shareCard && shareCard.shareExcluded === true);
+    if (shareableToggle) shareableToggle.checked = isShareable;
+    if (shareableLabel) shareableLabel.textContent = isShareable ? '共有対象にする' : '共有対象外';
+    var shareableToggle = document.getElementById('meta-shareable-toggle');
+    var shareableLabel = document.getElementById('meta-shareable-label');
+    var isShareable = !(cardItem && cardItem.dataset && (function(){
+        var sc = Array.isArray(scenarios) ? scenarios.find(function(x){ return x && x.id === activeScenarioId; }) : null;
+        var c = sc && Array.isArray(sc.data) ? sc.data.find(function(x){ return x && x.uri === cardItem.dataset.uri; }) : null;
+        return c && c.shareExcluded === true;
+    })());
+    if (shareableToggle) shareableToggle.checked = isShareable;
+    if (shareableLabel) shareableLabel.textContent = isShareable ? '共有対象にする' : '共有対象外';
 
     // ── システム日時 ──
     var createdEl = document.getElementById('meta-created-val');
