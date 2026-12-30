@@ -42,12 +42,31 @@ textarea{width:100%;min-height:300px;resize:vertical;background:var(--surface2);
 .srcs .sbad{margin-left:5px;color:#e0a23a;font-size:8px}.srcnone{margin-top:8px;font-size:9px;color:var(--dim)}
 .errors.warn{border-color:#8a6a2a;color:#e0b45a}.errors.warn li::marker{color:#e0b45a}
 </style>
+
+<style id="qcard-workspace-unified-ui-v1">
+.top{gap:10px;padding:0 22px;background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand-home{color:var(--text);text-decoration:none;gap:8px;letter-spacing:.06em;flex:none}.brand-logo{display:none;width:25px;height:25px;object-fit:contain;flex:none}.brand-home.has-logo .brand-logo{display:block}.brand-home.has-logo .dot{display:none}.brand-word{font:700 12px var(--display);letter-spacing:.06em}.brand-sub{font:10px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.qcard-work-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);flex:none}.qcard-work-switch a,.qcard-work-switch span{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:0 10px;border-radius:5px;font:600 10px var(--body);text-decoration:none;white-space:nowrap}.qcard-work-current{background:var(--surface3);color:var(--text)}.qcard-work-link{color:var(--muted);transition:background .15s,color .15s}.qcard-work-link:hover{background:var(--surface3);color:var(--text)}
+.adapter-settings-pop{position:absolute;right:18px;top:calc(100% + 7px);width:min(330px,calc(100vw - 24px));padding:13px;background:var(--surface);border:1px solid var(--border2);box-shadow:0 12px 35px #0004;border-radius:7px;z-index:20}.adapter-settings-pop[hidden]{display:none}.asp-title{font:11px var(--mono);letter-spacing:.1em;color:var(--muted);padding-bottom:9px;border-bottom:1px solid var(--border);margin-bottom:7px}.asp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:11px;color:var(--text)}.asp-choice{margin-left:4px;padding:5px 8px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--muted);font:10px var(--mono)}.asp-choice.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+@media(max-width:780px){.top{padding:0 12px;gap:7px}.brand-home{gap:5px}.brand-word{font-size:11px}.brand-sub{font-size:9px}.qcard-work-switch a,.qcard-work-switch span{padding:0 7px;min-height:23px;font-size:9px}.version{display:none}.topright{gap:5px}.status{display:none}}
+@media(max-width:480px){.top{height:48px}.brand-sub{display:none}.brand-logo{width:22px;height:22px}.topbtn{padding:5px 7px}.qcard-work-switch{padding:2px}.qcard-work-switch a,.qcard-work-switch span{padding:0 6px}.topright #modeBtn{display:none}}
+</style>
+<style id="qcard-workspace-transition-v1">
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:workspace-out .14s ease-out both}
+::view-transition-new(root){animation:workspace-in .18s ease-out both}
+@keyframes workspace-out{to{opacity:.82;filter:blur(1px)}}
+@keyframes workspace-in{from{opacity:.82;filter:blur(1px)}to{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
 </head>
 <body>
 <header class="top">
- <div class="brand"><span class="dot"></span><span>G.E.D.A.</span><span style="color:var(--dim)">/</span><span>QCARD ADAPTER</span></div>
+ <a class="brand brand-home" href="/" aria-label="Qcardへ戻る"><img id="adapterLogo" class="brand-logo" alt=""><span class="brand-word">QCARD</span><span class="brand-sub">/ ADAPTER</span></a>
+ <nav class="qcard-work-switch" aria-label="作業画面"><a class="qcard-work-link" href="/">Qcard</a><span class="qcard-work-current" aria-current="page">Adapter</span></nav>
  <span class="version">GEDA-CARD 1.0</span>
- <div class="topright"><span class="status">● LOCAL PROCESS</span><button class="topbtn" id="langBtn" type="button" aria-label="Switch language">EN</button><button class="topbtn" id="modeBtn" type="button" aria-label="Switch interface mode">GUIDED</button><button class="topbtn" id="themeBtn" type="button">◐ THEME</button></div>
+ <div class="topright"><span class="status">● LOCAL PROCESS</span><button class="topbtn" id="langBtn" type="button" aria-label="Switch language">EN</button><button class="topbtn" id="modeBtn" type="button" aria-label="Switch interface mode">GUIDED</button><button class="topbtn" id="themeBtn" type="button">◐ THEME</button><button class="topbtn settings-open" id="adapterSettingsBtn" type="button" aria-expanded="false">⚙</button></div>
+ <div class="adapter-settings-pop" id="adapterSettingsPop" hidden><div class="asp-title" id="aspTitle">表示設定</div><div class="asp-row"><span id="aspLangLabel">言語</span><div><button type="button" class="asp-choice" data-asp-lang="ja">日本語</button><button type="button" class="asp-choice" data-asp-lang="en">English</button></div></div><div class="asp-row"><span id="aspThemeLabel">テーマ</span><div><button type="button" class="asp-choice" data-asp-theme="dark">Dark</button><button type="button" class="asp-choice" data-asp-theme="light">Light</button></div></div><div class="asp-row"><span id="aspModeLabel">画面</span><div><button type="button" class="asp-choice" data-asp-mode="guided">GUIDED</button><button type="button" class="asp-choice" data-asp-mode="system">SYSTEM</button></div></div></div>
 </header>
 <main class="wrap">
  <div class="eyebrow">INFORMATION INTERCHANGE / 01</div>
@@ -172,7 +191,7 @@ const sampleJson={format:"GEDA-CARD",version:"1.0",title:"知識の整理と再�
 {key:"knowledge-003",title:"Qcardでの保存",content:"受け取ったカードはQcard側で検証され、シナリオ内のカードとして保存される。アダプタはQcardの保存データを直接変更しない。",tags:[],origin:"unknown",sourceRefs:[]}
 ]};
 let current=null, currentMode="text", lang="ja", interfaceMode="guided", lastCopiedPrompt="";
-try{const savedLang=localStorage.getItem("geda-adapter-language-v1");if(savedLang==="en"||savedLang==="ja")lang=savedLang;const savedMode=localStorage.getItem("geda-adapter-interface-v1");if(savedMode==="system"||savedMode==="guided")interfaceMode=savedMode}catch(e){}
+try{const sharedLang=localStorage.getItem("kp_lang");const legacyLang=localStorage.getItem("geda-adapter-language-v1");if(sharedLang==="en"||sharedLang==="ja")lang=sharedLang;else if(legacyLang==="en"||legacyLang==="ja")lang=legacyLang;const savedMode=localStorage.getItem("geda-adapter-interface-v1");if(savedMode==="system"||savedMode==="guided")interfaceMode=savedMode}catch(e){}
 let lastPlainTextBase=null, lastPlainTextTitle="", lastPlainTextDescription="", lastPlainTextRaw="", lastPlainTextExtras=[], lastPlainTextWarnings=[], lastPlainTextImportedAt="";
 const PROMPT_PLACEMENT_KEY="geda-adapter-prompt-placement-v1";
 const PROMPT_CONTENT_KEY="geda-adapter-last-copied-prompt-v1";
@@ -482,8 +501,8 @@ $("#sendBtn").onclick=async()=>{
  try{await navigator.clipboard.writeText(payload);toast(lang==="ja"?"GEDA-CARD JSONをコピーしました。Qcardの読み込み欄に貼り付けてください。":"GEDA-CARD JSON copied. Paste it into Qcard's import field.")}
  catch(e){toast(lang==="ja"?"受け渡しできませんでした。":"Transfer failed.")}
 };
-$("#themeBtn").onclick=()=>{document.documentElement.classList.toggle("light");localStorage.setItem("geda-adapter-theme",document.documentElement.classList.contains("light")?"light":"dark")};
-if(localStorage.getItem("geda-adapter-theme")==="light")document.documentElement.classList.add("light");
+$("#themeBtn").onclick=()=>{document.documentElement.classList.toggle("light");try{localStorage.setItem("kp_theme",document.documentElement.classList.contains("light")?"light":"dark")}catch(e){}};
+if((localStorage.getItem("kp_theme")||localStorage.getItem("geda-adapter-theme"))==="light")document.documentElement.classList.add("light");
 const labels={
  ja:{hero:"QCARD ADAPTER",lead:"AIの回答を受け取り、見出しに沿ってカード形式へ整えます。本文の意味判断・書き換えは行いません。",promptTitle:"AIへの依頼文",promptHint:"依頼文をコピーし、普段使用しているAIに貼り付けてください。回答を受け取ったら、下の入力欄に貼り付けます。",inputHint:"AIの回答を貼り付けてください。カードの区切りは「## 見出し」で示します。",parse:"カードに整える",sample:"サンプルを表示",clear:"クリア",waiting:"入力待ち — AIの回答を貼り付けてください。",transfer:"Qcardへの受け渡し",send:"Qcardへ送る",transferText:"Qcardを別タブで開き、確認済みカードを新しいシナリオとして受け渡します。Qcard側で内容を確認して保存します。",advanced:"GEDA-CARD JSONを直接読み込む",jsonHint:"GEDA-CARD 1.0形式のデータを直接検証できます."},
  en:{hero:"QCARD ADAPTER",lead:"Receive an AI response and structure it into cards using explicit headings. The adapter does not interpret meaning or rewrite the content.",promptTitle:"Prompt for AI",promptHint:"Copy the prompt and paste it into the AI service you use. Then paste its response into the input field below.",inputHint:"Paste the AI response. Card boundaries are identified by headings beginning with “## ”.",parse:"Create cards",sample:"Load sample",clear:"Clear",waiting:"Waiting for input — paste the AI response.",transfer:"Transfer to Qcard",send:"Send to Qcard",transferText:"Open Qcard in a new tab and transfer the reviewed cards as a new scenario. Review and save them in Qcard.",advanced:"Import GEDA-CARD JSON",jsonHint:"Validate existing GEDA-CARD 1.0 data directly here."}
@@ -496,7 +515,7 @@ function applyLanguage(){
  };
  Object.entries(text).forEach(([id,v])=>setText(id,v));
  setText("parseBtn",t.parse);setText("sampleBtn",t.sample);setText("clearBtn",t.clear);setText("sendBtn",t.send);
- setText("langBtn",ja?"EN":"日本語");setText("modeBtn",interfaceMode==="guided"?"GUIDED":"SYSTEM");
+ setText("langBtn",ja?"EN":"日本語");setText("modeBtn",interfaceMode==="guided"?"GUIDED":"SYSTEM");setText("aspTitle",ja?"表示設定":"DISPLAY SETTINGS");setText("aspLangLabel",ja?"言語":"Language");setText("aspThemeLabel",ja?"テーマ":"Theme");setText("aspModeLabel",ja?"画面":"Interface");
  const status=$(".status");if(status)status.textContent=ja?"● ローカル処理":"● LOCAL PROCESS";
  const placement=ja?["出力しない","先頭に配置","最後尾に配置"]:["Do not output","Place first","Place last"];
  [...$("#adapterPromptPlacement").options].forEach((o,i)=>o.textContent=placement[i]);
@@ -509,7 +528,7 @@ function applyLanguage(){
  setText("generationHint",ja?"提供元・モデル名は現在手動入力です。記録日時はアダプタでカード化した時刻です。":"Provider and model are currently entered manually. The timestamp records when the adapter creates the cards.");
  $("#source").setAttribute("aria-label",ja?"AIの回答":"AI response");$("#jsonSource").setAttribute("aria-label","GEDA-CARD JSON");
  document.querySelectorAll("[data-ja]").forEach(el=>el.textContent=el.dataset[lang]);
- try{localStorage.setItem("geda-adapter-language-v1",lang)}catch(e){}
+ try{localStorage.setItem("kp_lang",lang);localStorage.setItem("geda-adapter-language-v1",lang)}catch(e){}
  document.body.classList.toggle("system",interfaceMode==="system");
  if(currentMode==="text"&&lastPlainTextBase)renderPlainTextCards();
 }
@@ -517,6 +536,23 @@ $("#langBtn").onclick=()=>{lang=lang==="ja"?"en":"ja";applyLanguage();refreshPro
 $("#modeBtn").onclick=()=>{interfaceMode=interfaceMode==="guided"?"system":"guided";try{localStorage.setItem("geda-adapter-interface-v1",interfaceMode)}catch(e){}applyLanguage()};
 applyLanguage();
 $("#sampleBtn").click();
+
+// ── Shared Qcard workspace preferences and logo ──
+(function(){
+ const root=document.documentElement, logo=document.getElementById("adapterLogo"), brand=document.querySelector(".brand-home");
+ function applySharedTheme(value){root.classList.toggle("light",value==="light");document.querySelectorAll("[data-asp-theme]").forEach(b=>b.classList.toggle("active",b.dataset.aspTheme===(value||"dark")));}
+ function applySharedLang(value){if(value!=="ja"&&value!=="en")return;if(lang!==value){lang=value;applyLanguage();refreshPrompt();}document.querySelectorAll("[data-asp-lang]").forEach(b=>b.classList.toggle("active",b.dataset.aspLang===value));}
+ function syncSettings(){try{applySharedTheme(localStorage.getItem("kp_theme")==="light"?"light":"dark");applySharedLang(localStorage.getItem("kp_lang")==="en"?"en":"ja");}catch(_){}}
+ async function loadQcardLogo(){if(!logo)return;try{const req=indexedDB.open("qcard_logo_db",1);const db=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onupgradeneeded=()=>{try{req.result.createObjectStore("logo")}catch(_){}}});const rec=await new Promise((resolve,reject)=>{const tx=db.transaction("logo","readonly"),r=tx.objectStore("logo").get("applied");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);tx.oncomplete=()=>db.close();});if(!rec||localStorage.getItem("qcard_logo_visible")==="0")return;const svg=(document.documentElement.classList.contains("light")?rec.svgLight:rec.svgDark)||rec.svgLight||rec.svg;if(typeof svg!=="string"||!svg.trim().startsWith("<svg"))return;const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));const old=logo.dataset.objectUrl;if(old)URL.revokeObjectURL(old);logo.dataset.objectUrl=url;logo.onload=()=>brand&&brand.classList.add("has-logo");logo.onerror=()=>brand&&brand.classList.remove("has-logo");logo.src=url;logo.alt=rec.planetName||"";}catch(_){/* ロゴを読み込めない場合は標準マークを表示 */}}
+ document.querySelectorAll("[data-asp-lang]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.aspLang;try{localStorage.setItem("kp_lang",v);localStorage.setItem("geda-adapter-language-v1",v)}catch(_){}applySharedLang(v);}));
+ document.querySelectorAll("[data-asp-theme]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.aspTheme;try{localStorage.setItem("kp_theme",v)}catch(_){}applySharedTheme(v);loadQcardLogo();}));
+ document.querySelectorAll("[data-asp-mode]").forEach(b=>b.addEventListener("click",()=>{interfaceMode=b.dataset.aspMode;try{localStorage.setItem("geda-adapter-interface-v1",interfaceMode)}catch(_){}applyLanguage();document.querySelectorAll("[data-asp-mode]").forEach(x=>x.classList.toggle("active",x.dataset.aspMode===interfaceMode));}));
+ const pop=document.getElementById("adapterSettingsPop"),open=document.getElementById("adapterSettingsBtn");if(open&&pop){open.addEventListener("click",e=>{e.stopPropagation();const show=pop.hidden;pop.hidden=!show;open.setAttribute("aria-expanded",String(show));});document.addEventListener("click",e=>{if(!pop.contains(e.target)&&e.target!==open){pop.hidden=true;open.setAttribute("aria-expanded","false");}});}
+ window.addEventListener("storage",e=>{if(e.key==="kp_theme"){applySharedTheme(e.newValue||"dark");loadQcardLogo();}if(e.key==="kp_lang")applySharedLang(e.newValue||"ja");if(e.key==="qcard_logo_visible")loadQcardLogo();});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncSettings();loadQcardLogo();}});
+ try{const ch=new BroadcastChannel("qcard_logo_sync");ch.onmessage=e=>{if(e&&e.data&&e.data.type==="QCARD_LOGO_INBOX")setTimeout(loadQcardLogo,250);};}catch(_){}
+ syncSettings();loadQcardLogo();document.querySelectorAll("[data-asp-mode]").forEach(x=>x.classList.toggle("active",x.dataset.aspMode===interfaceMode));try{new MutationObserver(()=>loadQcardLogo()).observe(root,{attributes:true,attributeFilter:["class"]});}catch(_){}
+})();
 </script>
 </body>
 </html>
