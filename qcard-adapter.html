@@ -114,8 +114,8 @@ textarea{width:100%;min-height:300px;resize:vertical;background:var(--surface2);
   </section>
  </div>
  <section class="transfer">
-  <div class="transferrow"><strong id="transferTitle">Qcardへの受け渡し</strong><button class="btn primary" id="sendBtn" disabled>GEDA-CARDをコピー</button></div>
-  <p id="transferText">このモックアップでは、確認済みカードをGEDA-CARD 1.0形式に変換してコピーできます。Qcard本体への直接接続・保存はまだ行いません。</p>
+  <div class="transferrow"><strong id="transferTitle">Qcardへの受け渡し</strong><button class="btn primary" id="sendBtn" disabled>Qcardへ送る</button></div>
+  <p id="transferText">Qcardを別タブで開き、確認済みカードを新しいシナリオとして受け渡します。Qcard側で内容を確認して保存します。</p>
  </section>
  <details class="advanced">
   <summary id="advancedTitle">上級者向け：GEDA-CARD JSONを直接読み込む</summary>
@@ -460,12 +460,33 @@ const sampleJsonEn={format:"GEDA-CARD",version:"1.0",title:"Organizing and reusi
 ]};
 $("#jsonValidate").onclick=validateJson;
 $("#jsonSample").onclick=()=>{$("#jsonSource").value=JSON.stringify(lang==="ja"?sampleJson:sampleJsonEn,null,2);validateJson()};
-$("#sendBtn").onclick=async()=>{if(!current)return;if(!String(current.title||"").trim()){toast(lang==="ja"?"シナリオ名を入力してください。":"Enter a scenario title.");$("#scenarioTitleInput").focus();return;}try{await navigator.clipboard.writeText(JSON.stringify(current,null,2));toast(lang==="ja"?"GEDA-CARDをコピーしました。Qcard連携は未接続です。":"GEDA-CARD copied. Qcard is not connected yet.")}catch(e){toast(lang==="ja"?"コピーできませんでした。":"Could not copy.")}};
+$("#sendBtn").onclick=async()=>{
+ if(!current)return;
+ if(!String(current.title||"").trim()){toast(lang==="ja"?"シナリオ名を入力してください。":"Enter a scenario title.");$("#scenarioTitleInput").focus();return;}
+ const payload=JSON.stringify(current,null,2);
+ const transferKey="qcard_geda_card_transfer_v1";
+ // 公開済みの同一オリジン環境でのみ直接受け渡しを行う。
+ if(location.protocol==="https:"&&location.hostname==="qcard.geda-sys.com"){
+  try{
+   if(new Blob([payload]).size>2*1024*1024)throw new Error("payload-too-large");
+   localStorage.setItem(transferKey,JSON.stringify({format:"GEDA-CARD-TRANSFER",version:"1.0",createdAt:new Date().toISOString(),payload}));
+   const target=new URL("/",location.href);target.searchParams.set("geda-transfer","1");
+   const opened=window.open(target.href,"_blank");
+   if(opened){toast(lang==="ja"?"Qcardを開いています。内容を確認して追加してください。":"Opening Qcard. Review and add the scenario there.");return;}
+   localStorage.removeItem(transferKey);
+  }catch(e){
+   try{localStorage.removeItem(transferKey)}catch(_){}
+   if(e&&e.message==="payload-too-large"){toast(lang==="ja"?"データが大きいため、JSONコピーで受け渡してください。":"Payload is too large for direct transfer. Use JSON copy instead.");}
+  }
+ }
+ try{await navigator.clipboard.writeText(payload);toast(lang==="ja"?"GEDA-CARD JSONをコピーしました。Qcardの読み込み欄に貼り付けてください。":"GEDA-CARD JSON copied. Paste it into Qcard's import field.")}
+ catch(e){toast(lang==="ja"?"受け渡しできませんでした。":"Transfer failed.")}
+};
 $("#themeBtn").onclick=()=>{document.documentElement.classList.toggle("light");localStorage.setItem("geda-adapter-theme",document.documentElement.classList.contains("light")?"light":"dark")};
 if(localStorage.getItem("geda-adapter-theme")==="light")document.documentElement.classList.add("light");
 const labels={
- ja:{hero:"QCARD ADAPTER",lead:"AIの回答を受け取り、見出しに沿ってカード形式へ整えます。本文の意味判断・書き換えは行いません。",promptTitle:"AIへの依頼文",promptHint:"依頼文をコピーし、普段使用しているAIに貼り付けてください。回答を受け取ったら、下の入力欄に貼り付けます。",inputHint:"AIの回答を貼り付けてください。カードの区切りは「## 見出し」で示します。",parse:"カードに整える",sample:"サンプルを表示",clear:"クリア",waiting:"入力待ち — AIの回答を貼り付けてください。",transfer:"Qcardへの受け渡し",send:"GEDA-CARDをコピー",transferText:"確認したカードをGEDA-CARD 1.0形式に変換してコピーします。Qcardへの直接接続・保存は行いません。",advanced:"GEDA-CARD JSONを直接読み込む",jsonHint:"GEDA-CARD 1.0形式のデータを直接検証できます."},
- en:{hero:"QCARD ADAPTER",lead:"Receive an AI response and structure it into cards using explicit headings. The adapter does not interpret meaning or rewrite the content.",promptTitle:"Prompt for AI",promptHint:"Copy the prompt and paste it into the AI service you use. Then paste its response into the input field below.",inputHint:"Paste the AI response. Card boundaries are identified by headings beginning with “## ”.",parse:"Create cards",sample:"Load sample",clear:"Clear",waiting:"Waiting for input — paste the AI response.",transfer:"Transfer to Qcard",send:"Copy GEDA-CARD",transferText:"Convert the reviewed cards to GEDA-CARD 1.0 and copy the result. Direct connection and saving to Qcard are not available.",advanced:"Import GEDA-CARD JSON",jsonHint:"Validate existing GEDA-CARD 1.0 data directly here."}
+ ja:{hero:"QCARD ADAPTER",lead:"AIの回答を受け取り、見出しに沿ってカード形式へ整えます。本文の意味判断・書き換えは行いません。",promptTitle:"AIへの依頼文",promptHint:"依頼文をコピーし、普段使用しているAIに貼り付けてください。回答を受け取ったら、下の入力欄に貼り付けます。",inputHint:"AIの回答を貼り付けてください。カードの区切りは「## 見出し」で示します。",parse:"カードに整える",sample:"サンプルを表示",clear:"クリア",waiting:"入力待ち — AIの回答を貼り付けてください。",transfer:"Qcardへの受け渡し",send:"Qcardへ送る",transferText:"Qcardを別タブで開き、確認済みカードを新しいシナリオとして受け渡します。Qcard側で内容を確認して保存します。",advanced:"GEDA-CARD JSONを直接読み込む",jsonHint:"GEDA-CARD 1.0形式のデータを直接検証できます."},
+ en:{hero:"QCARD ADAPTER",lead:"Receive an AI response and structure it into cards using explicit headings. The adapter does not interpret meaning or rewrite the content.",promptTitle:"Prompt for AI",promptHint:"Copy the prompt and paste it into the AI service you use. Then paste its response into the input field below.",inputHint:"Paste the AI response. Card boundaries are identified by headings beginning with “## ”.",parse:"Create cards",sample:"Load sample",clear:"Clear",waiting:"Waiting for input — paste the AI response.",transfer:"Transfer to Qcard",send:"Send to Qcard",transferText:"Open Qcard in a new tab and transfer the reviewed cards as a new scenario. Review and save them in Qcard.",advanced:"Import GEDA-CARD JSON",jsonHint:"Validate existing GEDA-CARD 1.0 data directly here."}
 };
 function setText(id,value){const el=$("#"+id);if(el)el.textContent=value}
 function applyLanguage(){
