@@ -11032,6 +11032,10 @@ async function shareCardCore(card, cardItem, opts) {
         showToast('URIがありません。カードを保存し直してください。');
         return null;
     }
+    if (card.shareExcluded === true) {
+        showToast('このカードは共有対象外です。共有対象をONにしてください。');
+        return null;
+    }
     //  共有のたびに新しい共有IDを発行する（再共有で上書きされず、履歴ごとに個別削除・集計できる）。
     //       Storageのファイル名は、この共有IDで始める（サーバー側が「自分の共有のファイルか」を検証するため）。
     var shareUri = 'fig://' + window.generateULID();
@@ -11400,7 +11404,7 @@ function qcardCountPopulatedCards(data) {
 function qcardActiveCardCount() {
     var active = getActive();
     if (!active || !Array.isArray(active.data)) return 0;
-    return qcardCountPopulatedCards(active.data);
+    return qcardCountPopulatedCards(active.data.filter(function(c) { return c && c.shareExcluded !== true; }));
 }
 function qcardShareScopeDescText(scope) {
     return scope === 'scenario'
@@ -11413,6 +11417,20 @@ window.qcardOnShareScopeChange = function(value) {
     var desc = document.getElementById('qcard-cs-desc');
     if (desc) desc.textContent = qcardShareScopeDescText(value);
 };
+
+function qcardSetCurrentCardShareable(checked) {
+    var uri = window._qcardCardShareUri || null;
+    var scenarioId = window._qcardCardShareScenarioId || null;
+    var scenario = Array.isArray(scenarios) ? scenarios.find(function(x) { return x && x.id === scenarioId; }) : null;
+    var card = scenario && Array.isArray(scenario.data) ? scenario.data.find(function(c) { return c && c.uri === uri; }) : null;
+    if (!card) { showToast('カードを取得できませんでした'); return; }
+    if (checked) delete card.shareExcluded;
+    else card.shareExcluded = true;
+    if (typeof saveScenarios === 'function') saveScenarios();
+    var status = document.getElementById('qcard-cs-status');
+    if (status) status.textContent = checked ? 'このカードは共有対象です。' : 'このカードは共有対象外です。シナリオ共有にも含まれません。';
+    window._qcardLastCardShareUrl = null;
+}
 
 function qcardResolveShareCardItem() {
     // 共有対象はポップアップ表示時に固定した URI + シナリオID を正本にする。
@@ -11461,6 +11479,10 @@ function openCardShareMenu() {
             '<label><input type="radio" name="qcard-share-scope" value="card" ' + (scope === 'card' ? 'checked' : '') + ' onchange="qcardOnShareScopeChange(this.value)"> このカードだけ</label>' +
             '<label><input type="radio" name="qcard-share-scope" value="scenario" ' + (scope === 'scenario' ? 'checked' : '') + ' onchange="qcardOnShareScopeChange(this.value)"> シナリオ全体（全' + qcardActiveCardCount() + '枚）</label>' +
         '</div>' +
+        '<label class="qcard-cs-private-toggle" style="display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px;border:1px solid var(--border);border-radius:7px;font-size:.76rem;cursor:pointer;">' +
+            '<input id="qcard-cs-shareable" type="checkbox" ' + (!card.shareExcluded ? 'checked' : '') + ' onchange="qcardSetCurrentCardShareable(this.checked)">' +
+            '<span><strong>共有対象にする</strong><small style="display:block;color:var(--text-muted);font-size:.66rem;margin-top:3px;">OFFにすると、シナリオ共有にも含まれません。</small></span>' +
+        '</label>' +
         '<div id="qcard-cs-desc" style="font-size:.72rem;color:var(--text-muted);margin-top:10px;">' + qcardShareScopeDescText(scope) + '</div>' +
         '<div class="qcard-cs-actions">' +
         '<button class="qcard-cs-btn" type="button" onclick="createCardShareUrl()">↗ 共有URLを作成</button>' +
@@ -11490,6 +11512,7 @@ async function qcardCreateCardShare() {
     var card = scenario && Array.isArray(scenario.data)
         ? scenario.data.find(function(c) { return c && c.uri === uri; }) : null;
     if (!card || !card.uri) throw new Error('共有するカードがありません。対象カードを開き直してください');
+    if (card.shareExcluded === true) throw new Error('このカードは共有対象外に設定されています。共有するには「共有対象にする」をONにしてください。');
 
     // DOMのdatasetにしか残っていない旧形式IDも補完しつつ、共有対象URIと同じカードのIDだけを使う。
     var liveItem = qcardResolveShareCardItem();
@@ -12220,14 +12243,22 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // IndexedDBに実体がない古いメディア参照は、共有処理の前に整理する。
     // 画像のない空カードは対象外のまま、実体のないmediaIdだけを除去する。
     var shareData = JSON.parse(JSON.stringify(active));
-    var cards = shareData.data || [];
+    // 共有対象外カードは共有用コピーからだけ除外する。ローカルのシナリオ・バックアップは変更しない。
+    var allShareCards = Array.isArray(shareData.data) ? shareData.data : [];
+    var excludedShareCount = allShareCards.filter(function(c) { return c && c.shareExcluded === true; }).length;
+    var cards = allShareCards.filter(function(c) { return c && c.shareExcluded !== true; });
+    shareData.data = cards;
+    if (!qcardCountPopulatedCards(cards)) {
+        showToast(excludedShareCount ? '共有できるカードがありません。共有対象をONにしてください。' : '共有できるカードがありません');
+        return;
+    }
     var staleMediaRefsRemoved = false;
     if (!(opts && opts.textOnly)) {
         try {
             var sourceCards = Array.isArray(active.data) ? active.data : [];
             for (var mi = 0; mi < cards.length; mi++) {
                 var shareCard = cards[mi];
-                var sourceCardForMedia = sourceCards[mi];
+                var sourceCardForMedia = sourceCards.find(function(c) { return c && c.uri && c.uri === shareCard.uri; }) || null;
                 if (!shareCard) continue;
                 var mediaSlots = [
                     { idKey: 'mediaId', urlKey: 'mediaUrl', label: 'front' },
@@ -12299,7 +12330,7 @@ async function qcardShareCurrentScenarioCore(silent, opts) {
     // シナリオ内のカードごとに来歴を保持する。未編集カードは既存の親を維持し、
     // 編集済みカード・新規カードだけ今回のシナリオ共有を親にする。
     for (var cli = 0; cli < cards.length; cli++) {
-        var sourceCard = (active.data || [])[cli] || cards[cli];
+        var sourceCard = ((active.data || []).find(function(c) { return c && c.uri && c.uri === cards[cli].uri; })) || cards[cli];
         var sourceLineage = sourceCard && sourceCard.qcardLineage;
         var sourceHash = await qcardLineageCardHash(sourceCard);
         var sourceEdited = !!(sourceLineage && sourceLineage.baselineHash && sourceLineage.baselineHash !== sourceHash);
@@ -14412,6 +14443,8 @@ function getCurrentGridData() {
         entry.links     = (prev && Array.isArray(prev.links)) ? prev.links : [];
         // 来歴の基準ハッシュはDOM同期時にも維持する（内容変更の判定に使用）。
         if (prev && prev.qcardLineage) entry.qcardLineage = prev.qcardLineage;
+        // 共有対象外の設定は通常のカード保存・再描画でも維持する。
+        if (prev && prev.shareExcluded === true) entry.shareExcluded = true;
         //  シナリオ共通裏面はカードではなくscenario側で保持する。
         // ここではカード同期処理が誤って scenario データを再構築する際にも触れない。
         result.push(entry);
@@ -18146,6 +18179,8 @@ function qcardAdaptInterchangeToScenario(interchange) {
         card.origin = item.origin;
         if (item.generation) card.generation = item.generation;
         if (item.sourceRefs.length) card.sourceRefs = item.sourceRefs;
+        // Adapterが生成する依頼内容カードは key の接頭辞で識別し、初期状態を共有対象外にする。
+        if (typeof item.key === 'string' && item.key.indexOf('adapter-request-') === 0) card.shareExcluded = true;
         return card;
     });
     scenario.updatedAt = nowMs();
@@ -18266,6 +18301,7 @@ async function buildQCFv2(s) {
             exportCard.generation = card.generation;
         }
         if (Array.isArray(card.sourceRefs)) exportCard.sourceRefs = card.sourceRefs;
+        if (card.shareExcluded === true) exportCard.shareExcluded = true;
         cards.push(exportCard);
     }
 
@@ -19557,6 +19593,7 @@ function qcfToScenario(qcf) {
             restoredCard.generation = card.generation;
         }
         if (Array.isArray(card.sourceRefs)) restoredCard.sourceRefs = card.sourceRefs;
+        if (card.shareExcluded === true) restoredCard.shareExcluded = true;
         return restoredCard;
     });
     return {
