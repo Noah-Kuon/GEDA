@@ -5719,11 +5719,11 @@ html.qs-lock,html.qs-lock body{overflow:hidden!important}
     <div id="grid-size-bar" title="↕ 行 × ↔ 列">
         <span class="gs-icon" title="行（縦）">↕</span>
         <input type="number" id="rowsInput" min="1" max="19" value="3" class="num"
-               title="行数（上限36）">
+               title="行数">
         <span class="gs-sep">×</span>
         <span class="gs-icon" title="列（横）">↔</span>
         <input type="number" id="colsInput" min="1" max="19" value="3" class="num"
-               title="列数（上限18）">
+               title="列数">
     </div>
     <div id="sort-undo-toast" hidden role="status" aria-live="polite">
         <span>整列完了</span>
@@ -11784,8 +11784,8 @@ async function qcardEmbedTryBuildScenario(opts) {
         if ((c.title || '').trim() || (c.content || '').trim()) filled++;
     }
     if (!cards.length || !filled) return { ok: false, reason: 'nocard' };
-    var cols = Math.min(19, Math.max(1, parseInt(sc.cols, 10) || 3));
-    var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
+    var cols = Math.min(QCARD_GRID_CONFIG.maxCols, Math.max(QCARD_GRID_CONFIG.minCols, parseInt(sc.cols, 10) || 3));
+    var rows = Math.min(QCARD_GRID_CONFIG.maxRows, Math.max(QCARD_GRID_CONFIG.minRows, Math.ceil(cards.length / cols)));
     var arr = [sc.name || sc.title || '', sc.description || '', Array.isArray(sc.tags) ? sc.tags.map(String) : [],
                cols, rows, cards, Array.isArray(sc.commonTags) ? sc.commonTags.map(String) : []];
     return await qcardEmbedFinish('s', arr, 'シナリオ（' + filled + '枚）');
@@ -11799,9 +11799,9 @@ function qcardEmbedUnpackScenario(a) {
         return { title: u.title, content: u.content, tags: u.tags, source: u.source, sourceUrl: u.sourceUrl, note: u.note, hidden: u.hidden };
     }).filter(function(c) { return c && !qcardEmbedIsEmptyScenarioCard(c); });
     if (!cards.length) throw new Error('受信できるカードがありません');
-    var cols = Math.min(19, Math.max(1, parseInt(a[3], 10) || 3));
+    var cols = Math.min(QCARD_GRID_CONFIG.maxCols, Math.max(QCARD_GRID_CONFIG.minCols, parseInt(a[3], 10) || 3));
     // 送信元に残っていた空行は引き継がず、受信した実カード数に必要な行だけを作る。
-    var rows = Math.min(19, Math.max(1, Math.ceil(cards.length / cols)));
+    var rows = Math.min(QCARD_GRID_CONFIG.maxRows, Math.max(QCARD_GRID_CONFIG.minRows, Math.ceil(cards.length / cols)));
     return {
         _kind: 's', name: str(a[0], 200) || 'シナリオ', description: str(a[1], 5000),
         tags: Array.isArray(a[2]) ? a[2].filter(function(t){ return typeof t === 'string'; }).slice(0, 50).map(function(t){ return t.slice(0, 100); }) : [],
@@ -13313,6 +13313,16 @@ function fmtTs(ms) {
 
 function qcfUid()  { return 'qcf_'  + crypto.randomUUID(); }
 function qcpUid()  { return 'pkg_'  + crypto.randomUUID(); }
+
+// グリッド容量の定義を一元管理する。拡張時はここを起点に、
+// QCF/QR互換性と描画性能を確認してから上限を変更する。
+var QCARD_GRID_CONFIG = Object.freeze({
+    minRows: 1,
+    minCols: 1,
+    maxRows: 19,
+    maxCols: 19,
+    get maxCards() { return this.maxRows * this.maxCols; }
+});
 
 function newScenarioMeta(name) {
     var now = nowMs();
@@ -14981,7 +14991,7 @@ function addCard() {
     saveCurrentGridData();
     if (!Array.isArray(active.data)) active.data = [];
     var cols = Math.max(1, getActiveCols());
-    if (active.data.length >= 19 * cols) {
+    if (active.data.length >= QCARD_GRID_CONFIG.maxRows * cols) {
         showToast('これ以上カードを追加できません（行数の上限です）');
         return;
     }
@@ -17381,8 +17391,10 @@ function bindControls() {
         // ── 行・列の上限（地球儀の緯度・経度に由来） ──────────────────
         // 行(rows) 上限 = 19 ／列(cols) 上限 = 19
         // ※この数値を変えるとキーボード直接入力時の上限も変わります
-        var MAX_ROWS = 19;
-        var MAX_COLS = 19;
+        var MAX_ROWS = QCARD_GRID_CONFIG.maxRows;
+        var MAX_COLS = QCARD_GRID_CONFIG.maxCols;
+        ['rowsInput', 'rowsInputMob'].forEach(function(id) { var el = document.getElementById(id); if (el) el.max = MAX_ROWS; });
+        ['colsInput', 'colsInputMob'].forEach(function(id) { var el = document.getElementById(id); if (el) el.max = MAX_COLS; });
 
         document.getElementById('rowsInput').addEventListener('change', function() {
             var rows = parseInt(this.value, 10) || 4;
@@ -18140,6 +18152,10 @@ function qcardAdaptInterchangeToScenario(interchange) {
     var description = optionalText(interchange.description, 2000, 'description');
     if (!Array.isArray(interchange.cards) || !interchange.cards.length) errors.push('cards に1件以上のカードが必要です。');
     if (Array.isArray(interchange.cards) && interchange.cards.length > 500) errors.push('カード数は暫定上限500件以内にしてください。');
+    // 形式側の上限とは分離し、現在のQcard表示容量で受け入れ可否を判定する。
+    if (Array.isArray(interchange.cards) && interchange.cards.length > QCARD_GRID_CONFIG.maxCards) {
+        errors.push('現在のQcardで表示できるカード数は最大' + QCARD_GRID_CONFIG.maxCards + '件です。カードを分けて取り込んでください。');
+    }
 
     var seenKeys = Object.create(null);
     var prepared = [];
@@ -18223,6 +18239,34 @@ function qcardAdaptInterchangeToScenario(interchange) {
     var scenario = newScenarioMeta(scenarioTitle);
     scenario.title = scenarioTitle;
     scenario.description = description;
+    // 受信カード数に合わせて初期グリッドを自動最適化する。
+    // 既存シナリオやユーザーが後から変更した配置には干渉しない。
+    // 最低3×3を基本とし、必要なマス数を満たす中で
+    // ①空きマス最小 ②縦横比が正方形に近い ③横長を優先、の順で選ぶ。
+    var importedCardCount = prepared.length;
+    var bestLayout = null;
+    var minimumCells = Math.max(9, importedCardCount);
+    for (var candidateRows = 1; candidateRows <= QCARD_GRID_CONFIG.maxRows; candidateRows++) {
+        for (var candidateCols = 1; candidateCols <= QCARD_GRID_CONFIG.maxCols; candidateCols++) {
+            var candidateCells = candidateRows * candidateCols;
+            // 極端に細長い配置（例：11×1）は避け、縦横比を最大2.5:1に制限する。
+            if (candidateCells < minimumCells || Math.max(candidateRows, candidateCols) > Math.min(candidateRows, candidateCols) * 2.5) continue;
+            var candidate = {
+                rows: candidateRows,
+                cols: candidateCols,
+                cells: candidateCells,
+                shapeGap: Math.abs(candidateCols - candidateRows)
+            };
+            if (!bestLayout ||
+                candidate.cells < bestLayout.cells ||
+                (candidate.cells === bestLayout.cells && candidate.shapeGap < bestLayout.shapeGap) ||
+                (candidate.cells === bestLayout.cells && candidate.shapeGap === bestLayout.shapeGap && candidate.cols > candidate.rows && bestLayout.cols < bestLayout.rows)) {
+                bestLayout = candidate;
+            }
+        }
+    }
+    scenario.cols = bestLayout ? bestLayout.cols : QCARD_GRID_CONFIG.maxCols;
+    scenario.rows = bestLayout ? bestLayout.rows : QCARD_GRID_CONFIG.maxRows;
     scenario.data = prepared.map(function(item) {
         var card = newCardMeta(item.title, item.content);
         card.tags = item.tags;
